@@ -1,7 +1,7 @@
-const C='wz-8';
+const C='wz-10';
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(e.request.method!=='GET'||!(u.origin===location.origin||/gstatic\.com|googleapis\.com\/css|image\.tmdb\.org/.test(u.href)))return;
   e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
 
-self.addEventListener('push',e=>e.waitUntil(self.registration.showNotification('Watchezz',{body:'Új értesítésed van',icon:'icon.png',tag:'wz'})));
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(d.t||'Watchezz',{body:d.b||'Új értesítésed van',icon:'icon.png'}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('./'))});
