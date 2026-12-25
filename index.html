@@ -142,6 +142,24 @@ body{overscroll-behavior-y:contain}
 .sv>.sh,.sv>.bars{z-index:1}.sv>.sh{margin-bottom:auto}.sv .sh span.ab{flex:none}.prev .pf{position:absolute;left:10px;right:10px;bottom:10px;font-weight:700;font-size:13px;text-shadow:0 1px 4px #000}
 .stars button.half{background:linear-gradient(90deg,var(--ac) 50%,var(--line) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rx{display:flex;gap:6px;justify-content:center;margin-top:12px}.sv .rx button{background:rgba(0,0,0,.45);border:0;border-radius:99px;color:#fff;padding:8px 12px;font-size:20px}
+.lnk{color:var(--ac);font-weight:600;cursor:pointer}.lnk2{cursor:pointer}
+.carou{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.carou>.pimg{flex:none;scroll-snap-align:start}
+.rph{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:10px 0}
+.ring.cf{background:#12b886}.cfb{font-style:normal;background:#12b886;border-radius:99px;padding:1px 8px;font-size:11px}
+.notes{align-items:flex-end;margin-top:4px}.notes .sb{width:84px}.bub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px 8px;margin-bottom:4px;font-size:11px;line-height:1.3;color:var(--ink)}
+.one{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.unr small{color:var(--ink);font-weight:700}.dot{width:10px;height:10px;border-radius:50%;background:var(--ac);flex:none}
+.onw{position:relative;line-height:0}.on-dot{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:#12b886;border:2px solid var(--card)}
+.chh{display:flex;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#msgs{min-height:calc(100dvh - 230px);display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.msg{display:flex;flex-direction:column;align-items:flex-start}.msg.me{align-items:flex-end}.mb{max-width:80%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}.me .mb{background:var(--ac);border-color:var(--ac);color:#fff}.me .mb .lnk{color:#fff;text-decoration:underline}
+.mb img{display:block;max-width:100%;max-height:320px;border-radius:12px}.mb small{display:block;font-size:10px;opacity:.65;text-align:right}.quote{display:block;border-left:3px solid currentColor;opacity:.7;padding-left:8px;margin-bottom:4px;font-size:13px}
+.rxs{font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-top:-6px;position:relative}.day,.seen{font-size:11px;color:var(--mut);text-align:center;margin:8px 0}.seen{text-align:right;margin:0}
+.sh1{display:block;width:180px}.sh1 i{display:block;aspect-ratio:4/3;border-radius:10px;background-size:cover;background-position:center}.sh1 b,.sh1 small{display:block;text-align:left}
+.cbar{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom,0px));background:var(--bg);padding:6px 0 calc(12px + env(safe-area-inset-bottom,0px))}.cbar .row{padding-top:4px}
+#qm .scroll{max-height:45vh;overflow:auto;padding:0;background:none}#qm .scroll button.uh{display:flex;gap:10px;align-items:center}#qm .rx.dk{display:flex;width:auto;background:none;padding:0;border-radius:0}#qm .rx.dk button{font-size:26px;padding:6px}
+.stk{background:#fff;color:#1d1a22;border-radius:16px;padding:12px;margin:0 auto 14px;max-width:300px;text-align:center}.stk b{font:700 17px/1.2 'Bricolage Grotesque',sans-serif!important}.stk small{display:block;color:#716b7a}.stk .row button,.stk>button{flex:1;border:0;border-radius:10px;background:#eee9f5;color:#1d1a22;padding:8px;font-weight:700}.stk>button{display:block;width:100%;margin-top:8px}
+.srw{display:flex;gap:8px;margin-top:10px}.sv .srw input{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.5);color:#fff;border-radius:99px}.srw input::placeholder{color:#ddd}.srw button{background:none;border:0;color:#fff;font-size:22px}
+.cm{flex-wrap:nowrap}.res.sub1{margin-left:28px;width:calc(100% - 28px)}.spoil .lnk{pointer-events:none}.cmeta{font-size:12px}.cmeta .del{padding:0}.liked{color:var(--ac)!important}
 </style>
 </head>
 <body>
@@ -172,7 +190,7 @@ const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const $=id=>document.getElementById(id);
 function rng(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const feed=()=>{const a=[],l=S.reviews.filter(r=>!hidden(r.uid));for(let i=0;i<l.length;i+=30)a.push(...mix(l.slice(i,i+30)));return a};
+const feed=()=>{const a=[],l=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id));for(let i=0;i<l.length;i+=30)a.push(...mix(l.slice(i,i+30)));return a};
 function mix(L){
   const s0=seed,p=S.prof.genres,R=L.filter(r=>!r.pin),pin=L.filter(r=>r.pin).map(r=>({...r,k:-1}));
   const A=shuf(R.filter(r=>p.includes(r.g))),B=shuf(R.filter(r=>!p.includes(r.g)&&(REL[r.g]||[]).some(x=>p.includes(x)))),C=shuf(R.filter(r=>!p.includes(r.g)&&!(REL[r.g]||[]).some(x=>p.includes(x))));
@@ -187,18 +205,18 @@ const AV=(uid,n=40)=>{const p=S.pf[uid]||{},ph=cur(p,'photo'),at=`data-av="${E(u
 const stars=n=>{n=Math.max(0,Math.min(5,+n||0));return'★'.repeat(n|0)+(n%1?'½':'')+'☆'.repeat(5-Math.ceil(n))};
 function tile(r){
   const badge=r.k===-1?'Kiemelt':(r.k===2&&S.prof.genres.length?'Meglepetés':'');
-  return `<button class="tile" data-rid="${E(r.id)}" style="${bg(r)}" ${r.tid&&!r.mine?`data-a="title" data-v="${key(r)}"`:`data-a="sheet" data-id="${r.id}"`} aria-label="${E(r.t)}">${badge?`<span class="bd">${badge}</span>`:''}<span class="ov"><b>${E(r.t)}</b><span class="st">${stars(r.s)}</span></span></button>`}
+  return `<button class="tile" data-rid="${E(r.id)}" style="${bg(r)}" ${r.tid&&!r.mine?`data-a="title" data-v="${key(r)}"`:`data-a="sheet" data-id="${E(r.id)}"`} aria-label="${E(r.t)}">${badge?`<span class="bd">${badge}</span>`:''}<span class="ov"><b>${E(r.t)}</b><span class="st">${stars(r.s)}</span></span></button>`}
 function sheetHTML(r){
   const on=S.likes[r.id],own=r.uid===S.user.uid;
-  return `<div class="ovw"><div class="in"><button class="ghost" data-a="sclose">Bezár</button>${poster(r,'big')}<h2 style="font-size:26px">${E(r.t)}</h2><div class="meta">${E(r.y)} · ${E(r.g)}${r.se?` · ${+r.se}. évad ${+r.ep}. rész`:''}</div>${r.tid?`<button class="ghost" data-a="title" data-v="${key(r)}">A cím oldala</button>`:''}<button class="who uh" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,34)}<span>${E(r.a)} · ${fmt(r.ts)}</span></button><div class="st" style="font-size:20px">${stars(r.s)}</div><p class="${(r.spoil||ahead(r))&&!own?'spoil':''}" data-a="reveal" style="white-space:pre-wrap">${E(r.x)}</p>${listBtns(r)}<button class="ghost" data-a="repost" data-id="${E(r.id)}">🔁 Újraosztás be/ki</button><div class="row" style="flex-wrap:wrap"><button class="like ${on?'on':''}" data-a="like" data-like="${E(r.id)}" data-id="${r.id}">♥ <span data-lc="${E(r.id)}">${lc(r.id)}</span> kedvelés</button>${S.admin?`<button class="del" data-a="pin" data-id="${r.id}">${r.pin?'Kiemelés levétele':'Kiemelés'}</button>`:''}${!own?`<button class="del" data-a="rep" data-id="${r.id}">Jelentés</button>`:''}${own?`<button class="del" data-a="editrv" data-id="${r.id}">Szerkesztés</button>`:''}<button class="del" data-a="card" data-id="${r.id}">Megosztás képként</button>${own||S.admin?`<button class="del" data-a="del" data-id="${r.id}">Törlés</button>`:''}</div><h3 style="margin-top:18px">Kommentek</h3><div id="cm"></div><div class="row"><input id="cmx" maxlength="300" placeholder="Írj kommentet…" value="${E(S.cmx||'')}"><button class="ghost" data-a="csend">Küldés</button></div><div id="info"></div></div></div>`}
+  return `<div class="ovw"><div class="in"><button class="ghost" data-a="sclose">Bezár</button>${poster(r,'big')}<h2 style="font-size:26px">${E(r.t)}</h2><div class="meta">${E(r.y)} · ${E(r.g)}${r.se?` · ${+r.se}. évad ${+r.ep}. rész`:''}</div>${r.tid?`<button class="ghost" data-a="title" data-v="${key(r)}">A cím oldala</button>`:''}<button class="who uh" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,34)}<span>${E(r.a)} · ${fmt(r.ts)}</span></button><div class="st" style="font-size:20px">${stars(r.s)}</div><p class="${(r.spoil||ahead(r))&&!own?'spoil':''}" data-a="reveal" style="white-space:pre-wrap">${rich(r.x)}</p>${r.img&&isImg(r.img)?`<img class="rph" src="${E(r.img)}" alt="Saját fotó">`:''}${listBtns(r)}<button class="ghost" data-a="repost" data-id="${E(r.id)}">🔁 Újraosztás be/ki</button><div class="row" style="flex-wrap:wrap"><button class="like ${on?'on':''}" data-a="like" data-like="${E(r.id)}" data-id="${E(r.id)}">♥ <span data-lc="${E(r.id)}">${lcs(r.id)}</span> kedvelés</button><button class="del" data-a="likers" data-id="${E(r.id)}">Kik?</button>${S.admin?`<button class="del" data-a="pin" data-id="${E(r.id)}">${r.pin?'Kiemelés levétele':'Kiemelés'}</button>`:''}${!own?`<button class="del" data-a="rep" data-id="${E(r.id)}">Jelentés</button>`:''}${own?`<button class="del" data-a="editrv" data-id="${E(r.id)}">Szerkesztés</button>`:''}<button class="del" data-a="card" data-id="${E(r.id)}">Megosztás képként</button><button class="del" data-a="sendpost" data-id="${E(r.id)}">Küldés üzenetben</button>${own?`<button class="del" data-a="pinme" data-id="${E(r.id)}">${(S.prof.pins||[]).includes(r.id)?'Kitűzés levétele':'Kitűzés a profilra'}</button>`:`<button class="del" data-a="hide" data-id="${E(r.id)}">Nem érdekel</button>`}${own||S.admin?`<button class="del" data-a="del" data-id="${E(r.id)}">Törlés</button>`:''}</div><h3 style="margin-top:18px">Kommentek</h3><div id="cm"></div><div class="row"><input id="cmx" maxlength="300" placeholder="Írj kommentet…" value="${E(S.cmx||'')}"><button class="ghost" data-a="csend">Küldés</button></div><div id="info"></div></div></div>`}
 function groups(){const m=new Map();S.stories.forEach(x=>{if(!m.has(x.uid))m.set(x.uid,[]);m.get(x.uid).push(x)});return m}
 const unseen=g=>g.some(x=>!S.seen.includes(x.id));
 function storyRow(){
   const m=groups(),me=S.user.uid,own=m.get(me);
   const others=[...m.entries()].filter(([u])=>S.following.has(u)&&!hidden(u)).sort((a,b)=>unseen(b[1])-unseen(a[1]));
-  return `<div class="stories"><div class="sb"><button class="ringb" data-a="${own?'story':'newstory'}" data-u="${me}" aria-label="Saját sztori"><span class="ring ${own?(unseen(own)?'':'seen'):'add'}">${AV(me,60)}</span></button><span class="plus" data-a="newstory" role="button" aria-label="Új sztori">+</span><span class="nm">Te</span></div>${others.map(([u,g])=>`<button class="sb" data-a="story" data-u="${u}"><span class="ring ${unseen(g)?'':'seen'}">${AV(u,60)}</span><span class="nm">${E(g[0].a)}</span></button>`).join('')}</div>`}
+  return `<div class="stories"><div class="sb"><button class="ringb" data-a="${own?'story':'newstory'}" data-u="${me}" aria-label="Saját sztori"><span class="ring ${own?(unseen(own)?'':'seen'):'add'}">${AV(me,60)}</span></button><span class="plus" data-a="newstory" role="button" aria-label="Új sztori">+</span><span class="nm">Te</span></div>${others.map(([u,g])=>`<button class="sb" data-a="story" data-u="${E(u)}"><span class="ring ${unseen(g)?(g.some(x=>x.cf)?'cf':''):'seen'}">${AV(u,60)}</span><span class="nm">${E(g[0].a)}</span></button>`).join('')}</div>`}
 const Y={},INFO={};
-const key=r=>(r.mt||'movie')+r.tid;
+const key=r=>(r.mt==='tv'?'tv':'movie')+(+r.tid||0);
 function listBtns(r){if(!r.tid)return'';const w=(S.prof.wl||{})[key(r)];return `<div class="seg" style="margin:12px 0">${[['want','Megnézném'],['seen','Láttam']].map(([v,l])=>`<button class="${w?.st===v?'on':''}" data-a="wl" data-v="${v}" data-id="${E(r.id)}">${l}</button>`).join('')}</div>`}
 async function saveWl(){try{await updateDoc(doc(db,'users',S.user.uid),{wl:S.prof.wl});await putPf({seen:seenN()})}catch(e){say('A lista mentése nem sikerült')}}
 async function info(r){if(!r.tid)return;const k=key(r);try{
@@ -233,7 +251,7 @@ const titlePg=(mt,id,o={})=>async()=>{
   const who=[...(mt==='tv'?m.created_by||[]:(m.credits?.crew||[]).filter(c=>c.job==='Director')),...(m.credits?.cast||[]).slice(0,8)];
   let eps='';if(mt==='tv'){o.s=o.s||w?.s||1;const se=await api(`tv/${id}/season/${o.s}`);
     eps=`<h3>Epizódok</h3><div class="chips">${m.seasons.filter(x=>x.season_number).map(x=>`<button class="chip ${x.season_number===o.s?'on':''}" data-a="sea" data-v="${x.season_number}">${x.season_number}. évad</button>`).join('')}</div>${se.episodes.map(e=>{const n=e.episode_number,done=w&&!ahead({...it,se:o.s,ep:n});return `<div class="res"><div style="flex:1">${n}. ${E(e.name)}</div><button class="chip ${done?'on':''}" data-a="upto" data-v="${n}" aria-label="Eddig láttam">✓</button><button class="ghost" data-a="rev" data-v="${n}">Kritika</button></div>`}).join('')}`;CUR.season=o.s}
-  return `${poster(it,'big')}<h2>${E(it.t)}</h2><div class="meta">${E(it.y)}${avg?` · Watchezz átlag: ${avg} ★ (${rv.length})`:''}</div><div class="seg">${[['want','Megnézném'],['seen','Láttam']].map(([v,l])=>`<button class="${w?.st===v?'on':''}" data-a="twl" data-v="${v}">${l}</button>`).join('')}</div><button class="cta" data-a="rev">Kritikát írok</button><button class="cta alt" data-a="recpg">Ajánlom egy barátnak</button><button class="cta alt" data-a="top4">Top 4 filmem: be/ki</button><h3 style="margin-top:18px">Kritikák</h3>${rv.map(r=>`<div class="res" style="display:block"><b>${E(r.a)}</b> <span class="st">${stars(r.s)}</span>${r.se?` <small>${+r.se}×${+r.ep}</small>`:''}<div class="${(r.spoil||ahead(r))&&r.uid!==S.user.uid?'spoil':''}" data-a="reveal">${E(r.x)}</div></div>`).join('')||'<div class="empty">Írd meg az elsőt.</div>'}<h3>A címről</h3><p>${E(m.overview||'Nincs magyar leírás.')}</p><div class="chips">${who.map(c=>`<button class="chip" data-a="person" data-v="${+c.id}">${E(c.name)}</button>`).join('')}</div>${m.belongs_to_collection?`<button class="cta alt" data-a="coll" data-v="${+m.belongs_to_collection.id}">Nézési sorrend: ${E(m.belongs_to_collection.name)}</button>`:''}${eps}${strip('Hasonló címek',(m.recommendations?.results||[]).slice(0,10).map(x=>item(x,mt)))}`};
+  return `${poster(it,'big')}<h2>${E(it.t)}</h2><div class="meta">${E(it.y)}${avg?` · Watchezz átlag: ${avg} ★ (${rv.length})`:''}</div><div class="seg">${[['want','Megnézném'],['seen','Láttam']].map(([v,l])=>`<button class="${w?.st===v?'on':''}" data-a="twl" data-v="${v}">${l}</button>`).join('')}</div><button class="cta" data-a="rev">Kritikát írok</button><button class="cta alt" data-a="recpg">Ajánlom egy barátnak</button><button class="cta alt" data-a="sendtitle">Küldés üzenetben</button><button class="cta alt" data-a="tlist">Listához adás</button><button class="cta alt" data-a="top4">Top 4 filmem: be/ki</button><h3 style="margin-top:18px">Kritikák</h3>${rv.map(r=>`<div class="res" style="display:block"><b>${E(r.a)}</b> <span class="st">${stars(r.s)}</span>${r.se?` <small>${+r.se}×${+r.ep}</small>`:''}<div class="${(r.spoil||ahead(r))&&r.uid!==S.user.uid?'spoil':''}" data-a="reveal">${rich(r.x)}</div></div>`).join('')||'<div class="empty">Írd meg az elsőt.</div>'}<h3>A címről</h3><p>${E(m.overview||'Nincs magyar leírás.')}</p><div class="chips">${who.map(c=>`<button class="chip" data-a="person" data-v="${+c.id}">${E(c.name)}</button>`).join('')}</div>${m.belongs_to_collection?`<button class="cta alt" data-a="coll" data-v="${+m.belongs_to_collection.id}">Nézési sorrend: ${E(m.belongs_to_collection.name)}</button>`:''}${eps}${strip('Hasonló címek',(m.recommendations?.results||[]).slice(0,10).map(x=>item(x,mt)))}`};
 const personPg=id=>async()=>{const m=await api('person/'+id,'&append_to_response=combined_credits'),c=m.combined_credits,l=m.known_for_department==='Directing'?c.crew.filter(x=>x.job==='Director'):c.cast;
   return `<h2>${E(m.name)}</h2><p>${E((m.biography||'').slice(0,500))}</p><div class="grid">${[...new Map(l.map(x=>[x.id,x])).values()].sort((a,b)=>b.popularity-a.popularity).slice(0,20).map(x=>card(item(x))).join('')}</div>`};
 const collPg=id=>async()=>{const m=await api('collection/'+id);return `<h2>${E(m.name)}</h2><p class="sub">Megjelenési sorrendben</p>${m.parts.sort((a,b)=>(a.release_date||'9').localeCompare(b.release_date||'9')).map((x,i)=>{const it=item(x,'movie');return `<button class="res" data-a="title" data-v="${key(it)}"><b>${i+1}.</b>${poster(it)}<div>${E(it.t)} <small>${E(it.y)}</small>${prog(it)?.st==='seen'?' ✓':''}</div></button>`}).join('')}`};
@@ -247,12 +265,13 @@ async function wipe(){const u=auth.currentUser;
   for(const c of ['reviews','stories','reports'])for(const d of (await getDocs(query(collection(db,c),where('uid','==',u.uid)))).docs)await deleteDoc(d.ref);
   for(const d of (await getDocs(collection(db,'users',u.uid,'likes'))).docs)await deleteDoc(d.ref);
   for(const [c,f] of [['likes','uid'],['likes','author'],['follows','from'],['follows','to'],['comments','uid'],['comments','author'],['reposts','uid'],['reposts','author'],['views','uid'],['views','owner'],['recs','from'],['recs','to'],['requests','from'],['requests','to']])try{for(const d of (await getDocs(query(collection(db,c),where(f,'==',u.uid)))).docs)await deleteDoc(d.ref)}catch(e){console.error(e)}
+  await wipeExtra(u.uid);
   if(S.prof.tag)await deleteDoc(doc(db,'tags',S.prof.tag)).catch(console.error);
   await deleteDoc(doc(db,'profiles',u.uid));await deleteDoc(doc(db,'users',u.uid));await deleteUser(u);put('wzacc',accs().filter(x=>x.uid!==u.uid))}
 const IC={feed:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',disc:'M10 3a7 7 0 105 12l5 5 1-1-5-5a7 7 0 00-6-11z',list:'M6 3h12v18l-6-4-6 4z',up:'M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z',me:'M12 3a5 5 0 110 10 5 5 0 010-10zm-9 18c1-8 17-8 18 0z',adm:'M12 2l8 4v6c0 5-4 9-8 10-4-1-8-5-8-10V6z',heart:'M12 21C-6 9 6-2 12 6c6-8 18 3 0 15z',share:'M14 4l8 7-8 7v-4C8 14 4 16 2 20c0-7 4-11 12-12z',grid:'M3 3h5v5H3zm7 0h4v5h-4zm6 0h5v5h-5zM3 10h5v4H3zm7 0h4v4h-4zm6 0h5v4h-5zM3 16h5v5H3zm7 0h4v5h-4zm6 0h5v5h-5z',more:'M4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z'};
 const sw=v=>`<div class="sw2">${[['feed','Feed'],['reel','Scroll'],['disc','Felfedezés']].map(([k,l])=>`<button class="${v===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div>`;
 const act=(a,id,ic,l,on)=>`<button class="${on?'on':''}" data-a="${a}" data-id="${E(id)}" ${a==='rlike'?`data-like="${E(id)}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[ic]}"/></svg>${l}</button>`;
-const slide=r=>`<section class="slide" data-id="${E(r.id)}"><div class="shot" data-k="${r.tid?E(key(r)):''}" style="${bg(r)}"></div><div class="info"><h2>${E(r.t)}</h2><button class="who uh" style="flex:none" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,34)}<span>${E(r.a)} · ${fmt(r.ts)}${r.se?` · ${+r.se}. évad ${+r.ep}. rész`:''}</span></button><div class="st">${stars(r.s)}</div><div class="say ${(r.spoil||ahead(r))&&r.uid!==S.user.uid?'spoil':''}" data-a="reveal">${E(r.x)}</div>${r.tid?`<button class="cta" data-a="title" data-v="${E(key(r))}">${r.mt==='tv'?'Sorozat':'Film'} megnyitása</button>`:''}</div><div class="rail">${act('rlike',r.id,'heart',`<span data-lc="${E(r.id)}">${lc(r.id)}</span>`,S.likes[r.id])}${r.tid?act('save',r.id,'list','Később',prog(r)?.st==='want')+act('share',r.id,'share','Küldés'):''}${act('sheet',r.id,'more','Több')}</div></section>`;
+const slide=r=>`<section class="slide" data-id="${E(r.id)}"><div class="shot" data-k="${r.tid?E(key(r)):''}" style="${bg(r)}"></div><div class="info"><h2>${E(r.t)}</h2><button class="who uh" style="flex:none" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,34)}<span>${E(r.a)} · ${fmt(r.ts)}${r.se?` · ${+r.se}. évad ${+r.ep}. rész`:''}</span></button><div class="st">${stars(r.s)}</div><div class="say ${(r.spoil||ahead(r))&&r.uid!==S.user.uid?'spoil':''}" data-a="reveal">${rich(r.x)}</div>${r.tid?`<button class="cta" data-a="title" data-v="${E(key(r))}">${r.mt==='tv'?'Sorozat':'Film'} megnyitása</button>`:''}</div><div class="rail">${act('rlike',r.id,'heart',`<span data-lc="${E(r.id)}">${lcs(r.id)}</span>`,S.likes[r.id])}${r.tid?act('save',r.id,'list','Később',prog(r)?.st==='want')+act('sendpost',r.id,'share','Küldés'):''}${act('sheet',r.id,'more','Több')}</div></section>`;
 function backdrops(){const el=$('reel');ensurePf(S.reviews.map(r=>r.uid)).then(()=>el.querySelectorAll('.slide').forEach(x=>{const r=S.reviews.find(v=>v.id===x.dataset.id);if(r&&S.pf[r.uid])x.querySelector('.who .ab').outerHTML=AV(r.uid,34)}));
   const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const k=e.target.dataset.k.match(/^(movie|tv)(\d+)$/);if(!k)return;try{const m=await api(`${k[1]}/${k[2]}`,'&append_to_response=credits,recommendations');if(/^\/[\w.-]+$/.test(m.backdrop_path))e.target.style.backgroundImage=`url(https://image.tmdb.org/t/p/w780${m.backdrop_path})`}catch(x){}}),{root:el,rootMargin:'100% 0px'});
   el.querySelectorAll('.shot').forEach(x=>io.observe(x));el.onscroll=()=>S.rs=el.scrollTop}
@@ -265,18 +284,18 @@ let G,lp,hp,tap=0,lastTap,block=0,held=false;
 const ORDER=['feed','reel','disc'],PT=['grid','likes','list'];
 const go=t=>{keep();S.tab=t;S.sub='';render()};
 function quick(id){const r=S.reviews.find(x=>x.id===id);if(!r)return;const b=(a,l)=>`<button data-a="${a}" data-id="${E(id)}">${l}</button>`;
-  document.body.insertAdjacentHTML('beforeend',`<div id="qm"><div><h3>${E(r.t)}</h3>${b('rlike',S.likes[id]?'Kedvelés visszavonása':'Tetszik')}${r.tid?b('save',prog(r)?.st==='want'?'Levétel a listáról':'Megnézném később')+b('share','Küldés'):''}${b('sheet','Megnyitás')}<button>Mégse</button></div></div>`)}
+  document.body.insertAdjacentHTML('beforeend',`<div id="qm"><div><h3>${E(r.t)}</h3>${b('rlike',S.likes[id]?'Kedvelés visszavonása':'Tetszik')}${r.tid?b('save',prog(r)?.st==='want'?'Levétel a listáról':'Megnézném később'):''}${b('sendpost','Küldés')}${r.uid!==S.user.uid?b('hide','Nem érdekel'):''}${b('sheet','Megnyitás')}<button>Mégse</button></div></div>`)}
 function pause(){if(held||!S.story)return;held=true;clearTimeout(S.stm);S.left-=Date.now()-S.t0;document.querySelector('.sv').classList.add('paused')}
-function resume(){clearTimeout(hp);if(!held)return;held=false;block=Date.now()+400;if(!S.story)return;S.t0=Date.now();S.stm=setTimeout(nextStory,Math.max(300,S.left));document.querySelector('.sv').classList.remove('paused')}
-function jump(d){const m=groups(),ids=[...m.keys()].filter(u=>u===S.user.uid||(S.following.has(u)&&!hidden(u))),j=ids.indexOf(S.story.list[0].uid)+d;if(!ids[j])return closeStory();S.story={list:m.get(ids[j]),i:0};drawStory()}
+function resume(){clearTimeout(hp);if(!held||document.activeElement?.id==='srep')return;held=false;block=Date.now()+400;if(!S.story)return;S.t0=Date.now();S.stm=setTimeout(nextStory,Math.max(300,S.left));document.querySelector('.sv').classList.remove('paused')}
+function jump(d){if(S.story.hl)return closeStory();const m=groups(),ids=[...m.keys()].filter(u=>u===S.user.uid||(S.following.has(u)&&!hidden(u))),j=ids.indexOf(S.story.list[0].uid)+d;if(!ids[j])return closeStory();S.story={list:m.get(ids[j]),i:0};drawStory()}
 async function refresh(){say('Frissítés…');try{seed=Date.now();await loadFeed();await loadStories();await ensurePf(S.reviews.map(r=>r.uid));watchLikes();S.fresh=[];render();say('Frissítve')}catch(e){say('Nem sikerült frissíteni')}}
 function reset(){$('ptr').style.transform='';if(G?.drag)G.drag.style.transform=''}
 addEventListener('touchstart',e=>{clearTimeout(lp);if(e.touches.length>1||!S.user||e.target.closest('#qm,#crop,#prev')){G=null;return}
   const t=e.touches[0],el=e.target,ov=el.closest('.ovw');
-  G={x:t.clientX,y:t.clientY,top:scrollY<=0,hs:!!el.closest('.stories,.strip,input,textarea'),ov,ot:ov?.scrollTop||0,sv:el.closest('.sv')};
+  G={x:t.clientX,y:t.clientY,top:scrollY<=0,hs:!!el.closest('.stories,.strip,.carou,input,textarea'),ov,ot:ov?.scrollTop||0,sv:el.closest('.sv')};
   const c=el.closest('.tile[data-rid],.slide,.pimg');
   if(c&&!el.closest('.rail,.cta'))lp=setTimeout(()=>{if(G){G.long=true;quick(c.dataset.rid||c.dataset.id||c.closest('.post').dataset.id)}},480);
-  if(G.sv&&!el.closest('button'))hp=setTimeout(pause,200)},{passive:true});
+  if(G.sv&&!el.closest('button,input'))hp=setTimeout(pause,200)},{passive:true});
 addEventListener('touchmove',e=>{if(!G)return;const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
   if(Math.hypot(dx,dy)<10)return;clearTimeout(lp);clearTimeout(hp);if(G.long||dy<=0||Math.abs(dx)>dy)return;
   if(G.sv||(G.ov&&G.ot<=0)){G.drag=G.sv||G.ov;G.drag.style.transform=`translateY(${dy*.7}px)`;e.preventDefault()}
@@ -299,7 +318,7 @@ addEventListener('contextmenu',e=>{if(e.target.closest('.tile,.slide,.sv,.pimg')
 addEventListener('click',e=>{const x=e.target.closest('.slide')||e.target.closest('.pimg')?.closest('.post');if(!x||e.target.closest('button,.spoil'))return;const n=Date.now();if(n-tap<350&&x===lastTap){const id=x.dataset.id;if(!S.likes[id])like(id).catch(()=>say('Nem sikerült'));x.insertAdjacentHTML('beforeend','<i class="pop">♥</i>');setTimeout(()=>x.querySelector('.pop')?.remove(),700)}tap=n;lastTap=x});
 const V={
 reel:()=>`<div id="reel">${feed().map(slide).join('')||'<section class="slide"><div class="empty">Még nincs kritika.</div></section>'}${S.more?'<button class="cta" data-a="more">Több betöltése</button>':''}</div>${sw('reel')}`,
-disc:()=>`${sw('disc')}<div class="chips">${Object.keys(MOOD).map(k=>`<button class="chip ${S.mood===k?'on':''}" data-a="mood" data-v="${k}">${k}</button>`).join('')}</div><button class="chip ${S.onlyMine?'on':''}" data-a="mine" style="margin-top:8px">Csak az előfizetéseimben</button><div id="disc">${skStrips()}</div>`,
+disc:()=>`${sw('disc')}<div class="chips">${Object.keys(MOOD).map(k=>`<button class="chip ${S.mood===k?'on':''}" data-a="mood" data-v="${k}">${k}</button>`).join('')}</div><button class="chip ${S.onlyMine?'on':''}" data-a="mine" style="margin-top:8px">Csak az előfizetéseimben</button><div id="disc">${skStrips()}</div>${explore()}`,
 list:()=>{const all=Object.entries(S.prof.wl||{}),sec=st=>all.filter(([,w])=>w.st===st).sort((a,b)=>b[1].d-a[1].d);
   const row=([k,w])=>`<div class="res ${w.st==='seen'?'stub':''}">${poster(w)}<div style="flex:1" data-a="title" data-v="${k}"><b>${E(w.t)}</b><br><small class="soon" data-k="${k}"></small><br><small>${w.st==='seen'?'Megnézve '+new Date(w.d).toLocaleDateString('hu-HU'):E(w.y)}</small>${w.mt==='tv'&&w.st==='want'?`<div><button class="ghost" data-a="ep" data-v="${k}">${w.s||1}. évad ${w.ep||0}. rész +1</button> <button class="ghost" data-a="season" data-v="${k}">Új évad</button></div>`:''}</div><button class="del" data-a="wlx" data-v="${k}" aria-label="Törlés">✕</button></div>`;
   const want=sec('want'),seen=sec('seen');
@@ -314,8 +333,8 @@ ${accs().filter(x=>x.slot!==SLOT).map(x=>`<button class="cta alt" data-a="switch
 ob:()=>`<div class="top"><h1>Fiókod beállítása</h1></div><label>Név</label><input id="nm" maxlength="24" value="${E(S.prof.name)}"><label>Tag (egyedi)</label><input id="tagin" maxlength="20" placeholder="pl. filmes.zoli" autocapitalize="none" autocomplete="off" value="${E(S.tagDraft??S.prof.tag??'')}"><label>Fiók típusa</label>${typeSeg()}<h3 style="margin-top:18px">Mit nézel szívesen?</h3><p class="sub">Ebből állítjuk össze a feedet. Néha becsempészünk valami mást is.</p>
 <div class="chips">${GEN.map(g=>`<button class="chip ${S.prof.genres.includes(g)?'on':''}" data-a="pg" data-v="${g}">${g}</button>`).join('')}</div>
 <button class="cta" data-a="obdone">${S.prof.genres.length?'Mehet a feed':'Kihagyom'}</button>`,
-feed:()=>{if(!S.folReady)return skel();const f=S.reviews.filter(r=>!hidden(r.uid)&&(S.following.has(r.uid)||rpTime(r.id))).sort((a,b)=>feedTime(b)-feedTime(a));
-return `<div class="top"><h1>Watch<i>ezz</i></h1><span><button class="ghost" data-a="find" aria-label="Keresés">🔍</button> <button class="ghost" data-a="notes" aria-label="Értesítések">🔔<b data-nc>${unread()||''}</b></button></span></div>${sw('feed')}${storyRow()}${S.ann?`<div class="banner">${E(S.ann)}</div>`:''}${!S.following.size?`<h3>Ismerősök ajánlása</h3><p class="sub">Kövess valakit, és itt az ő kritikáit látod.</p>${people(S.sugg)}`:f.length?f.map(post).join(''):'<div class="empty">Akiket követsz, még nem írtak kritikát.</div>'}`},
+feed:()=>{if(!S.folReady)return skel();const f=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&(S.following.has(r.uid)||rpTime(r.id))).sort((a,b)=>feedTime(b)-feedTime(a));
+return `<div class="top"><h1>Watch<i>ezz</i></h1><span><button class="ghost" data-a="find" aria-label="Keresés">🔍</button> <button class="ghost" data-a="notes" aria-label="Értesítések">🔔<b data-nc>${unread()||''}</b></button> <button class="ghost" data-a="dm" aria-label="Üzenetek">✉️<b data-dc>${dmCount()||''}</b></button></span></div>${sw('feed')}${storyRow()}${S.ann?`<div class="banner">${E(S.ann)}</div>`:''}${!S.following.size?`<h3>Ismerősök ajánlása</h3><p class="sub">Kövess valakit, és itt az ő kritikáit látod.</p>${people(S.sugg)}`:f.length?f.map(post).join(''):'<div class="empty">Akiket követsz, még nem írtak kritikát.</div>'}`},
 up:()=>{if(S.prof.type==='viewer')return `<div class="top"><h1>Néző fiók</h1></div><p class="sub">Kritikát és sztorit kritikus fiókkal tehetsz közzé.</p><label>Fiók típusa</label>${typeSeg()}`;const d=S.draft,st=d.mode==='sto';return `<div class="top"><h1>${d.editId?'Kritika szerkesztése':st?'Új sztori':'Új kritika'}</h1>${d.editId?'<button class="ghost" data-a="noedit">Mégse</button>':''}</div>
 <div class="seg"><button class="${!st?'on':''}" data-a="um" data-v="rev">Kritika</button><button class="${st?'on':''}" data-a="um" data-v="sto">Sztori (24 óráig)</button></div>
 ${d.sel?'':`<label>Most felkapott filmek</label><div id="sug">${sugHTML()}</div>`}
@@ -325,13 +344,13 @@ ${d.sel?`<div class="res" style="margin-top:12px">${poster(d.sel)}<div><b>${E(d.
 ${st?'':`<label>Műfaj</label><div class="chips">${GEN.map(g=>`<button class="chip ${d.g===g?'on':''}" data-a="dg" data-v="${g}">${g}</button>`).join('')}</div>`}
 <label>Értékelés${st?' (nem kötelező)':''}</label><div class="stars">${[1,2,3,4,5].map(n=>`<button class="${d.s>=n?'on':d.s===n-.5?'half':''}" data-a="ds" data-v="${n}">★</button>`).join('')}</div>
 <label>${st?'Felirat':'Kritika'}</label><textarea id="x" ${st?'maxlength="140" style="min-height:80px"':''} aria-label="Szöveg" placeholder="${st?'Mi jutott eszedbe róla?':'Mit gondolsz a filmről?'}">${E(d.x)}</textarea>
-${st?storyStyle():`<button class="chip ${d.sp?'on':''}" data-a="sp1" style="margin-top:8px">Spoilert tartalmaz</button>`}
+${st?storyStyle()+storyTools():`<p class="meta">Tipp: használj #hashtaget és @tag említést.</p>${d.editId?'':d.photo?`<img class="rph" src="${E(d.photo)}" alt=""><button class="chip" data-a="nophoto">Fotó törlése</button> `:`<label class="chip" for="rimg" style="display:inline-block;margin:0 8px 0 0;font-weight:400">📷 Saját fotó</label><input id="rimg" class="fileh" type="file" accept="image/*">`}<button class="chip ${d.sp?'on':''}" data-a="sp1" style="margin-top:8px">Spoilert tartalmaz</button>`}
 <button class="cta" data-a="pub">${S.busy?'Küldés…':st?'Sztori közzététele':'Közzététel'}</button>`},
 me:()=>{const p=S.prof,me=S.user.uid,all=S.reviews.map(r=>({...r,k:0,mine:r.uid===me?1:0})),mine=all.filter(r=>r.mine),liked=[...all,...Object.values(S.extra).map(r=>({...r,k:0}))].filter(r=>S.likes[r.id]);
-const g=(l,msg)=>l.length?`<div class="grid g3">${l.map(tile).join('')}</div>`:`<div class="empty">${msg}</div>`;
+const g=(l,msg)=>l.length?grid(l):`<div class="empty">${msg}</div>`;
 return `${profHead(me,{got:S.got,fr:S.followers.size,fg:S.following.size,seen:seenN()},true)}
 <div class="ptabs">${[['grid','grid','Kritikáim'],['likes','heart','Kedveltek'],['list','list','Listám']].map(([k,i,l])=>`<button class="${S.ptab===k?'on':''}" data-a="ptab" data-v="${k}" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${IC[i]}"/></svg></button>`).join('')}</div>
-${S.ptab==='grid'?g(mine,'Itt jelennek meg a kritikáid.'):S.ptab==='likes'?g(liked,'Amit kedvelsz, itt találod.'):V.list()}`},
+${S.ptab==='grid'?g(pinSort(mine,p.pins),'Itt jelennek meg a kritikáid.'):S.ptab==='likes'?g(liked,'Amit kedvelsz, itt találod.'):V.list()}`},
 edit:()=>{const p=S.prof;return `<button class="ghost" data-a="sub" data-v="">Vissza</button><label>Neved</label><input id="nm" value="${E(p.name)}" maxlength="24"><label>Tag</label><input id="tagin" maxlength="20" autocapitalize="none" autocomplete="off" value="${E(S.tagDraft??p.tag??'')}"><button class="ghost" data-a="savetag" style="margin-top:8px">Tag mentése</button>
 <label>Bemutatkozás</label><textarea id="bio" maxlength="150" style="min-height:70px">${E(p.bio||'')}</textarea>
 ${[['mood','Állapot (pl. 🍿 maratonozom)',40],['city','Város',40],['link','Weboldal vagy közösségi link',100],['fav','Kedvenc filmed',60],['quote','Kedvenc idézeted',120]].map(([k,l,n])=>`<label>${l}</label><input data-f="${k}" maxlength="${n}" value="${E(p[k]||'')}">`).join('')}
@@ -341,9 +360,9 @@ ${[['mood','Állapot (pl. 🍿 maratonozom)',40],['city','Város',40],['link','W
 `},
 set:()=>{const p=S.prof;return `<button class="ghost" data-a="sub" data-v="">Vissza</button><div class="top"><h1>Beállítások</h1></div>
 <label>Téma</label><div class="seg">${[['auto','Auto'],['light','Világos'],['dark','Sötét']].map(([v,l])=>`<button class="${p.theme===v?'on':''}" data-a="th" data-v="${v}">${l}</button>`).join('')}</div>
-<label>Kiemelő szín</label><div class="chips">${ACC.map(c=>`<button class="sw ${p.ac===c?'on':''}" style="background:${c}" data-a="ac" data-v="${c}" aria-label="Szín ${c}"></button>`).join('')}</div>
+<button class="cta alt" data-a="closef">★ Közeli barátok (${(p.cf||[]).length})</button><label>Kedvelések száma a kritikáimnál</label><div class="seg">${[[0,'Látszik'],[1,'Rejtve']].map(([v,l])=>`<button class="${(p.nolc?1:0)===v?'on':''}" data-a="nolc" data-v="${v}">${l}</button>`).join('')}</div><label>Aktív állapot</label><div class="seg">${[[0,'Látszik'],[1,'Rejtve']].map(([v,l])=>`<button class="${(p.hideOn?1:0)===v?'on':''}" data-a="hideon" data-v="${v}">${l}</button>`).join('')}</div>${p.hid?.length?`<button class="cta alt" data-a="unhide">Elrejtett kritikák visszaállítása (${p.hid.length})</button>`:''}<label>Kiemelő szín</label><div class="chips">${ACC.map(c=>`<button class="sw ${p.ac===c?'on':''}" style="background:${c}" data-a="ac" data-v="${c}" aria-label="Szín ${c}"></button>`).join('')}</div>
 ${[['muted','Elnémítottak','mute'],['blocked','Letiltottak','block']].map(([k,l,a])=>p[k]?.length?`<label>${l}</label>${p[k].map(u=>`<div class="res"><span style="flex:1">${E(S.pf[u]?.name||'Felhasználó')}</span><button class="ghost" data-a="${a}" data-u="${E(u)}">Feloldás</button></div>`).join('')}`:'').join('')}<label>Előfizetéseim (forrás: JustWatch)</label><div class="chips" id="prov">Betöltés…</div><label>Fiók típusa</label>${typeSeg()}<label>Fiók</label><div class="meta">${E(S.user.email||'')}</div><button class="cta alt" data-a="accounts">Fiókváltás és új fiók</button><button class="cta alt" data-a="pwmail">Jelszó módosítása e-mailben</button>${S.admin?'<button class="cta alt" data-a="sub" data-v="adm">Admin</button>':''}<button class="cta alt" data-a="out">Kilépés ebből a fiókból</button><p><a href="privacy.html">Adatvédelem</a> · <button class="del" data-a="wipe">Fiók törlése</button></p>`},
-adm:()=>{const rp=S.reports.map(x=>{const r=S.reviews.find(v=>v.id===x.rid);return `<div class="res" style="display:block"><b>${r?E(r.t):'(már törölt kritika)'}</b><br><small>${r?E(r.a)+': '+E(r.x.slice(0,120)):''}</small><div class="row">${r?`<button class="del" data-a="repdel" data-id="${x.id}" data-rid="${x.rid}">Kritika törlése</button>`:''}<button class="del" data-a="repno" data-id="${x.id}">Elvetés</button></div></div>`}).join('');
+adm:()=>{const rp=S.reports.map(x=>{const r=S.reviews.find(v=>v.id===x.rid);return `<div class="res" style="display:block"><b>${r?E(r.t):'(már törölt kritika)'}</b><br><small>${r?E(r.a)+': '+E(r.x.slice(0,120)):''}</small><div class="row">${r?`<button class="del" data-a="repdel" data-id="${E(x.id)}" data-rid="${E(x.rid)}">Kritika törlése</button>`:''}<button class="del" data-a="repno" data-id="${E(x.id)}">Elvetés</button></div></div>`}).join('');
 return `<button class="ghost" data-a="sub" data-v="">Vissza</button><div class="top"><h1>Admin</h1></div><div class="res" style="display:block"><b>${S.reviews.length}</b> kritika · <b>${S.reports.length}</b> nyitott jelentés</div><label>Közlemény a feed tetejére</label><textarea id="ann" style="min-height:80px" maxlength="200">${E(S.ann)}</textarea><button class="cta" data-a="annsave">Közlemény mentése</button><label>Jelentések</label>${rp||'<div class="empty">Nincs nyitott jelentés.</div>'}`}
 };
 function resHTML(){return S.draft.res.map((m,i)=>`<button class="res" data-a="pick" data-v="${i}">${poster(m)}<div><b>${E(m.t)}</b><br><small>${m.mt==='tv'?'Sorozat':'Film'} ${E(m.y)}</small></div></button>`).join('')}
@@ -365,11 +384,11 @@ function render(){
   saveDraft();
   if(toast)a.insertAdjacentHTML('beforeend',`<div class="toast">${E(toast)}</div>`)}
 function say(m){toast=m;document.querySelector('.toast')?.remove();$('app').insertAdjacentHTML('beforeend',`<div class="toast" role="status">${E(m)}</div>`);clearTimeout(tm);tm=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},2400)}
-const pub=()=>{const p=S.prof,o={};for(const k of ['tag','type','top4','name','bio','mood','city','link','fav','quote','showG','genres'])if(p[k]!==undefined)o[k]=p[k];o.seen=seenN();return o};
+const pub=()=>{const p=S.prof,o={};for(const k of ['pins','nolc','hideOn','tag','type','top4','name','bio','mood','city','link','fav','quote','showG','genres'])if(p[k]!==undefined)o[k]=p[k];o.seen=seenN();return o};
 const putPf=async o=>{const me=S.user.uid;S.pf[me]={...S.pf[me],...o};await setDoc(doc(db,'profiles',me),o,{merge:true})};
 const saveProf=async()=>{try{await setDoc(doc(db,'users',S.user.uid),S.prof,{merge:true});await putPf(pub())}catch(e){say('A mentés nem sikerült')}};
 async function ensurePf(uids){const need=[...new Set(uids)].filter(u=>!(u in S.pf));await Promise.all(need.map(async u=>{try{const x=await getDoc(doc(db,'profiles',u));S.pf[u]=x.exists()?x.data():{};watchPf(u)}catch(e){S.pf[u]={}}}))}
-async function loadStories(){try{const since=Timestamp.fromMillis(Date.now()-864e5);const q=await getDocs(query(collection(db,'stories'),where('ts','>=',since),orderBy('ts','asc'),limit(100)));S.stories=q.docs.map(d=>({id:d.id,...d.data()}));await ensurePf(S.stories.map(x=>x.uid))}catch(e){console.error(e)}}
+async function loadStories(){try{const since=Timestamp.fromMillis(Date.now()-864e5);const q=await getDocs(query(collection(db,'stories'),where('ts','>=',since),orderBy('ts','asc'),limit(100)));S.pubSt=q.docs.map(d=>({id:d.id,...d.data()}));mergeStories();await ensurePf(S.stories.map(x=>x.uid))}catch(e){console.error(e)}}
 function resize(f,w=192,h=192){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=no;im.src=u})}
 function drawStory(){
   const st=S.story,el=$('sv');clearTimeout(S.stm);held=false;S.t0=Date.now();S.left=5000;
@@ -377,10 +396,11 @@ function drawStory(){
   const r=st.list[st.i];
   if(!S.seen.includes(r.id)){S.seen.push(r.id);try{localStorage.setItem('wzseen',JSON.stringify(S.seen.slice(-300)))}catch(e){}}
   const can=r.uid===S.user.uid||S.admin;
-  el.innerHTML=`<div class="sv" style="${sbg(r)}"><div class="shade"></div><div class="bars">${st.list.map((_,k)=>`<i class="${k<st.i?'done':k===st.i?'run':''}"></i>`).join('')}</div><div class="sh">${AV(r.uid,34)}<span>${E(r.a)} · ${fmt(r.ts)}</span>${can?'<button data-a="sdel">Törlés</button>':''}<button data-a="sx" aria-label="Bezár">✕</button></div><div class="zl" data-a="sp"></div><div class="zr" data-a="sn"></div>${ovt(r)}<div class="cap">${r.t?`<b>${E(r.t)}</b>`:''}${r.s?`<div class="st">${stars(r.s)}</div>`:''}${r.x&&r.ty==null?`<div>${E(r.x)}</div>`:''}<div class="rx">${r.uid===S.user.uid?'<button data-a="viewers">👁 Megtekintők</button>':['❤️','😂','😮','😢','🔥','👏'].map(x=>`<button data-a="react" data-v="${x}" aria-label="Reakció ${x}">${x}</button>`).join('')}</div></div></div>`;
+  el.innerHTML=`<div class="sv" style="${sbg(r)}"><div class="shade"></div><div class="bars">${st.list.map((_,k)=>`<i class="${k<st.i?'done':k===st.i?'run':''}"></i>`).join('')}</div><div class="sh">${AV(r.uid,34)}<span>${E(r.a)} · ${fmt(r.ts)}${r.cf?' <em class="cfb">★ közeli</em>':''}</span>${can?'<button data-a="sdel">Törlés</button>':''}<button data-a="sx" aria-label="Bezár">✕</button></div><div class="zl" data-a="sp"></div><div class="zr" data-a="sn"></div>${ovt(r)}<div class="cap">${sticker(r,r.uid===S.user.uid)}${r.t?`<b>${E(r.t)}</b>`:''}${r.s?`<div class="st">${stars(r.s)}</div>`:''}${r.x&&r.ty==null?`<div>${E(r.x)}</div>`:''}${storyFoot(r,r.uid===S.user.uid)}</div></div>`;
+  pollResults(r);
   if(r.uid!==S.user.uid)setDoc(doc(db,'views',r.id+'_'+S.user.uid),{sid:r.id,uid:S.user.uid,owner:r.uid,ts:serverTimestamp()},{merge:true}).catch(console.error);
   S.stm=setTimeout(nextStory,5000)}
-function nextStory(){const st=S.story;if(!st)return;if(st.i+1<st.list.length){st.i++;drawStory()}else closeStory()}
+function nextStory(){const st=S.story;if(!st||held)return;if(st.i+1<st.list.length){st.i++;drawStory()}else closeStory()}
 function closeStory(){S.story=null;drawStory();render()}
 function keep(){if($('x'))S.draft.x=$('x').value}
 async function loadProfile(u){
@@ -407,9 +427,9 @@ const ERR={'auth/invalid-credential':'Hibás e-mail vagy jelszó','auth/email-al
 onAuthStateChanged(auth,async u=>{
   S.user=u;S.admin=false;
   try{if(u){await loadProfile(u);saveAcc();S.draft={...blank(),...ls('wzd_'+u.uid,{})};await checkAdmin(u);await loadFeed();await loadStories();await ensurePf(S.reviews.map(r=>r.uid));listen()}else stop()}catch(e){console.error(e);toast='Nem sikerült betölteni az adatokat'}
-  S.ready=true;render();const h=location.hash.match(/^#(movie|tv)(\d+)$/);if(u&&h&&!PG.length)openPg(titlePg(h[1],+h[2]))});
+  S.ready=true;render();const h=location.hash.match(/^#(movie|tv)(\d+)$/);if(u&&h&&!PG.length)openPg(titlePg(h[1],+h[2]));const w=location.hash.match(/^#u=([\w-]+)$/);if(u&&w&&!PG.length)openPg(userPg(w[1]))});
 
-addEventListener('popstate',()=>{if(PG.length){PG.pop();drawPg()}else if(S.sheet){S.sheet=null;render()}});
+addEventListener('popstate',()=>{if(PG.length){if(PG.pop().chat)closeChat();drawPg()}else if(S.sheet){S.sheet=null;render()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.sheet||PG.length))history.back()});
 document.addEventListener('change',async e=>{if(e.target.id==='simg'&&e.target.files[0]){try{keep();S.draft.img=await shrink(e.target.files[0]);render()}catch(x){say('A képet nem sikerült megnyitni')}return}
   const k={pf:'photo',cv:'cover'}[e.target.id],f=e.target.files?.[0];if(!k||!f)return;e.target.value='';
@@ -457,12 +477,12 @@ document.addEventListener('click',async e=>{
   if(a==='reset'){const em=$('em').value.trim();if(!em)return say('Írd be az e-mail címed');await sendPasswordResetEmail(auth,em);return say('Elküldtük a levelet, nézd meg a postád')}
   if(a==='wipe')return await wipe();
   if(a==='rlike')return await like(b.dataset.id,b);
-  if(a==='save'){const r=S.reviews.find(x=>x.id===b.dataset.id),k=key(r),w=P.wl||(P.wl={});if(w[k]?.st==='seen')return say('Ezt már láttad');
+  if(a==='save'){const r=R(b.dataset.id),k=key(r),w=P.wl||(P.wl={});if(w[k]?.st==='seen')return say('Ezt már láttad');
     if(w[k])delete w[k];else w[k]={tid:r.tid,mt:r.mt||'movie',t:r.t,y:r.y||'',p:r.p||'',g:r.g,st:'want',d:Date.now()};
-    document.querySelectorAll('.slide').forEach(x=>{const o=S.reviews.find(v=>v.id===x.dataset.id);if(o&&key(o)===k)x.querySelector('[data-a=save]').classList.toggle('on',!!w[k])});say(w[k]?'Elmentve későbbre':'Kivettük a listádból');return saveWl()}
+    document.querySelectorAll('.slide').forEach(x=>{const o=R(x.dataset.id);if(o&&key(o)===k&&x.querySelector('[data-a=save]'))x.querySelector('[data-a=save]').classList.toggle('on',!!w[k])});say(w[k]?'Elmentve későbbre':'Kivettük a listádból');return saveWl()}
   if(a==='share'){const r=S.reviews.find(x=>x.id===b.dataset.id),url=location.origin+location.pathname+'#'+key(r);
     try{if(navigator.share)await navigator.share({title:r.t,text:`${r.t} – ${r.a}: ${stars(r.s)}`,url});else{await navigator.clipboard.writeText(url);say('Link másolva')}}catch(x){if(x.name!=='AbortError')say('A megosztás nem sikerült')}return}
-  if(a==='sheet'){history.pushState({sheet:1},'');S.sheet=b.dataset.id;ensurePf(S.reviews.filter(r=>r.id===S.sheet).map(r=>r.uid)).then(()=>S.sheet&&render());return render()}
+  if(a==='sheet'){if(PG.length){PG=[];closeChat();drawPg()}history.pushState({sheet:1},'');S.sheet=b.dataset.id;ensurePf(S.reviews.filter(r=>r.id===S.sheet).map(r=>r.uid)).then(()=>S.sheet&&render());return render()}
   if(a==='sclose'){return history.state?.sheet?history.back():(S.sheet=null,render())}
   if(a==='um'){keep();S.draft.mode=v;return render()}
   if(a==='newstory'){e.stopPropagation();S.draft.mode='sto';S.tab='up';return render()}
@@ -470,7 +490,7 @@ document.addEventListener('click',async e=>{
   if(a==='sx')return closeStory();
   if(a==='sn')return nextStory();
   if(a==='sp'){if(S.story&&S.story.i>0){S.story.i--;drawStory()}return}
-  if(a==='sdel'){const r=S.story.list[S.story.i];if(!confirm('Törlöd a sztorit?'))return;clearTimeout(S.stm);await deleteDoc(doc(db,'stories',r.id));S.stories=S.stories.filter(x=>x.id!==r.id);S.story.list=S.story.list.filter(x=>x.id!==r.id);if(!S.story.list.length)return closeStory();S.story.i=Math.min(S.story.i,S.story.list.length-1);return drawStory()}
+  if(a==='sdel'){const r=S.story.list[S.story.i];if(!confirm('Törlöd a sztorit?'))return;clearTimeout(S.stm);await deleteDoc(doc(db,r.cf?'cstories':'stories',r.id));S.pubSt=S.pubSt.filter(x=>x.id!==r.id);S.stories=S.stories.filter(x=>x.id!==r.id);S.story.list=S.story.list.filter(x=>x.id!==r.id);if(!S.story.list.length)return closeStory();S.story.i=Math.min(S.story.i,S.story.list.length-1);return drawStory()}
   if(a==='google'){await signInWithPopup(auth,new GoogleAuthProvider());return}
   if(a==='mode'){S.mode=S.mode==='in'?'up':'in';return render()}
   if(a==='email'){const em=$('em').value.trim(),pw=$('pw').value;if(!em||!pw)return say('Add meg az e-mailt és a jelszót');
@@ -497,7 +517,7 @@ document.addEventListener('click',async e=>{
   if(a==='find')return openPg(findPg);
   if(a==='notes'){S.nseen=Date.now()/1e3;try{localStorage.setItem('wzn',S.nseen)}catch(x){}paint();return openPg(notesPg)}
   if(a==='stats')return openPg(statsPg);
-  if(a==='csend'){const x=$('cmx').value.trim().slice(0,300),r=S.reviews.find(v=>v.id===S.sheet)||S.extra[S.sheet];if(!x||!r)return;S.cmx='';$('cmx').value='';await addDoc(collection(db,'comments'),{rid:r.id,uid:S.user.uid,a:P.name,x,author:r.uid,ts:serverTimestamp()});return}
+  if(a==='csend'){const x=$('cmx').value.trim().slice(0,300),r=S.reviews.find(v=>v.id===S.sheet)||S.extra[S.sheet];if(!x||!r)return;S.cmx='';$('cmx').value='';const re=S.re;S.re=null;$('cmx').placeholder='Írj kommentet…';const m=await mentions(x);if(re&&re.uid!==S.user.uid&&!m.includes(re.uid))m.push(re.uid);await addDoc(collection(db,'comments'),{rid:r.id,uid:S.user.uid,a:P.name,x,author:r.uid,m,...(re?{re:re.id,ru:re.uid}:{}),ts:serverTimestamp()});return}
   if(a==='cdel')return await deleteDoc(doc(db,'comments',b.dataset.id));
   if(a==='editrv'){const r=S.reviews.find(x=>x.id===b.dataset.id)||S.extra[b.dataset.id];S.draft={...blank(),editId:r.id,sel:{tid:r.tid,mt:r.mt,t:r.t,y:r.y,p:r.p,se:r.se,ep:r.ep},q:r.t,g:r.g,s:r.s,x:r.x,sp:r.spoil};S.sheet=null;S.sub='';S.tab='up';return render()}
   if(a==='noedit'){S.draft=blank();return go('feed')}
@@ -541,12 +561,11 @@ document.addEventListener('click',async e=>{
     if(d.mode==='sto'){
       const x=d.x.trim().slice(0,140),m=d.sel||{tid:0,t:'',y:'',p:''};
       if(!d.sel&&!d.img&&!x)return say('Adj hozzá fotót, filmet vagy feliratot');
-      S.busy=true;render();
-      await addDoc(collection(db,'stories'),{uid:S.user.uid,a:P.name,tid:m.tid,mt:m.mt||'movie',t:m.t,y:m.y,p:m.p,g:d.g,s:d.s,x,...look(d),ts:serverTimestamp()});
+      if(!await publishStory(d,x,m))return;
       S.draft={mode:'rev',q:'',res:[],sel:null,g:d.g,s:0,x:''};
       await loadStories();S.busy=false;S.tab='feed';render();say('Sztori közzétéve');return}
     if(d.editId){if(!d.s||d.x.trim().length<10)return say('Kell értékelés és legalább 10 karakter');
-      const o={s:d.s,g:d.g,x:d.x.trim(),spoil:!!d.sp,edited:true};S.busy=true;render();await updateDoc(doc(db,'reviews',d.editId),o);
+      const o={s:d.s,g:d.g,x:d.x.trim(),spoil:!!d.sp,edited:true,h:hashes(d.x),m:await mentions(d.x)};S.busy=true;render();await updateDoc(doc(db,'reviews',d.editId),o);
       for(const r of [S.reviews.find(v=>v.id===d.editId),S.extra[d.editId]])if(r)Object.assign(r,o);
       S.draft=blank();S.busy=false;S.tab='feed';render();say('Módosítva');return}
     if(!d.sel&&!d.q.trim())return say('Válaszd ki a filmet');
@@ -554,7 +573,7 @@ document.addEventListener('click',async e=>{
     if(d.x.trim().length<10)return say('Írj egy kicsit többet a filmről');
     S.busy=true;render();
     const m=d.sel||{tid:0,t:d.q.trim(),y:'',p:''};
-    await addDoc(collection(db,'reviews'),{uid:S.user.uid,a:P.name,tid:m.tid,mt:m.mt||'movie',spoil:!!d.sp,...(m.se?{se:m.se,ep:m.ep}:{}),t:m.t,y:m.y,p:m.p,g:d.g,s:d.s,x:d.x.trim(),ts:serverTimestamp()});
+    await addDoc(collection(db,'reviews'),{uid:S.user.uid,a:P.name,tid:m.tid,mt:m.mt||'movie',spoil:!!d.sp,...(m.se?{se:m.se,ep:m.ep}:{}),t:m.t,y:m.y,p:m.p,g:d.g,s:d.s,x:d.x.trim(),h:hashes(d.x),m:await mentions(d.x),...(d.photo?{img:d.photo}:{}),ts:serverTimestamp()});
     S.draft={mode:'rev',q:'',res:[],sel:null,g:d.g,s:0,x:''};
     await loadFeed();await ensurePf(S.reviews.map(r=>r.uid));watchLikes();S.fresh=[];S.busy=false;S.tab='feed';seed=Date.now();render();say('Közzétéve');return}
   }catch(err){console.error(err);S.busy=false;say(ERR[err.code]||'Hiba történt, próbáld újra');}
@@ -565,9 +584,9 @@ const fwBtn=u=>u===S.user.uid?'':`<button class="fw" data-a="follow" data-fw="${
 function post(r){const id=E(r.id),hide=(r.spoil||ahead(r))&&r.uid!==S.user.uid;
   const by=[...(S.rp[r.id]||[])].filter(u=>S.following.has(u));
   return `<article class="post" data-id="${id}">${by.length?`<div class="meta" style="padding:8px 12px 0;margin:0">🔁 ${by.map(u=>E(S.pf[u]?.name||'?')).join(', ')} újraosztotta</div>`:''}<header><button class="uh" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,38)}<span>${E(r.a)}<small>${S.pf[r.uid]?.tag?'@'+E(S.pf[r.uid].tag)+' · ':''}${fmt(r.ts)}${r.edited?' · szerkesztve':''}${r.pin?' · Kiemelt':''}</small></span></button>${fwBtn(r.uid)}</header>
-<div class="pimg" style="${bg(r,true)}" role="img" aria-label="${E(r.t)}">${r.p?'':`<span style="padding:16px">${E(r.t)}</span>`}</div>
-<div class="acts">${act('rlike',r.id,'heart','',S.likes[r.id])}<button data-a="sheet" data-id="${id}" aria-label="Kommentek" style="font-size:22px">💬</button><button class="${S.rp[r.id]?.has(S.user.uid)?'on':''}" data-a="repost" data-rp="${id}" data-id="${id}" aria-label="Újraosztás" style="font-size:20px">🔁 <small data-rc="${id}">${S.rp[r.id]?.size||''}</small></button>${r.tid?act('share',r.id,'share','')+act('save',r.id,'list','',prog(r)?.st==='want'):''}${act('sheet',r.id,'more','')}</div>
-<div class="pb"><b><span data-lc="${id}">${lc(r.id)}</span> kedvelés</b><h3 ${r.tid?`data-a="title" data-v="${E(key(r))}"`:''}>${E(r.t)}</h3><div class="st">${stars(r.s)}</div><div class="txt ${hide?'spoil':''}" data-a="reveal">${E(r.x)}</div><button class="del" data-a="sheet" data-id="${id}">Teljes kritika</button></div></article>`}
+${photos(r)}
+<div class="acts">${act('rlike',r.id,'heart','',S.likes[r.id])}<button data-a="sheet" data-id="${id}" aria-label="Kommentek" style="font-size:22px">💬</button><button class="${S.rp[r.id]?.has(S.user.uid)?'on':''}" data-a="repost" data-rp="${id}" data-id="${id}" aria-label="Újraosztás" style="font-size:20px">🔁 <small data-rc="${id}">${S.rp[r.id]?.size||''}</small></button>${act('sendpost',r.id,'share','')+(r.tid?act('save',r.id,'list','',prog(r)?.st==='want'):'')}${act('sheet',r.id,'more','')}</div>
+<div class="pb"><b class="lnk2" data-a="likers" data-id="${id}"><span data-lc="${id}">${lcs(r.id)}</span> kedvelés</b><h3 ${r.tid?`data-a="title" data-v="${E(key(r))}"`:''}>${E(r.t)}</h3><div class="st">${stars(r.s)}</div><div class="txt ${hide?'spoil':''}" data-a="reveal">${rich(r.x)}</div><button class="del" data-a="sheet" data-id="${id}">Teljes kritika</button></div></article>`}
 function profHead(uid,n,own){const p=S.pf[uid]||{},cv=cur(p,'cover'),link=/^https?:\/\//i.test(p.link||'')?p.link:p.link?'https://'+p.link:'';
   const num=(v,l,a,k)=>`<button ${a}><b ${own?`data-stat="${k}"`:''}>${v}</b>${l}</button>`;
   return `<div class="cover" ${cv?`style="background-image:url(${E(cv)});${own?'':'margin:10px 0 0'}"`:''}>${own?`<div class="tr">${S.admin?'<button data-a="sub" data-v="adm" aria-label="Admin">🛡️</button>':''}<button data-a="sub" data-v="set" aria-label="Beállítások">⚙️</button></div><label class="cv" for="cv">Fejléc cseréje</label><input id="cv" class="fileh" type="file" accept="image/*">`:''}</div>
@@ -575,20 +594,20 @@ function profHead(uid,n,own){const p=S.pf[uid]||{},cv=cur(p,'cover'),link=/^http
 <h2 style="font-size:22px;margin-top:8px">${E(p.name||'')}${own?' <button class="ghost" data-a="accounts" aria-label="Fiókváltás" style="padding:0 10px">▾</button>':''}</h2><div class="meta">${p.tag?'@'+E(p.tag):''}${p.type==='viewer'?' · 🔒 Néző':' · Kritikus'}</div>${p.mood?`<div class="meta">${E(p.mood)}</div>`:''}<div style="white-space:pre-wrap">${E(p.bio||'')}</div>
 <div class="meta">${p.city?'📍 '+E(p.city)+' ':''}${link?`<a href="${E(link)}" target="_blank" rel="noopener nofollow">${E(p.link)}</a>`:''}${p.fav?`<br>Kedvenc film: ${E(p.fav)}`:''}${p.quote?`<br><i>„${E(p.quote)}”</i>`:''}${(p.showG??1)&&p.genres?.length?`<br>${p.genres.map(E).join(', ')}`:''}</div>
 ${p.top4?.length?`<h3 style="margin-top:12px">Top 4</h3><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px">${p.top4.map(card).join('')}</div>`:''}<div class="nums" style="margin:12px 0">${num(n.got,'kapott like','','got')}${num(n.fr,'követő',`data-a="plist" data-v="to" data-u="${E(uid)}"`,'fr')}${num(n.fg,'követett',`data-a="plist" data-v="from" data-u="${E(uid)}"`,'fg')}${num(n.seen,'megnézett',own?'data-a="ptab" data-v="list"':'','seen')}</div>
-${own?'<button class="cta alt" style="padding:8px;font-size:14px;margin:0" data-a="sub" data-v="edit">Profil szerkesztése</button><button class="cta alt" style="padding:8px;font-size:14px;margin-top:8px" data-a="stats">Éves összegző és jelvények</button>':fwBtn(uid)}`}
+${profExtra(uid,own)}${own?'<button class="cta alt" style="padding:8px;font-size:14px;margin:8px 0 0" data-a="sub" data-v="edit">Profil szerkesztése</button><button class="cta alt" style="padding:8px;font-size:14px;margin-top:8px" data-a="stats">Éves összegző és jelvények</button>':`<div class="row">${fwBtn(uid)}<button class="fw" data-a="chat" data-u="${E(uid)}">Üzenet</button></div>`}`}
 const rows=async(c,f,u)=>{try{return(await getDocs(query(collection(db,c),where(f,'==',u)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.error(e);return[]}};
 const userPg=u=>async()=>{await ensurePf([u]);
   if(u!==S.user.uid&&isPriv(u)&&!S.following.has(u)){const p=S.pf[u];return `<div style="text-align:center;margin-top:24px">${AV(u,96)}<h2>${E(p.name||'?')}</h2><div class="meta">@${E(p.tag||'')}</div>${fwBtn(u)}<div class="empty">🔒 Ez a fiók privát. Kövesd, hogy lásd a profilját.</div></div>`}const [l,fr,fg,rv]=await Promise.all([rows('likes','author',u),rows('follows','to',u),rows('follows','from',u),rows('reviews','uid',u)]);
   const mine=await rows('reviews','uid',S.user.uid),my=new Map(mine.filter(r=>r.tid).map(r=>[key(r),r.s])),d=rv.filter(r=>r.tid&&my.has(key(r))).map(r=>Math.abs(r.s-my.get(key(r)))),
     match=u===S.user.uid?'':`<div class="banner" style="margin-top:12px">${d.length?`Ízlésegyezés: ${Math.round(100-d.reduce((a,x)=>a+x,0)/d.length*25)}% (${d.length} közös cím)`:'Még nincs közösen értékelt címetek.'}</div><div class="seg"><button data-a="mute" data-u="${E(u)}">${(S.prof.muted||[]).includes(u)?'Némítás vége':'Némítás'}</button><button data-a="block" data-u="${E(u)}">${(S.prof.blocked||[]).includes(u)?'Tiltás feloldása':'Letiltás'}</button></div>`;
-  return `${profHead(u,{got:l.filter(x=>x.uid!==u).length,fr:fr.length,fg:fg.length,seen:S.pf[u].seen||0},false)}${match}<h3 style="margin:18px 0 8px">Kritikák</h3>${rv.sort((a,b)=>(b.ts?.seconds||0)-(a.ts?.seconds||0)).map(r=>r.tid?`<button class="res" data-a="title" data-v="${E(key(r))}">${poster(r)}<div><b>${E(r.t)}</b><br><span class="st">${stars(r.s)}</span></div></button>`:`<div class="res"><b>${E(r.t)}</b> <span class="st">${stars(r.s)}</span></div>`).join('')||'<div class="empty">Még nincs kritikája.</div>'}`};
+  return `${profHead(u,{got:l.filter(x=>x.uid!==u).length,fr:fr.length,fg:fg.length,seen:S.pf[u].seen||0},false)}${match}<h3 style="margin:18px 0 8px">Kritikák</h3>${(rv.forEach(r=>S.extra[r.id]=r),rv.length?grid(pinSort(rv,S.pf[u].pins||[])):'<div class="empty">Még nincs kritikája.</div>')}`};
 const peoplePg=(f,u)=>async()=>{const ids=(await rows('follows',f,u)).map(x=>f==='to'?x.from:x.to);await ensurePf(ids);
-  return `<h2 style="margin:12px 0">${f==='to'?'Követők':'Követettek'}</h2>${ids.map(i=>`<div class="res"><button class="uh" data-a="user" data-u="${E(i)}">${AV(i,40)}<span>${E(S.pf[i]?.name||'?')}</span></button>${fwBtn(i)}</div>`).join('')||'<div class="empty">Még senki.</div>'}`};
+  return `<h2 style="margin:12px 0">${f==='to'?'Követők':'Követettek'}</h2>${ids.map(i=>`<div class="res"><button class="uh" data-a="user" data-u="${E(i)}">${AV(i,40)}<span>${E(S.pf[i]?.name||'?')}</span></button>${fwBtn(i)}${f==='to'&&u===S.user.uid?`<button class="del" data-a="rmf" data-u="${E(i)}" aria-label="Eltávolítás">✕</button>`:''}</div>`).join('')||'<div class="empty">Még senki.</div>'}`};
 /* live */
 let subs=[],watched=new Set(),pfw=new Set();
 const likeErr=e=>{console.error(e);if(e.code==='permission-denied'&&!S.warned){S.warned=1;say('A like-ok nem szinkronizálnak: hiányzik a Firestore szabály')}};
 const sub=(q,fn,err=console.error)=>subs.push(onSnapshot(q,fn,err));
-function stop(){subs.forEach(f=>f());subs=[];watched=new Set();pfw=new Set();S.pf={};S.lk={};S.got=0;S.rp={};S.rpt={};S.fresh=[];S.following=new Set();S.followers=new Set();fsubs.forEach(f=>f());fsubs=[];fkey=null;S.folReady=false;S.sugg=[];S.nl={}}
+function stop(){stopExtra();subs.forEach(f=>f());subs=[];watched=new Set();pfw=new Set();S.pf={};S.lk={};S.got=0;S.rp={};S.rpt={};S.fresh=[];S.following=new Set();S.followers=new Set();fsubs.forEach(f=>f());fsubs=[];fkey=null;S.folReady=false;S.sugg=[];S.nl={}}
 function watchPf(u){if(pfw.has(u))return;pfw.add(u);sub(doc(db,'profiles',u),d=>{if(d.exists()){S.pf[u]=d.data();paint()}})}
 function watchLikes(){const ids=S.reviews.map(r=>r.id).filter(i=>!watched.has(i));for(let i=0;i<ids.length;i+=30){const c=ids.slice(i,i+30);c.forEach(x=>watched.add(x));
   sub(query(collection(db,'likes'),where('rid','in',c)),q=>{c.forEach(x=>S.lk[x]=new Set());q.forEach(d=>S.lk[d.data().rid].add(d.data().uid));paint()},likeErr);
@@ -601,7 +620,7 @@ function listen(){const me=S.user.uid;watchPf(me);watchLikes();
     if(c.type==='removed'){try{if((await getDoc(c.doc.ref)).exists())return}catch(e){return}S.reviews=S.reviews.filter(x=>x.id!==id);document.querySelectorAll(`.post[data-id="${id}"],.slide[data-id="${id}"]`).forEach(x=>x.remove())}
     else if(old)Object.assign(old,r);
     else if(!first){S.reviews.unshift(r);watchLikes()}});first=false});
-  sub(query(collection(db,'stories'),where('ts','>=',Timestamp.fromMillis(Date.now()-864e5)),orderBy('ts','asc'),limit(100)),async q=>{S.stories=q.docs.map(d=>({id:d.id,...d.data()}));await ensurePf(S.stories.map(x=>x.uid));const el=document.querySelector('.stories');if(el&&$('app').dataset.v==='feed'){const x=el.scrollLeft;el.outerHTML=storyRow();document.querySelector('.stories').scrollLeft=x}});
+  sub(query(collection(db,'stories'),where('ts','>=',Timestamp.fromMillis(Date.now()-864e5)),orderBy('ts','asc'),limit(100)),q=>{S.pubSt=q.docs.map(d=>({id:d.id,...d.data()}));mergeStories();redrawRow()});
   sub(query(collection(db,'comments'),where('author','==',me)),q=>{note('com',q);paint()});
   sub(query(collection(db,'reposts'),where('author','==',me)),q=>{note('repost',q);paint()});
   getDocs(query(collection(db,'profiles'),limit(30))).then(q=>{S.sugg=q.docs.map(d=>{S.pf[d.id]=S.pf[d.id]||d.data();return d.id}).filter(u=>u!==me);if($('app').dataset.v==='feed'&&!S.following.size)render()}).catch(console.error);
@@ -610,12 +629,13 @@ function listen(){const me=S.user.uid;watchPf(me);watchLikes();
   premieres().catch(console.error);
   sub(query(collection(db,'requests'),where('from','==',me)),q=>{S.asked=new Set(q.docs.map(d=>d.data().to));paint()});
   sub(query(collection(db,'requests'),where('to','==',me)),q=>{note('req',q);paint()});
+  listenExtra();
   backfill()}
 async function backfill(){const me=S.user.uid,have=new Set((await rows('likes','uid',me)).map(x=>x.rid));
   for(const id of Object.keys(S.likes).filter(i=>!have.has(i)))try{const r=await getDoc(doc(db,'reviews',id));if(r.exists())await setDoc(doc(db,'likes',id+'_'+me),{rid:id,uid:me,author:r.data().uid,ts:serverTimestamp()})}catch(e){console.error(e);return}}
 async function dropLikes(id){for(const x of await rows('likes','rid',id))try{await deleteDoc(doc(db,'likes',x.id))}catch(e){}}
 function paint(){if(!S.user||!S.prof)return;const q=s=>document.querySelectorAll(s);
-  q('[data-lc]').forEach(x=>x.textContent=lc(x.dataset.lc));
+  q('[data-lc]').forEach(x=>x.textContent=lcs(x.dataset.lc));q('[data-dc]').forEach(x=>x.textContent=dmCount()||'');
   q('[data-like]').forEach(x=>x.classList.toggle('on',!!S.likes[x.dataset.like]));
   q('[data-fw]').forEach(x=>x.textContent=fwText(x.dataset.fw));
   q('[data-av]').forEach(x=>{const h=AV(x.dataset.av,+x.dataset.n),t=document.createElement('template');t.innerHTML=h;const n=t.content.firstChild;if(n.getAttribute('src')!==x.getAttribute('src')||n.textContent!==x.textContent)x.replaceWith(n)});
@@ -681,7 +701,7 @@ addEventListener('pointerdown',e=>{if(e.target.closest('#prev')){drag=true;move(
 addEventListener('pointerup',()=>drag=false);addEventListener('pointercancel',()=>drag=false);
 
 /* followed feed, search, notifications, comments, stats */
-let fsubs=[],fkey=null,cmOff,cmId;
+let fsubs=[],fkey=null,cmOff,cmId,clOff;
 const sec=r=>r.ts?.seconds??Date.now()/1e3;
 function syncFollowed(){const ids=[...S.following].sort(),k=ids.join();if(k===fkey)return;fkey=k;fsubs.forEach(f=>f());fsubs=[];S.rpt={};
   const show=()=>{if($('app').dataset.v!=='feed'||S.sheet)return;if(scrollY<300)render();else if(!document.querySelector('.pill'))$('app').insertAdjacentHTML('beforeend','<button class="pill" data-a="fresh">Új kritikák</button>')};
@@ -697,16 +717,18 @@ function drawFind(t){const el=$('found');if(el)el.innerHTML=people(everyone.filt
 const findPg=async()=>{const q=await getDocs(query(collection(db,'profiles'),limit(300)));everyone=q.docs.map(d=>{S.pf[d.id]=d.data();return d.id}).filter(u=>u!==S.user.uid);return `<label>Felhasználó keresése</label><input id="find" placeholder="Név vagy @tag…" autocomplete="off"><div id="found">${people(everyone.slice(0,30))}</div>`};
 try{S.nseen=+localStorage.getItem('wzn')||0}catch(e){S.nseen=0}
 S.nl={};S.sugg=[];
-function note(k,q){S.nl[k]=q.docs.map(d=>({k,...d.data()})).filter(x=>(x.uid||x.from)!==S.user.uid)}
-const all=()=>Object.values(S.nl).flat().filter(x=>!hidden(x.uid||x.from)),unread=()=>all().filter(x=>sec(x)>S.nseen).length;
+function note(k,q){S.nl[k]=q.docs.map(d=>({...d.data(),k,id:d.id})).filter(x=>(x.uid||x.from)!==S.user.uid)}
+const all=()=>Object.values(S.nl).flat().filter(x=>!hidden(x.uid||x.from)&&!(x.k==='menc'&&x.author===S.user.uid)),unread=()=>all().filter(x=>sec(x)>S.nseen).length;
 const notesPg=async()=>{const l=all().sort((a,b)=>sec(b)-sec(a)).slice(0,40);await ensurePf(l.map(x=>x.uid||x.from).filter(Boolean));
   const rq=S.nl.req||[];await ensurePf(rq.map(x=>x.from));
   return `<h2 style="margin:12px 0">Értesítések</h2>${rq.map(x=>`<div class="res">${AV(x.from,36)}<span style="flex:1"><b>${E(S.pf[x.from]?.name||'?')}</b> követni szeretne</span><button class="chip on" data-a="accept" data-u="${E(x.from)}">Elfogad</button><button class="ghost" data-a="deny" data-u="${E(x.from)}">✕</button></div>`).join('')}${l.filter(x=>x.k!=='req').map(x=>{const u=x.uid||x.from;if(x.k==='prem')return `<button class="res" data-a="title" data-v="${E(key(x))}"><div>🎬 <b>${E(x.t)}</b> ${E(x.txt)}</div></button>`;
+    if(x.k==='menr'||x.k==='menc')return `<button class="res" data-a="openshare" data-id="${E(x.k==='menr'?x.id:x.rid)}">${AV(u,36)}<div><b>${E(S.pf[u]?.name||'?')}</b> ${x.k==='menr'?'megemlített egy kritikában':x.ru===S.user.uid?'válaszolt a kommentedre':'megemlített egy kommentben'}<br><small>${E((x.x||'').slice(0,80))} · ${fmt(x.ts)}</small></div></button>`;
     if(x.k==='rec')return `<button class="res" data-a="title" data-v="${E(key(x))}">${AV(u,36)}<div><b>${E(S.pf[u]?.name||'?')}</b> ajánlja: <b>${E(x.t)}</b>${x.msg?`<br>${E(x.msg)}`:''}</div></button>`;
     return `<button class="res" data-a="user" data-u="${E(u)}">${AV(u,36)}<div><b>${E(S.pf[u]?.name||'?')}</b> ${x.k==='like'?'kedvelte egy kritikádat':x.k==='follow'?'követni kezdett':x.k==='repost'?'újraosztotta egy kritikádat':x.k==='react'?'reagált a sztoridra: '+E(x.e):'kommentelt: '+E(x.x)}<br><small>${fmt(x.ts)}</small></div></button>`}).join('')||'<div class="empty">Még nincs értesítés.</div>'}`};
-function watchCm(){if(S.sheet===cmId)return drawCm();cmOff?.();cmOff=null;cmId=S.sheet;S.cms=null;S.cmx='';if(!cmId)return;drawCm();
+function watchCm(){if(S.sheet===cmId)return drawCm();cmOff?.();cmOff=null;clOff?.();clOff=null;S.cl={};S.re=null;cmId=S.sheet;S.cms=null;S.cmx='';if(!cmId)return;drawCm();
+  clOff=onSnapshot(query(collection(db,'clikes'),where('rid','==',cmId)),q=>{S.cl={};q.forEach(d=>(S.cl[d.data().cid]||=[]).push(d.data().uid));drawCm()},console.error);
   cmOff=onSnapshot(query(collection(db,'comments'),where('rid','==',cmId)),q=>{S.cms=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>sec(a)-sec(b));drawCm()},e=>{console.error(e);const el=$('cm');if(el)el.textContent='A kommentek nem érhetők el (Firestore szabály).'})}
-function drawCm(){const el=$('cm');if(el&&S.cms)el.innerHTML=S.cms.filter(c=>!hidden(c.uid)).map(c=>`<div class="res"><div style="flex:1"><b>${E(c.a)}</b> ${E(c.x)}</div>${c.uid===S.user.uid||c.author===S.user.uid||S.admin?`<button class="del" data-a="cdel" data-id="${E(c.id)}" aria-label="Törlés">✕</button>`:''}</div>`).join('')||'<p class="meta">Még nincs komment.</p>'}
+function drawCm(){const el=$('cm');if(el&&S.cms)el.innerHTML=thread(S.cms.filter(c=>!hidden(c.uid)))||'<p class="meta">Még nincs komment.</p>'}
 const statsPg=async()=>{const rv=await rows('reviews','uid',S.user.uid),y=new Date().getFullYear(),yr=rv.filter(r=>new Date(sec(r)*1e3).getFullYear()===y),w=Object.values(S.prof.wl||{}).filter(x=>x.st==='seen'),
   g={};yr.forEach(r=>g[r.g]=(g[r.g]||0)+1);const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0],best=[...yr].sort((a,b)=>b.s-a.s).slice(0,3);
   const B=[['✍️ Első kritika',rv.length,1],['📚 10 kritika',rv.length,10],['🏆 50 kritika',rv.length,50],['👻 10 horror',rv.filter(r=>r.g==='Horror').length,10],['🎬 10 megnézett',w.length,10],['🍿 50 megnézett',w.length,50],['⭐ 10 követő',S.followers.size,10]];
@@ -729,7 +751,7 @@ async function repost(id){const me=S.user.uid,r=S.reviews.find(x=>x.id===id)||S.
 /* hide, drafts, share card */
 function hidden(u){return !!(S.prof?.muted?.includes(u)||S.prof?.blocked?.includes(u))}
 const blank=()=>({mode:'rev',q:'',res:[],sel:null,g:'Akció',s:0,x:''});
-function saveDraft(){if(S.user&&!S.draft.editId)put('wzd_'+S.user.uid,{...S.draft,res:[],img:''})}
+function saveDraft(){if(S.user&&!S.draft.editId)put('wzd_'+S.user.uid,{...S.draft,res:[],img:'',photo:''})}
 addEventListener('input',e=>{if(e.target.id==='x'){S.draft.x=e.target.value;saveDraft()}});
 async function shareCard(r){const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1080;c.height=1920;g.fillStyle='#15121b';g.fillRect(0,0,1080,1920);
   if(r.p)try{const i=new Image();i.crossOrigin='anonymous';i.src=r.p+'?card';await i.decode();g.drawImage(i,190,150,700,1050)}catch(e){}
@@ -759,6 +781,213 @@ async function claimTag(t){t=String(t||'').trim().toLowerCase().replace(/^@/,'')
   const ref=doc(db,'tags',t),d=await getDoc(ref);if(d.exists()&&d.data().uid!==S.user.uid){say('Ez a tag már foglalt');return false}
   if(!d.exists())await setDoc(ref,{uid:S.user.uid});const old=S.prof.tag;if(old&&old!==t)await deleteDoc(doc(db,'tags',old)).catch(console.error);
   S.prof.tag=t;delete S.tagDraft;await saveProf();return true}
+
+/* ═══════════ közösségi extrák: üzenetek, sztori+, kommentek, listák, felfedezés ═══════════ */
+S.chats=[];S.pubSt=[];S.cfSt=[];S.cl={};
+const isImg=x=>typeof x==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x);
+const R=id=>S.reviews.find(x=>x.id===id)||S.extra[id];
+const mil=ts=>ts?.toMillis?ts.toMillis():Date.now();
+const hm=ts=>new Date(mil(ts)).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
+const nameOf=u=>S.pf[u]?.name||'Felhasználó';
+const shut=()=>$('qm')?.remove();
+function menu(h){shut();document.body.insertAdjacentHTML('beforeend',`<div id="qm"><div>${h}<button>Mégse</button></div></div>`);if(S.story)$('qm').dataset.story=''}
+const mb=(a,l,d='')=>`<button data-a="${a}" ${d}>${l}</button>`;
+
+/* szöveg: #hashtag és @említés */
+const rich=s=>E(s).replace(/(^|\s)#([\p{L}\p{N}_]{2,30})/gu,'$1<span class="lnk" data-a="hash" data-v="$2">#$2</span>').replace(/(^|\s)@([a-zA-Z0-9._]*[a-zA-Z0-9_])/g,'$1<span class="lnk" data-a="mention" data-v="$2">@$2</span>');
+const hashes=s=>[...new Set([...String(s).matchAll(/(?:^|\s)#([\p{L}\p{N}_]{2,30})/gu)].map(m=>m[1].toLowerCase()))].slice(0,10);
+async function mentions(s){const tags=[...new Set([...String(s).matchAll(/(?:^|\s)@([a-zA-Z0-9._]*[a-zA-Z0-9_])/g)].map(m=>m[1].toLowerCase()))].filter(t=>t.length>=3&&t.length<=20).slice(0,5),out=[];
+  for(const t of tags)try{const d=await getDoc(doc(db,'tags',t));if(d.exists()&&d.data().uid!==S.user.uid&&!hidden(d.data().uid))out.push(d.data().uid)}catch(e){console.error(e)}return out}
+async function openTag(t){const d=await getDoc(doc(db,'tags',t.toLowerCase()));if(!d.exists())return say('Nincs ilyen felhasználó');openPg(userPg(d.data().uid))}
+const grid=l=>`<div class="grid g3">${l.map(r=>`<button class="tile" style="${bg(r)}" data-a="sheet" data-id="${E(r.id)}" aria-label="${E(r.t)}">${(S.prof.pins||[]).includes(r.id)&&r.uid===S.user.uid?'<span class="bd">📌</span>':r.img?'<span class="bd">📷</span>':''}<span class="ov"><b>${E(r.t)}</b><span class="st">${stars(r.s)}</span></span></button>`).join('')}</div>`;
+const hashPg=t=>async()=>{const l=(await getDocs(query(collection(db,'reviews'),where('h','array-contains',t.toLowerCase()),limit(60)))).docs.map(d=>({id:d.id,...d.data()})).filter(r=>!hidden(r.uid)).sort((a,b)=>sec(b)-sec(a));
+  l.forEach(r=>S.extra[r.id]=r);await ensurePf(l.map(r=>r.uid));return `<h2 style="margin:12px 0">#${E(t)}</h2><p class="sub">${l.length} kritika</p>${l.length?grid(l):'<div class="empty">Még nincs ilyen.</div>'}`};
+
+/* felfedezés rács */
+const pop=()=>S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.uid!==S.user.uid&&!isPriv(r.uid)).sort((a,b)=>lc(b.id)+(S.rp[b.id]?.size||0)*2-lc(a.id)-(S.rp[a.id]?.size||0)*2||sec(b)-sec(a)).slice(0,18);
+const explore=()=>{const l=pop(),hs={};S.reviews.forEach(r=>(r.h||[]).forEach(t=>hs[t]=(hs[t]||0)+1));
+  const top=Object.entries(hs).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  return `<button class="res" data-a="find" style="justify-content:center">🔍 Emberek keresése</button>${top.length?`<div class="chips" style="margin-top:10px">${top.map(([t])=>`<button class="chip" data-a="hash" data-v="${E(t)}">#${E(t)}</button>`).join('')}</div>`:''}${l.length?`<h3 style="margin:18px 0 8px">Népszerű kritikák</h3>${grid(l)}`:''}`};
+
+/* nem érdekel, like-ok elrejtése, kedvelők */
+const notInt=id=>(S.prof?.hid||[]).includes(id);
+const lcs=id=>{const r=R(id);return r&&r.uid!==S.user.uid&&S.pf[r.uid]?.nolc?'':lc(id)};
+const likersPg=id=>async()=>{const r=R(id),me=S.user.uid;if(r&&r.uid!==me&&S.pf[r.uid]?.nolc)return '<div class="empty">A szerző elrejtette a kedveléseket.</div>';
+  const l=[...(S.lk[id]||[])].filter(u=>u!==me);if(S.likes[id])l.unshift(me);await ensurePf(l);
+  return `<h2 style="margin:12px 0">Kedvelések</h2>${l.map(u=>`<div class="res"><button class="uh" data-a="user" data-u="${E(u)}">${AV(u,40)}<span>${E(nameOf(u))}</span></button>${fwBtn(u)}</div>`).join('')||'<div class="empty">Még senki.</div>'}`};
+
+/* ── üzenetek ── */
+const cid=u=>[S.user.uid,u].sort().join('_');
+const peer=c=>c.m.find(u=>u!==S.user.uid);
+const isUnread=c=>c.last&&c.lb!==S.user.uid&&mil(c.ts)>mil(c.read?.[S.user.uid]??{toMillis:()=>0});
+const dmCount=()=>S.chats.filter(c=>!hidden(peer(c))&&isUnread(c)).length;
+const online=u=>{const p=S.pf[u]||{};return !S.prof.hideOn&&!p.hideOn&&p.on&&Date.now()-p.on<3e5};
+const activity=u=>{const p=S.pf[u]||{};if(S.prof.hideOn||p.hideOn||!p.on)return '';const m=Math.round((Date.now()-p.on)/6e4);return m<5?'Most aktív':m<60?m+' perce aktív':m<1440?Math.floor(m/60)+' órája aktív':''};
+const noteOf=u=>{const n=S.pf[u]?.note;return n&&Date.now()-n.at<864e5?n.x:''};
+function inboxBody(){const me=S.user.uid,l=S.chats.filter(c=>c.last&&!hidden(peer(c))).sort((a,b)=>mil(b.ts)-mil(a.ts)),
+    req=l.filter(c=>!S.following.has(peer(c))&&c.lb!==me&&!c.acc?.[me]),main=l.filter(c=>!req.includes(c)),
+    row=c=>{const u=peer(c),n=isUnread(c);return `<button class="res ${n?'unr':''}" data-a="chat" data-u="${E(u)}"><span class="onw">${AV(u,46)}${online(u)?'<i class="on-dot"></i>':''}</span><div style="flex:1;min-width:0"><b>${E(nameOf(u))}</b><br><small class="one">${c.lb===me?'Te: ':''}${E(c.last)} · ${hm(c.ts)}</small></div>${n?'<i class="dot"></i>':''}</button>`},
+    notes=[me,...[...S.following].filter(u=>!hidden(u)&&noteOf(u))];
+  return `<div class="stories notes">${notes.map(u=>`<button class="sb" data-a="${u===me?'note':'chat'}" data-u="${E(u)}"><span class="bub">${E(noteOf(u)||'Jegyzet…')}</span>${AV(u,56)}<span class="nm">${u===me?'Te':E(nameOf(u))}</span></button>`).join('')}</div>
+${main.map(row).join('')||'<div class="empty">Még nincs üzeneted.</div>'}${req.length?`<h3 style="margin-top:18px">Üzenetkérések (${req.length})</h3>${req.map(row).join('')}`:''}`}
+const inboxPg=async()=>{await ensurePf([S.user.uid,...S.following,...S.chats.map(peer)]);
+  return `<div class="top"><h2 style="margin-top:8px">Üzenetek</h2><button class="ghost" data-a="newdm">✎ Új</button></div><div id="inbox">${inboxBody()}</div>`};
+const newDmPg=async()=>{const ids=[...new Set([...S.following,...S.followers])].filter(u=>!hidden(u));await ensurePf(ids);
+  return `<h2 style="margin:12px 0">Új üzenet</h2>${ids.map(u=>`<button class="res" data-a="chat" data-u="${E(u)}">${AV(u,40)}<span>${E(nameOf(u))}</span></button>`).join('')||'<div class="empty">Előbb kövess valakit.</div>'}<p class="meta">Másnak a profilján az „Üzenet” gombbal írhatsz.</p>`};
+async function ensureChat(u){const id=cid(u);if(!S.chats.some(c=>c.id===id))await setDoc(doc(db,'chats',id),{m:[S.user.uid,u].sort()},{merge:true});return id}
+const preview1=o=>o.x?o.x.slice(0,80):o.img?'📷 Fotó':o.sh?'🎬 '+o.sh.t:'Üzenet';
+async function sendTo(u,o){const id=await ensureChat(u),me=S.user.uid;
+  await addDoc(collection(db,'chats',id,'msgs'),{uid:me,x:'',...o,ts:serverTimestamp()});
+  await updateDoc(doc(db,'chats',id),{last:preview1(o),lb:me,ts:serverTimestamp(),['read.'+me]:serverTimestamp(),['typ.'+me]:0,['acc.'+me]:true})}
+let CH=null;
+function closeChat(){CH?.off.forEach(f=>f());CH=null}
+const chatPg=u=>{const f=async()=>{await ensurePf([u,S.user.uid]);const id=await ensureChat(u);
+  if(CH?.id!==id){closeChat();const c=CH={id,u,msgs:null,doc:{},reply:null,fn:f,n:0,off:[]};
+    c.off.push(onSnapshot(query(collection(db,'chats',id,'msgs'),orderBy('ts','desc'),limit(100)),q=>{c.msgs=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).reverse();drawChat()},e=>{console.error(e);say('Az üzenetek nem tölthetők be (Firestore szabály)')}),
+      onSnapshot(doc(db,'chats',id),d=>{c.doc=d.data()||{};drawChat()},console.error))}
+  CH.n=0;setTimeout(drawChat);
+  return `<div class="chh"><button class="uh" data-a="user" data-u="${E(u)}">${AV(u,42)}<span>${E(nameOf(u))}<small id="chst">${activity(u)}</small></span></button></div><div id="msgs"><div class="empty">Betöltés…</div></div><div class="cbar"><div id="rpl"></div><div class="row"><label class="ghost" for="dmimg" style="margin:0" aria-label="Fotó küldése">📷</label><input id="dmimg" class="fileh" type="file" accept="image/*"><input id="msgx" maxlength="2000" placeholder="Üzenet…" autocomplete="off"><button class="ghost" data-a="msend">Küldés</button></div></div>`};f.chat=u;return f};
+const shCard=s=>`<span class="sh1" data-a="openshare" data-id="${E(s.rid||'')}" data-v="${s.tid?E(key(s)):''}"><i style="${bg(s)}"></i><b>${E(s.t)}</b><small>${E(s.sub||'')}</small></span>`;
+function drawChat(){const c=CH,el=$('msgs');if(!c||!el||!c.msgs||PG.at(-1)!==c.fn)return;const me=S.user.uid,o=el.closest('.ovw'),
+    bottom=!c.n||o.scrollHeight-o.scrollTop-o.clientHeight<140,mine=c.msgs.filter(m=>m.uid===me).at(-1),seen=mine&&c.doc.read?.[c.u]&&mil(c.doc.read[c.u])>=mil(mine.ts);
+  let day='';
+  el.innerHTML=c.msgs.map(m=>{const d=new Date(mil(m.ts)).toLocaleDateString('hu-HU',{month:'short',day:'numeric'}),head=d!==day?`<div class="day">${day=d}</div>`:'',rx=Object.values(m.rx||{});
+    return `${head}<div class="msg ${m.uid===me?'me':''}"><div class="mb" data-a="mmenu" data-id="${E(m.id)}">${m.re?`<span class="quote">${E(m.re)}</span>`:''}${m.st?`<span class="quote">Válasz egy sztorira: ${E(m.st)}</span>`:''}${isImg(m.img)?`<img src="${E(m.img)}" alt="Fotó">`:''}${m.sh?shCard(m.sh):''}${m.x?`<span>${rich(m.x)}</span>`:''}<small>${hm(m.ts)}</small></div>${rx.length?`<span class="rxs">${E(rx.join(''))}</span>`:''}</div>`}).join('')+(seen&&c.msgs.at(-1)===mine?'<div class="seen">Látta</div>':'')||'<div class="empty">Írj elsőnek! 👋</div>';
+  if(!c.msgs.length)el.innerHTML='<div class="empty">Írj elsőnek! 👋</div>';
+  const typing=c.doc.typ?.[c.u]&&Date.now()-mil(c.doc.typ[c.u])<6000;const s=$('chst');if(s)s.textContent=typing?'gépel…':activity(c.u);
+  if(typing){clearTimeout(c.tt);c.tt=setTimeout(drawChat,6200)}
+  if(bottom&&c.msgs.length!==c.n)o.scrollTop=o.scrollHeight;c.n=c.msgs.length;
+  const last=c.msgs.at(-1);if(last&&last.uid!==me&&!document.hidden&&c.marked!==last.id){c.marked=last.id;updateDoc(doc(db,'chats',c.id),{['read.'+me]:serverTimestamp()}).catch(console.error)}}
+async function msend(){const c=CH,i=$('msgx'),x=i?.value.trim();if(!c||!x)return;const re=c.reply;i.value='';c.reply=null;$('rpl').innerHTML='';
+  try{await sendTo(c.u,{x,...(re?{re}:{})})}catch(e){i.value=x;throw e}}
+function shareMenu(o){const ids=[...new Set([...S.chats.filter(c=>c.last).map(peer),...S.following])].filter(u=>!hidden(u));S.sharing=o;
+  ensurePf(ids).then(()=>menu(`<h3>Küldés üzenetben</h3><div class="scroll">${ids.map(u=>`<button data-a="sendshare" data-u="${E(u)}" data-keep class="uh">${AV(u,36)}<span>${E(nameOf(u))}</span></button>`).join('')||'<p class="meta">Előbb kövess valakit.</p>'}</div>${mb('extshare','Megosztás más appba')}`))}
+
+/* ── sztorik ── */
+function mergeStories(){S.stories=[...S.pubSt,...S.cfSt.filter(x=>mil(x.ts)>Date.now()-864e5)].sort((a,b)=>mil(a.ts)-mil(b.ts))}
+async function redrawRow(){await ensurePf(S.stories.map(x=>x.uid));const el=document.querySelector('.stories:not(.notes)');if(el&&$('app').dataset.v==='feed'){const x=el.scrollLeft;el.outerHTML=storyRow();document.querySelector('.stories').scrollLeft=x}}
+const sticker=(r,own)=>r.poll?`<div class="stk"><b>${E(r.poll.q)}</b><div class="row">${[r.poll.a,r.poll.b].map((o,i)=>`<button data-a="vote" data-v="${i}">${E(o)} <small id="v${i}"></small></button>`).join('')}</div></div>`:r.ask?`<div class="stk"><b>${E(r.ask)}</b>${own?'<small>A válaszok üzenetben érkeznek.</small>':'<button data-a="answer">Válaszolok…</button>'}</div>`:'';
+async function pollResults(r){if(!r.poll)return;try{const l=(await getDocs(query(collection(db,'votes'),where('sid','==',r.id)))).docs.map(d=>d.data()),me=S.user.uid,show=r.uid===me||l.some(v=>v.uid===me);
+  if(!show||S.story?.list[S.story.i]?.id!==r.id)return;for(const i of [0,1]){const el=$('v'+i);if(el)el.textContent=(l.length?Math.round(l.filter(v=>v.v===i).length/l.length*100):0)+'%'}}catch(e){console.error(e)}}
+const storyFoot=(r,own)=>own?`<div class="rx"><button data-a="viewers">👁 Megtekintők</button>${r.cf?'':'<button data-a="hladd">★ Kiemelés</button>'}</div>`:`<div class="rx">${['❤️','😂','😮','😢','🔥','👏'].map(x=>`<button data-a="react" data-v="${x}" aria-label="Reakció ${x}">${x}</button>`).join('')}</div><div class="srw"><input id="srep" maxlength="500" placeholder="Válasz ${E(r.a)} sztorijára…" autocomplete="off"><button data-a="sreply">➤</button></div>`;
+const storyTools=()=>{const d=S.draft;return `<label>Matrica</label><div class="chips">${[['','Nincs'],['poll','📊 Szavazás'],['ask','❓ Kérdés']].map(([v,l])=>`<button class="chip ${(d.stk||'')===v?'on':''}" data-a="stk" data-v="${v}">${l}</button>`).join('')}</div>
+${d.stk?`<input data-d="q1" maxlength="80" placeholder="${d.stk==='poll'?'Kérdés (pl. Láttad?)':'Kérdezz bármit…'}" value="${E(d.q1||'')}" style="margin-top:8px">`:''}${d.stk==='poll'?`<div class="row"><input data-d="o1" maxlength="20" placeholder="Igen" value="${E(d.o1||'')}"><input data-d="o2" maxlength="20" placeholder="Nem" value="${E(d.o2||'')}"></div>`:''}
+<label>Ki láthatja?</label><div class="seg">${[[0,'Mindenki'],[1,'★ Közeli barátok']].map(([v,l])=>`<button class="${(d.close?1:0)===v?'on':''}" data-a="aud" data-v="${v}">${l}</button>`).join('')}</div>`};
+async function publishStory(d,x,m){const to=(S.prof.cf||[]).filter(u=>!hidden(u));
+  if(d.stk&&!(d.q1||'').trim()){say('Írd be a matrica kérdését');return false}
+  const st=d.stk==='poll'?{poll:{q:d.q1.trim(),a:(d.o1||'').trim()||'Igen',b:(d.o2||'').trim()||'Nem'}}:d.stk==='ask'?{ask:d.q1.trim()}:{};
+  if(d.close&&!to.length){say('Előbb adj hozzá közeli barátot a Beállításokban');return false}
+  S.busy=true;render();
+  await addDoc(collection(db,d.close?'cstories':'stories'),{uid:S.user.uid,a:S.prof.name,tid:m.tid,mt:m.mt||'movie',t:m.t,y:m.y,p:m.p,g:d.g,s:d.s,x,...look(d),...st,...(d.close?{to,cf:true}:{}),ts:serverTimestamp()});
+  return true}
+const myStories=async()=>(await rows('stories','uid',S.user.uid)).sort((a,b)=>mil(a.ts)-mil(b.ts));
+const archivePg=async()=>{const l=await myStories();S.arch=l;return `<h2 style="margin:12px 0">Sztori archívum</h2><p class="sub">Csak te látod.</p>${l.length?`<div class="grid g3">${l.map((r,i)=>`<button class="tile" style="${sbg(r)}" data-a="archopen" data-v="${i}"><span class="ov"><b>${fmt(r.ts)}</b></span></button>`).reverse().join('')}</div>`:'<div class="empty">Még nincs sztorid.</div>'}`};
+async function openHl(u,i){const h=S.pf[u]?.hl?.[i];if(!h)return;const list=(await Promise.all(h.ids.map(async id=>{try{const d=await getDoc(doc(db,'stories',id));return d.exists()?{id,...d.data()}:null}catch(e){return null}}))).filter(x=>x&&x.uid===u);
+  if(!list.length)return say('Ez a kiemelés üres');S.story={list,i:0,hl:{u,i}};drawStory()}
+async function setHl(l){await putPf({hl:l});if(PG.length)drawPg();else render()}
+const myHl=()=>(S.pf[S.user.uid]?.hl||[]).map(h=>({n:h.n,ids:[...h.ids]}));
+
+/* ── profil extrák ── */
+function profExtra(uid,own){const p=S.pf[uid]||{},hl=p.hl||[],ls_=p.lists||[];
+  return `<div class="chips" style="margin-top:8px">${own?'<button class="chip" data-a="arch">🗂️ Archívum</button><button class="chip" data-a="newlist">＋ Lista</button>':''}<button class="chip" data-a="plink" data-u="${E(uid)}">🔗 Profil megosztása</button></div>
+${hl.length?`<div class="stories" style="margin-top:12px">${hl.map((h,i)=>`<button class="sb" data-a="hl" data-u="${E(uid)}" data-v="${i}"><span class="ring seen"><span class="ab" style="width:60px;height:60px;font-size:26px">★</span></span><span class="nm">${E(h.n)}</span></button>`).join('')}</div>`:''}
+${ls_.length?`<div class="chips" style="margin-top:8px">${ls_.map((l,i)=>`<button class="chip" data-a="lst" data-u="${E(uid)}" data-v="${i}">📚 ${E(l.n)} (${l.items.length})</button>`).join('')}</div>`:''}`}
+const listPg=(u,i)=>async()=>{await ensurePf([u]);const l=S.pf[u]?.lists?.[i],own=u===S.user.uid;if(!l)return '<div class="empty">A lista már nem létezik.</div>';
+  return `<h2 style="margin:12px 0">${E(l.n)}</h2><p class="sub">${E(nameOf(u))} listája · ${l.items.length} cím</p>${l.items.map((m,n)=>`<div class="res">${poster(m)}<div style="flex:1" data-a="title" data-v="${E(key(m))}"><b>${E(m.t)}</b></div>${own?`<button class="del" data-a="lrm" data-u="${i}" data-v="${n}" aria-label="Törlés">✕</button>`:''}</div>`).join('')||'<div class="empty">Adj hozzá címeket a film oldalán.</div>'}${own?`<button class="cta alt" data-a="ldel" data-v="${i}">Lista törlése</button>`:''}`};
+const myLists=()=>(S.pf[S.user.uid]?.lists||[]).map(l=>({n:l.n,items:[...l.items]}));
+const pinSort=(l,pins=[])=>l.slice().sort((a,b)=>(pins.includes(b.id)?1:0)-(pins.includes(a.id)?1:0)||sec(b)-sec(a));
+const postPg=id=>async()=>{if(!R(id)){const d=await getDoc(doc(db,'reviews',id));if(!d.exists())return '<div class="empty">Ezt a kritikát törölték.</div>';S.extra[id]={id,...d.data()}}await ensurePf([R(id).uid]);return `<div style="margin-top:12px">${post(R(id))}</div>`};
+const closePg=async()=>{const ids=[...S.followers].filter(u=>!hidden(u));await ensurePf(ids);const cf=S.prof.cf||[];
+  return `<h2 style="margin:12px 0">★ Közeli barátok</h2><p class="sub">A követőid közül választhatsz. Ők nem kapnak értesítést a listáról.</p>${ids.map(u=>`<div class="res">${AV(u,40)}<span style="flex:1">${E(nameOf(u))}</span><button class="chip ${cf.includes(u)?'on':''}" data-a="cf" data-u="${E(u)}">${cf.includes(u)?'✓ Közeli':'Hozzáadás'}</button></div>`).join('')||'<div class="empty">Még nincs követőd.</div>'}`};
+
+/* ── kommentek: válasz, like, említés ── */
+function cmHTML(c,sub){const l=S.cl[c.id]||[],on=l.includes(S.user.uid);
+  return `<div class="res cm ${sub?'sub1':''}"><div style="flex:1"><b class="lnk" data-a="user" data-u="${E(c.uid)}">${E(c.a)}</b> ${rich(c.x)}<div class="cmeta"><button class="del" data-a="creply" data-id="${E(c.id)}">Válasz</button></div></div><button class="del ${on?'liked':''}" data-a="clike" data-id="${E(c.id)}" aria-label="Komment kedvelése">♥ ${l.length||''}</button>${c.uid===S.user.uid||c.author===S.user.uid||S.admin?`<button class="del" data-a="cdel" data-id="${E(c.id)}" aria-label="Törlés">✕</button>`:''}</div>`}
+function thread(list){const ids=new Set(list.map(c=>c.id)),top=list.filter(c=>!c.re||!ids.has(c.re));return top.map(c=>cmHTML(c)+list.filter(x=>x.re===c.id).map(x=>cmHTML(x,true)).join('')).join('')}
+
+/* ── élő kapcsolatok ── */
+let beat;
+function listenExtra(){const me=S.user.uid;
+  sub(query(collection(db,'chats'),where('m','array-contains',me)),q=>{S.chats=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));ensurePf(S.chats.map(peer)).then(()=>{const el=$('inbox');if(el)el.innerHTML=inboxBody();paint()})},console.error);
+  sub(query(collection(db,'cstories'),where('to','array-contains',me)),q=>{S.cfTo=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));cfMix()},console.error);
+  sub(query(collection(db,'cstories'),where('uid','==',me)),q=>{S.cfMine=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));cfMix()},console.error);
+  for(const c of ['reviews','comments'])sub(query(collection(db,c),where('m','array-contains',me)),q=>{note(c==='reviews'?'menr':'menc',q);paint()});
+  const ping=()=>{if(!document.hidden&&!S.prof.hideOn)putPf({on:Date.now()}).catch(console.error)};clearInterval(beat);beat=setInterval(ping,12e4);ping()}
+function cfMix(){S.cfSt=[...(S.cfTo||[]),...(S.cfMine||[])];mergeStories();redrawRow()}
+function stopExtra(){clearInterval(beat);closeChat();S.chats=[];S.cfSt=[];S.cfTo=[];S.cfMine=[];S.pubSt=[];S.cl={}}
+async function wipeExtra(uid){
+  try{for(const c of (await getDocs(query(collection(db,'chats'),where('m','array-contains',uid)))).docs){for(const m of (await getDocs(query(collection(db,'chats',c.id,'msgs'),where('uid','==',uid)))).docs)await deleteDoc(m.ref);if(c.data().last)await updateDoc(c.ref,{last:'Törölt fiók',lb:uid})}}catch(e){console.error(e)}
+  for(const c of ['cstories','clikes','votes'])for(const x of await rows(c,'uid',uid))await deleteDoc(doc(db,c,x.id)).catch(console.error)}
+
+/* ── események ── */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b||!S.user)return;const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id,u=b.dataset.u,P=S.prof,me=S.user.uid;
+  try{
+  if(a==='hash')return openPg(hashPg(v));
+  if(a==='mention')return await openTag(v);
+  if(a==='likers')return openPg(likersPg(id));
+  if(a==='dm')return openPg(inboxPg);
+  if(a==='newdm')return openPg(newDmPg);
+  if(a==='chat'){if(u===me)return;if(PG.at(-1)?.chat===u)return;return openPg(chatPg(u))}
+  if(a==='msend')return await msend();
+  if(a==='mmenu'){if(e.target.closest('[data-a]')!==b)return;const m=CH?.msgs.find(x=>x.id===id);if(!m)return;
+    return menu(`<div class="rx dk">${['❤️','😂','😮','😢','👍','🔥'].map(x=>mb('mrx',x,`data-id="${E(id)}" data-v="${x}"`)).join('')}</div>${mb('mre','↩ Válasz',`data-id="${E(id)}"`)}${m.x?mb('mcopy','Másolás',`data-id="${E(id)}"`):''}${m.uid===me?mb('mdel','Visszavonás',`data-id="${E(id)}"`):''}`)}
+  if(a==='openshare'){if(id)return openPg(postPg(id));const k=v.match(/^(movie|tv)(\d+)$/);if(k)return openPg(titlePg(k[1],+k[2]));return}
+  if(a==='mrx'){const m=CH.msgs.find(x=>x.id===id),rx={...m.rx};rx[me]===v?delete rx[me]:rx[me]=v;return await updateDoc(doc(db,'chats',CH.id,'msgs',id),{rx})}
+  if(a==='mre'){const m=CH.msgs.find(x=>x.id===id);CH.reply=preview1(m);$('rpl').innerHTML=`<div class="meta">↩ ${E(CH.reply)} <button class="del" data-a="mnore">✕</button></div>`;return $('msgx').focus()}
+  if(a==='mnore'){CH.reply=null;$('rpl').innerHTML='';return}
+  if(a==='mcopy'){await navigator.clipboard.writeText(CH.msgs.find(x=>x.id===id).x);return say('Másolva')}
+  if(a==='mdel'){const last=CH.msgs.at(-1).id===id;await deleteDoc(doc(db,'chats',CH.id,'msgs',id));if(last)await updateDoc(doc(db,'chats',CH.id),{last:'Visszavont üzenet'});return}
+  if(a==='note'){const x=prompt('Jegyzet (24 óráig látszik a követőidnek, max. 60 karakter). Üresen hagyva törlöd.',noteOf(me));if(x===null)return;await putPf({note:x.trim()?{x:x.trim().slice(0,60),at:Date.now()}:null});const el=$('inbox');if(el)el.innerHTML=inboxBody();return}
+  if(a==='sendpost'){const r=R(id);if(!r)return;return shareMenu({sh:{rid:r.id,tid:r.tid||0,mt:r.mt||'movie',t:r.t,p:r.p||'',g:r.g,sub:r.a+': '+stars(r.s)},url:location.origin+location.pathname+(r.tid?'#'+key(r):'')})}
+  if(a==='sendtitle'){const c=CUR;return shareMenu({sh:{tid:c.tid,mt:c.mt,t:c.t,p:c.p,g:c.g,sub:c.y},url:location.origin+location.pathname+'#'+key(c)})}
+  if(a==='sendshare'){const s=S.sharing;shut();await sendTo(u,{sh:s.sh});return say('Elküldve: '+nameOf(u))}
+  if(a==='extshare'){const s=S.sharing;try{if(navigator.share)await navigator.share({title:s.sh.t,url:s.url});else{await navigator.clipboard.writeText(s.url);say('Link másolva')}}catch(x){if(x.name!=='AbortError')say('A megosztás nem sikerült')}return}
+  if(a==='plink'){const url=location.origin+location.pathname+'#u='+encodeURIComponent(u);if(navigator.share)await navigator.share({title:nameOf(u)+' – Watchezz',url}).catch(()=>{});else{await navigator.clipboard.writeText(url);say('Link másolva')}return}
+  /* sztorik */
+  if(a==='stk'){keep();S.draft.stk=v;return render()}
+  if(a==='aud'){keep();S.draft.close=v==='1';return render()}
+  if(a==='sreply'){const r=S.story.list[S.story.i],i=$('srep'),x=i.value.trim();if(!x)return;i.value='';i.blur();await sendTo(r.uid,{x,st:r.t||r.x||'sztori'});return say('Válasz elküldve')}
+  if(a==='answer'){const r=S.story.list[S.story.i];pause();const x=prompt(r.ask);resume();if(!x?.trim())return;await sendTo(r.uid,{x:x.trim().slice(0,500),st:'❓ '+r.ask});return say('Válasz elküldve')}
+  if(a==='vote'){const r=S.story.list[S.story.i];if(r.uid===me)return;await setDoc(doc(db,'votes',r.id+'_'+me),{sid:r.id,uid:me,v:+v});return pollResults(r)}
+  if(a==='hladd'){const r=S.story.list[S.story.i];pause();const l=myHl();return menu(`<h3>Kiemeléshez adás</h3>${l.map((h,i)=>mb('hlput',(h.ids.includes(r.id)?'✓ ':'')+E(h.n),`data-v="${i}" data-id="${E(r.id)}"`)).join('')}${mb('hlnew','＋ Új kiemelés',`data-id="${E(r.id)}"`)}`)}
+  if(a==='hlnew'){const n=prompt('A kiemelés neve');if(!n?.trim())return;const l=myHl();if(l.length>=12)return say('Legfeljebb 12 kiemelés lehet');l.push({n:n.trim().slice(0,20),ids:[id]});await setHl(l);return say('Kiemelés létrehozva')}
+  if(a==='hlput'){const l=myHl(),h=l[+v],i=h.ids.indexOf(id);i<0?h.ids.push(id):h.ids.splice(i,1);await setHl(l.filter(x=>x.ids.length));return say(i<0?'Hozzáadva':'Kivéve')}
+  if(a==='hl')return await openHl(u,+v);
+  if(a==='arch')return openPg(archivePg);
+  if(a==='archopen'){S.story={list:S.arch,i:+v,hl:true};return drawStory()}
+  if(a==='closef')return openPg(closePg);
+  if(a==='cf'){const l=P.cf||(P.cf=[]),i=l.indexOf(u);i<0?l.push(u):l.splice(i,1);await saveProf();return drawPg()}
+  /* listák, kitűzés, nem érdekel */
+  if(a==='newlist'){const n=prompt('A lista neve');if(!n?.trim())return;const l=myLists();if(l.length>=10)return say('Legfeljebb 10 lista lehet');l.push({n:n.trim().slice(0,30),items:[]});await putPf({lists:l});render();return say('Lista létrehozva')}
+  if(a==='tlist'){const c=CUR,l=myLists();return menu(`<h3>Listához adás</h3>${l.map((x,i)=>mb('lput',(x.items.some(m=>key(m)===key(c))?'✓ ':'')+E(x.n),`data-v="${i}"`)).join('')}${mb('lnew','＋ Új lista')}`)}
+  if(a==='lnew'){const n=prompt('A lista neve');if(!n?.trim())return;const c=CUR,l=myLists();if(l.length>=10)return say('Legfeljebb 10 lista lehet');l.push({n:n.trim().slice(0,30),items:[{tid:c.tid,mt:c.mt,t:c.t,p:c.p,g:c.g}]});await putPf({lists:l});return say('Hozzáadva')}
+  if(a==='lput'){const c=CUR,l=myLists(),it=l[+v].items,i=it.findIndex(m=>key(m)===key(c));if(i<0&&it.length>=50)return say('Egy listában legfeljebb 50 cím lehet');i<0?it.push({tid:c.tid,mt:c.mt,t:c.t,p:c.p,g:c.g}):it.splice(i,1);await putPf({lists:l});return say(i<0?'Hozzáadva':'Kivéve')}
+  if(a==='lst')return openPg(listPg(u,+v));
+  if(a==='lrm'){const l=myLists();l[+u].items.splice(+v,1);await putPf({lists:l});return drawPg()}
+  if(a==='ldel'){if(!confirm('Törlöd a listát?'))return;const l=myLists();l.splice(+v,1);await putPf({lists:l});history.back();return render()}
+  if(a==='pinme'){const l=P.pins||(P.pins=[]),i=l.indexOf(id);if(i<0&&l.length>=3)return say('Legfeljebb 3 kritikát tűzhetsz ki');i<0?l.push(id):l.splice(i,1);await saveProf();say(i<0?'Kitűzve a profilodra':'Kitűzés levéve');return render()}
+  if(a==='hide'){(P.hid||(P.hid=[])).push(id);P.hid=P.hid.slice(-200);await saveProf();if(S.sheet){S.sheet=null}render();return say('Ezt többet nem mutatjuk')}
+  if(a==='unhide'){P.hid=[];await saveProf();render();return say('Az elrejtett kritikák újra látszanak')}
+  if(a==='nolc'){P.nolc=v==='1';await saveProf();return render()}
+  if(a==='hideon'){P.hideOn=v==='1';await saveProf();await putPf(P.hideOn?{on:0}:{on:Date.now()});return render()}
+  if(a==='nophoto'){keep();S.draft.photo='';return render()}
+  if(a==='rmf'){if(!confirm('Eltávolítod a követőid közül?'))return;await deleteDoc(doc(db,'follows',u+'_'+me));S.followers.delete(u);if(P.cf?.includes(u)){P.cf=P.cf.filter(x=>x!==u);await saveProf()}return drawPg()}
+  /* kommentek */
+  if(a==='creply'){const c=S.cms.find(x=>x.id===id);S.re={id:c.re||c.id,uid:c.uid};const i=$('cmx'),tg=S.pf[c.uid]?.tag;i.placeholder='Válasz '+c.a+' kommentjére…';if(tg&&c.uid!==me)i.value=S.cmx='@'+tg+' ';i.focus();return}
+  if(a==='clike'){const on=!(S.cl[id]||[]).includes(me),ref=doc(db,'clikes',id+'_'+me);return await(on?setDoc(ref,{cid:id,rid:S.sheet,uid:me}):deleteDoc(ref))}
+  }catch(err){console.error(err);say(err.code==='permission-denied'?'Nincs engedély (frissítetted a Firestore szabályokat?)':'Hiba történt, próbáld újra')}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const b={msgx:'msend',srep:'sreply',cmx:'csend'}[e.target.id];if(b){e.preventDefault();document.querySelector(`[data-a=${b}]`)?.click()}});
+let typT=0;
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='cmx'&&!t.value){S.re=null;t.placeholder='Írj kommentet…'}if(t.dataset.d){S.draft[t.dataset.d]=t.value;saveDraft()}
+  if(t.id==='msgx'&&CH&&Date.now()-typT>3000){typT=Date.now();updateDoc(doc(db,'chats',CH.id),{['typ.'+S.user.uid]:serverTimestamp()}).catch(()=>{})}});
+document.addEventListener('change',async e=>{const id=e.target.id,f=e.target.files?.[0];if(!f||!['dmimg','rimg'].includes(id))return;e.target.value='';
+  try{let img=await shrink(f);if(img.length>6e5)img=await resize(f,720,720);
+    if(id==='rimg'){keep();S.draft.photo=img;render()}else if(CH)await sendTo(CH.u,{img})}catch(x){console.error(x);say('A képet nem sikerült elküldeni')}});
+document.addEventListener('focusin',e=>{if(e.target.id==='srep')pause()});
+document.addEventListener('focusout',e=>{if(e.target.id==='srep')setTimeout(()=>{if(document.activeElement?.id!=='srep'&&!$('srep')?.value){resume();block=0}},200)});
+const photos=r=>{const a=`<div class="pimg" style="${bg(r,true)}" role="img" aria-label="${E(r.t)}">${r.p?'':`<span style="padding:16px">${E(r.t)}</span>`}</div>`;return r.img&&isImg(r.img)?`<div class="carou">${a}<div class="pimg" style="background-image:url(${E(r.img)})" role="img" aria-label="Saját fotó"></div></div><div class="meta" style="text-align:center;margin:2px 0 0">● ○ lapozz a fotóért</div>`:a};
 
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
