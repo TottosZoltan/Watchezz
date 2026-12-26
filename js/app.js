@@ -73,9 +73,9 @@ const card=m=>`<button class="tile" style="${bg(m)}" data-a="title" data-v="${ke
 const strip=(h,l)=>l.length?`<h3 style="margin:18px 0 8px">${h}</h3><div class="strip">${l.map(card).join('')}</div>`:'';
 const MOOD={'Könnyed':'35','Borzongós':'27','Sírós':'18','Agyzsibbasztó':'28','Elgondolkodtató':'9648','Romantikus':'10749'};
 let revC;
-const mosaic=l=>`<div class="mos">${l.map((m,i)=>`<button class="tile ${i%10===0?'big':i%10===7?'wide':''}" style="${bg(m)}" data-a="title" data-v="${E(key(m))}" aria-label="${E(m.t)}">${m.n?`<span class="bdg">★ ${(m.sum/m.n).toFixed(1)} · ${m.n}</span>`:''}<span class="ov"><b>${E(m.t)}</b></span></button>`).join('')}</div>`;
+const mosaic=l=>`<div class="dgrid">${l.map(m=>`<button class="dc" style="${bg(m)}" data-a="title" data-v="${E(key(m))}" aria-label="${E(m.t)}">${m.n?`<i>★ ${(m.sum/m.n).toFixed(1)} · ${m.n}</i>`:''}<span>${E(m.t)}</span></button>`).join('')}</div>`;
 async function reviewed(){if(revC&&Date.now()-revC.t<60000)return revC.l;const map=new Map();
-  (await getDocs(query(collection(db,'reviews'),orderBy('ts','desc'),limit(150)))).docs.forEach(x=>{const r=x.data();if(!r.tid||hidden(r.uid))return;const id=(r.mt||'movie')+r.tid,m=map.get(id)||{tid:r.tid,mt:r.mt||'movie',t:r.t,y:r.y,p:r.p,n:0,sum:0};m.n++;m.sum+=r.s;map.set(id,m)});
+  (await getDocs(query(collection(db,'reviews'),orderBy('ts','desc'),limit(150)))).docs.forEach(x=>{const r=x.data();if(!r.tid||r.bot||hidden(r.uid))return;const id=(r.mt||'movie')+r.tid,m=map.get(id)||{tid:r.tid,mt:r.mt||'movie',t:r.t,y:r.y,p:r.p,n:0,sum:0};m.n++;m.sum+=r.s;map.set(id,m)});
   revC={t:Date.now(),l:[...map.values()].sort((a,b)=>b.n-a.n)};return revC.l}
 async function disc(){const el=$('disc');if(!el)return;try{
   const g=S.mood?'&with_genres='+MOOD[S.mood]:'',mine=S.onlyMine?`&watch_region=HU&with_watch_monetization_types=flatrate&with_watch_providers=${(S.prof.prov||[]).join('|')}`:'';
@@ -95,7 +95,8 @@ annL.onpointermove=e=>{if(ax!=null)annL.style.transform=`translateX(${e.clientX-
 annL.onpointerup=annL.onpointercancel=e=>{if(ax==null)return;const d=e.clientX-ax;ax=null;annL.style.transform='';if(e.type==='pointerup'&&Math.abs(d)>80)closeAnn()};
 setInterval(()=>{const t=S.user&&S.ann,show=t&&S.annSeen!==undefined&&!seenIt('annSeen',t)&&$('app').dataset.v==='feed'&&!PG.length&&!$('cmp')&&!$('sted');
   if(!show)return annL.remove();const p=annL.firstChild,x='📣 '+t;if(p.textContent!==x)p.textContent=x;if(!annL.isConnected)document.body.append(annL)},400);
-function featBub(){const f=S.feat;return f&&S.featSeen!==undefined&&!seenIt('featSeen',key(f))?bubble('feat:'+key(f),`<button class="feat" data-a="title" data-v="${E(key(f))}">${poster(f)}<span><small style="color:var(--ac);font-weight:700">${ico('crown')} A HÉT AJÁNLATA</small><br><b>${E(f.t)}</b> <small>${E(f.y||'')}</small></span></button>`):''}
+function featBub(){const f=S.feat;return f&&S.featSeen!==undefined&&!seenIt('featSeen',key(f))?`<div class="pick" data-nid="${E('feat:'+key(f))}" data-bub="${E('feat:'+key(f))}"><button data-a="title" data-v="${E(key(f))}">${poster(f)}<span><small>${ico('crown')} A HÉT AJÁNLATA</small><b>${E(f.t)}</b><em>${E(f.y||'')}</em></span></button><button data-pickx="1" aria-label="Bezárás">✕</button></div>`:''}
+addEventListener('click',e=>{const p=e.target.closest('[data-pickx]')?.closest('.pick');if(p){addGone(p.dataset.bub);p.remove()}});
 const prog=r=>(S.prof.wl||{})[key(r)];
 const ahead=r=>{if(!r.se)return false;const w=prog(r);return !w||(w.st!=='seen'&&((w.s||1)<r.se||((w.s||1)===r.se&&(w.ep||0)<r.ep)))};
 let PG=[],CUR;
@@ -109,7 +110,7 @@ const titlePg=(mt,id,o={})=>async()=>{
   const [m,w_]=await Promise.all([api(`${mt}/${id}`,'&append_to_response=credits,recommendations,videos&include_video_language=hu,en'),prov(mt,id)]),it=item(m,mt);CUR=it;
   const rv=(await getDocs(query(collection(db,'reviews'),where('tid','==',id)))).docs.map(d=>d.data()).filter(r=>(r.mt||'movie')===mt);
   await ensurePf(rv.map(r=>r.uid));
-  const w=prog(it),avg=rv.length?(rv.reduce((a,r)=>a+r.s,0)/rv.length).toFixed(1):'–';
+  const w=prog(it),real=rv.filter(r=>!r.bot),avg=real.length?(real.reduce((a,r)=>a+r.s,0)/real.length).toFixed(1):'–';
   const dirs=mt==='tv'?m.created_by||[]:(m.credits?.crew||[]).filter(c=>c.job==='Director');
   const cast=[...dirs.map(c=>({...c,role:mt==='tv'?'Alkotó':'Rendező'})),...(m.credits?.cast||[]).slice(0,12).map(c=>({...c,role:c.character}))];
   let eps='';if(mt==='tv'){o.s=o.s||w?.s||1;const se=await api(`tv/${id}/season/${o.s}`);
@@ -117,7 +118,7 @@ const titlePg=(mt,id,o={})=>async()=>{
   const bd=/^\/[\w.-]+$/.test(m.backdrop_path)?`https://image.tmdb.org/t/p/w780${m.backdrop_path}`:'',top=(S.prof.top4||[]).some(x=>key(x)===key(it));
   const date=m.release_date||m.first_air_date,facts=[[mt==='tv'?'Alkotó':'Rendező',dirs.map(x=>x.name).join(', ')],['Eredeti cím',m.original_title||m.original_name],['Megjelenés',date?new Date(date).toLocaleDateString('hu-HU'):''],['Ország',(m.production_countries||[]).map(c=>c.iso_3166_1).join(', ')],['Nyelv',(m.spoken_languages||[]).map(l=>l.name||l.english_name).join(', ')]].filter(x=>x[1]);
   return `${bd?`<div class="hero" style="background-image:url(${bd})"></div>`:''}<div class="th ${bd?'':'flat'}">${poster(it)}<div style="min-width:0"><h2>${E(it.t)}</h2><div class="tags">${[it.y,lenOf(m,mt),...(m.genres||[]).slice(0,3).map(g=>g.name)].filter(Boolean).map(x=>`<span>${E(x)}</span>`).join('')}</div></div></div>
-<div class="scores"><div><b>${avg}${rv.length?' ★':''}</b><small>Watchezz (${rv.length})</small></div><div><b>${m.vote_average?m.vote_average.toFixed(1):'–'}</b><small>TMDB / 10</small></div></div>
+<div class="scores"><div><b>${avg}${real.length?' ★':''}</b><small>Watchezz (${real.length})</small></div><div><b>${m.vote_average?m.vote_average.toFixed(1):'–'}</b><small>TMDB / 10</small></div></div>
 <div class="bar center">${ibtn('twl','save','Megnézném','data-v="want"',w?.st==='want'?'on':'')}${ibtn('twl','eye','Láttam','data-v="seen"',w?.st==='seen'?'on':'')}${ibtn('recpg','useradd','Ajánlom egy barátnak')}${ibtn('sendtitle','dm','Küldés üzenetben')}${ibtn('tlist','list','Listához adás')}${ibtn('top4','medal','Top 4 filmem','',top?'on':'')}</div>
 ${canPost()?`<button class="cta" style="margin-top:0" data-a="rev">${ico('edit')}Kritikát írok</button>`:''}
 ${provBox(w_)}
@@ -209,7 +210,7 @@ ob:()=>`<div class="top"><h1>Fiókod beállítása</h1></div><label>Név</label>
 dm:()=>`<div id="inbox">${inboxBody()}</div>`,
 banned:()=>gate('ban','A fiókodat felfüggesztettük',S.banned?.why||'Ha szerinted tévedés történt, írj az üzemeltetőnek.'),
 maint:()=>gate('set','Karbantartás','Hamarosan visszajövünk. Nézz vissza kicsit később!'),
-feed:()=>{if(!S.folReady)return skel();const f=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.kind!=='reel'&&(S.following.has(r.uid)||S.following.has(r.co)||rpTime(r.id))).sort((a,b)=>feedTime(b)-feedTime(a));
+feed:()=>{if(!S.folReady)return skel();const f=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.kind!=='reel'&&(r.bot||S.following.has(r.uid)||S.following.has(r.co)||rpTime(r.id))).sort((a,b)=>feedTime(b)-feedTime(a));
 return `${storyRow()}${feedTop()}${!S.following.size?`<h3>Ismerősök ajánlása</h3><p class="sub">Kövess valakit, és itt az ő kritikáit látod.</p>${people(S.sugg)}`:f.length?f.map((r,i)=>post(r)+(i===Math.min(2,f.length-1)?sugBox():'')).join(''):'<div class="empty">Akiket követsz, még nem írtak kritikát.</div>'}`},
 up:()=>{if(S.cfg.noPost&&!S.admin)return gate('lock','A posztolás szünetel','Az admin átmenetileg leállította az új bejegyzéseket.');if(S.prof.type==='viewer')return `<p class="sub">Kritikát és sztorit kritikus fiókkal tehetsz közzé.</p><label>Fiók típusa</label>${typeSeg()}`;const d=S.draft,st=d.mode==='sto';return `
 ${d.sel?'':`<label>Most felkapott filmek</label><div id="sug">${sugHTML()}</div>`}
@@ -459,6 +460,7 @@ document.addEventListener('click',e=>{const q=e.target.closest('#qm');if(!q)retu
 const lc=id=>[...(S.lk[id]||[])].filter(u=>u!==S.user.uid).length+(S.likes[id]?1:0),seenN=()=>Object.values(S.prof?.wl||{}).filter(w=>w.st==='seen').length;
 const fwBtn=u=>u===S.user.uid?'':`<button class="fw" data-a="follow" data-fw="${E(u)}" data-u="${E(u)}">${fwText(u)}</button>`;
 function trk(r){const t=r.track;return t&&/^https:\/\/[\w.-]+\.jamendo\.com\//.test(t.u)?`<div class="trk"><button class="chip" data-trk="${E(t.u)}">♫ ${E(t.n)} · ${E(t.a)}</button>${/^https:\/\/(www\.)?jamen(do\.com|\.do)\//.test(t.l)?` <a href="${E(t.l)}" target="_blank" rel="noopener">Jamendo</a>`:''}</div>`:''}
+const vb=u=>vb0(u)+aiTag(u);
 function nm(r){if(r.p?.[0]==='/')r.p='https://image.tmdb.org/t/p/w500'+r.p;r.a0||=r.a;r.a=(S.pf[r.uid]?.name||r.a0)+(r.co?' és '+(S.pf[r.co]?.name||r.cn||''):'');return r}
 function post(r){nm(r);const id=E(r.id),hide=(r.spoil||ahead(r))&&r.uid!==S.user.uid;
   const by=[...(S.rp[r.id]||[])].filter(u=>S.following.has(u));
@@ -898,11 +900,12 @@ const hb=(a,ic,tip,ex='',badge='')=>`<button class="hb" data-a="${a}" data-tip="
 const plus=()=>canPost()?hb('create','add','Új bejegyzés'):'';
 const ohd=a=>`<div class="ohd">${hb(a,'back','Vissza')}${plus()}</div>`;
 const bell=()=>hb('notes','bell','Értesítések','',`<b data-nc>${unread()||''}</b>`);
-function drawHead(v){const el=$('hd'),show=['load','feed','reel','dm','up','me','edit','set','adm'].includes(v);
+function drawHead(v){const el=$('hd'),show=['load','feed','reel','dm','disc','up','me','edit','set','adm'].includes(v);
   document.body.classList.toggle('onreel',v==='reel');el.style.display=show?'grid':'none';if(!show)return;
   let l=v==='disc'?'':plus(),c='',r='';
   if(v==='feed'||v==='load'){c='<span>Watch<i>ezz</i></span>';r=S.user?bell():''}
   if(v==='reel')c='Scroll';
+  if(v==='disc')c='Keresés';
   if(v==='dm'){c='Üzenetek';r=hb('newdm','compose','Új üzenet')}
   if(v==='disc'){c='Keresés';r=bell()}
   if(v==='up'){l=hb('noedit','close','Bezárás');c=S.draft.editId?'Szerkesztés':S.draft.mode==='sto'?'Új sztori':S.draft.kind==='reel'?'Új scroll':'Új bejegyzés'}
@@ -973,12 +976,13 @@ async function search(){const el=$('sres'),q=(S.sq||'').trim();if(!el)return;$('
   if(n!==sqN||!$('sres'))return;
   const us=ids.filter(u=>u!==S.user.uid&&((S.pf[u]?.name||'')+' '+(S.pf[u]?.tag||'')).toLowerCase().includes(t)).slice(0,6),
     films=(res?.results||[]).filter(m=>m.media_type!=='person').slice(0,10).map(m=>item(m,m.media_type));
-  $('sres').innerHTML=`${us.length?`<h3 style="margin:16px 0 4px">Emberek</h3>${people(us)}`:''}<h3 style="margin:16px 0 4px">Filmek és sorozatok</h3>${films.map(m=>`<button class="res" data-a="title" data-v="${key(m)}">${poster(m)}<div style="min-width:0"><b>${E(m.t)}</b><br><small>${m.mt==='tv'?'Sorozat':'Film'} ${E(m.y)}</small>${pvSlot(m)}</div></button>`).join('')||`<div class="empty">${res?'Nincs találat.':'A filmkeresés most nem elérhető.'}</div>`}`}
+  $('sres').innerHTML=`${us.length?`<h3 style="margin:16px 0 4px">Emberek</h3>${people(us)}`:''}<h3 style="margin:16px 0 4px">Filmek és sorozatok</h3>${films.length?mosaic(films):`<div class="empty">${res?'Nincs találat.':'A filmkeresés most nem elérhető.'}</div>`}`}
 document.addEventListener('input',e=>{if(e.target.id==='sq'){S.sq=e.target.value;clearTimeout(sqT);sqT=setTimeout(search,350)}if(e.target.id==='aq'){S.aq=e.target.value;drawUsers()}});
 
 /* ═══════════ pipák, admin, rendszerállapot ═══════════ */
 function vbIn(u){const g=u&&u===S.adminUid,b=!g&&S.badges.has(u);return g||b?`<span class="vb ${g?'gold':'blue'}" data-tip="${g?'Watchezz admin':'Hitelesített fiók'}">${ico('verify','b')}</span>`:''}
-const vb=u=>{const h=vbIn(u);return `<i class="vbw" data-vb="${E(u)}" data-k="${h?h.slice(14,18):''}">${h}</i>`};
+const aiTag=u=>S.pf[u]?.bot?' <span class="aib">🤖 AI</span>':'';
+const vb0=u=>{const h=vbIn(u);return `<i class="vbw" data-vb="${E(u)}" data-k="${h?h.slice(14,18):''}">${h}</i>`};
 function resetAdmin(){S.badges=new Set();S.banned=null;S.cfg={};S.feat=null;S.bc=null;S.warnMsg=null;S.ad={};allU=null;S.sq=''}
 const soft=e=>console.warn('admin/rendszer adat nem olvasható (Firestore szabályok?)',e.code||e);
 function sysNotes(){const mk=(o,warn)=>o?.x?{k:'sys',warn,x:o.x,ts:{seconds:o.at/1e3,toDate:()=>new Date(o.at)}}:null;S.nl.sys=[mk(S.bc,false),mk(S.warnMsg,true)].filter(Boolean);paint()}
@@ -1132,3 +1136,10 @@ addEventListener('click',e=>{const b=e.target.closest('[data-trk]');if(!b)return
 setInterval(()=>{if(!song.paused&&!$('cmp')&&(document.hidden||![...document.querySelectorAll('[data-trk]')].some(b=>{const r=b.getBoundingClientRect();return b.dataset.trk===song.src&&r.bottom>0&&r.top<innerHeight})))song.pause()},500);
 addEventListener('change',e=>{if(e.target.id==='co')S.draft.co=e.target.value});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+
+document.head.insertAdjacentHTML('beforeend',`<style>.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 20px}
+.dgrid .dc{position:relative;display:flex;align-items:flex-end;width:100%;aspect-ratio:2/3;padding:0;border:0;border-radius:12px;overflow:hidden;background-size:cover;background-position:center;background-color:var(--card);color:#fff;text-align:left}
+.dc span{width:100%;padding:24px 6px 6px;background:linear-gradient(transparent,#000d);font:700 12px/1.2 system-ui,sans-serif}.dc i{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:9px;background:#000c;font:700 11px system-ui,sans-serif}
+.pick{display:flex;align-items:flex-start;gap:6px;margin:4px 0 16px;padding:12px;border:2px solid var(--ac);border-radius:18px;background:var(--card);touch-action:pan-y}
+.pick>button:first-child{flex:1;min-width:0;display:flex;gap:14px;align-items:center;padding:0;border:0;background:none;color:inherit;text-align:left}.pick .poster{width:92px}.pick span{display:flex;flex-direction:column;gap:6px}.pick small{color:var(--ac);font-weight:800}.pick b{font-size:20px}.pick em{color:var(--mut)}
+.pick>[data-pickx]{border:0;border-radius:50%;width:32px;height:32px;flex:none;background:var(--line);color:inherit}</style>`);
