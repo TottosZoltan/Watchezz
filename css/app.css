@@ -407,3 +407,14 @@ body.onreel #hd .hc{text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
 /* a kép magassága úgy igazodik a képernyőhöz, hogy a szövegnek maradjon hely */
 .slide.l1 .shot{height:max(100px,min(24%,100% - 560px))}.slide.l2 .shot{height:max(130px,min(38%,100% - 500px))}.slide.l3 .shot{height:max(160px,min(50%,100% - 440px))}
 .info .who time{margin-left:8px;font-size:12px;font-weight:400;opacity:.65;white-space:nowrap}
+
+/* közzétett méret */
+.post.f916 .pimg{aspect-ratio:9/16!important;max-height:none!important}
+.post.f23 .pimg{aspect-ratio:2/3!important;max-height:none!important}
+.slide.f23 .shot{aspect-ratio:2/3!important;height:auto!important;max-height:65%!important}
+.post.f45 .pimg{aspect-ratio:4/5!important;max-height:none!important}
+.slide.f45 .shot{aspect-ratio:4/5!important;height:auto!important;max-height:65%!important}
+.post.f11 .pimg{aspect-ratio:1/1!important;max-height:none!important}
+.slide.f11 .shot{aspect-ratio:1/1!important;height:auto!important;max-height:65%!important}
+.post.f169 .pimg{aspect-ratio:16/9!important;max-height:none!important}
+.slide.f169 .shot{aspect-ratio:16/9!important;height:auto!important;max-height:65%!important}

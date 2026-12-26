@@ -10,41 +10,47 @@ COL=['#ffffff','#000000','#2f6bff','#12b886','#ffd43b','#ff8a00','#e5484d','#e64
 AL={center:'ac',left:'al',right:'ar'},
 ico=n=>`<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="i-${n}">${IC[n]}</svg>`;
 
-window.openStory=({publish})=>{
+/* vázlat: IndexedDB-ben, hogy újratöltés után is megmaradjon (a fotók is) */
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('wz-story',1);o.onupgradeneeded=()=>o.result.createObjectStore('d');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('d',mode),r=fn(t.objectStore('d'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=()=>no(t.error)}});
+
+window.openStory=({publish,user='anon'})=>{
+let ready=false,done=false,dt,drawId=null;
 const KEY=window.WZ?.KLIPY||'';
 let L=[],bg=0,fx=0,sel=null,draw=false,pen='pen',color='#ffffff',width=16,stk='',q1='',hist=[],pts=new Map(),start,line,edit,guide={},swipe=null,uid=0;
-const el=document.createElement('div');el.id='sted';
+const el=document.createElement('div');el.id='sted';const root=el.attachShadow({mode:'open'});
 const btn=(k,t,label)=>`<button data-k="${k}" aria-label="${label||t}" title="${label||t}">${t}</button>`;
 const ib=(k,n,label,cls='')=>`<button data-k="${k}" class="rnd ${cls}" aria-label="${label}" title="${label}">${ico(n)}</button>`;
 const sw=()=>`<div class="row">${COL.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Szín ${c}"></button>`).join('')}<input type="color" aria-label="Egyéni szín"></div>`;
 const vs=(k,label)=>`<div class="vs" data-vs="${k}" role="slider" tabindex="0" aria-label="${label}" aria-orientation="vertical"><i></i></div>`;
-el.innerHTML=`<style>#sted{position:fixed;inset:0;z-index:999;background:#000;color:#fff;display:flex;flex-direction:column;font:15px system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);user-select:none;-webkit-user-select:none}
-#sted [hidden]{display:none!important}#sted button{border:0;color:#fff;background:rgba(40,40,40,.85);border-radius:22px;min-width:42px;height:42px;padding:0 12px;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}#sted button.on{background:#2f6bff}
-#sted button svg{width:23px;height:23px;flex:none;pointer-events:none}#sted .rnd{width:42px;padding:0}#sted button:active svg{transform:scale(.8)}#sted button svg{transition:transform .15s}
-#sted .pop svg{animation:sted-boing .5s cubic-bezier(.3,1.7,.5,1)}#sted .pop .i-undo{animation:sted-spin .5s}#sted .pop .i-draw{animation:sted-wig .5s}#sted .i-close{transform:rotate(45deg)}#sted .pop .i-close{animation:none}
+root.innerHTML=`<style>*{box-sizing:border-box;margin:0;padding:0}button{font:inherit;cursor:pointer}textarea,input{font-family:inherit}
+:host{position:fixed;inset:0;z-index:999;background:#000;color:#fff;display:flex;flex-direction:column;font:15px system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}button{border:0;color:#fff;background:rgba(40,40,40,.85);border-radius:22px;min-width:42px;height:42px;padding:0 12px;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}button.on{background:#2f6bff}
+button svg{width:23px;height:23px;flex:none;pointer-events:none}.rnd{width:42px;padding:0}button:active svg{transform:scale(.8)}button svg{transition:transform .15s}
+.pop svg{animation:sted-boing .5s cubic-bezier(.3,1.7,.5,1)}.pop .i-undo{animation:sted-spin .5s}.pop .i-draw{animation:sted-wig .5s}.i-close{transform:rotate(45deg)}.pop .i-close{animation:none}
 @keyframes sted-boing{0%{transform:scale(.5)}60%{transform:scale(1.25)}}@keyframes sted-spin{from{transform:rotate(360deg)}}@keyframes sted-wig{25%{transform:rotate(-22deg)}60%{transform:rotate(16deg)}}
-@media (prefers-reduced-motion:reduce){#sted .pop svg{animation:none!important}}
-#sted .row{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 10px;flex:none;scrollbar-width:none}#sted .row::-webkit-scrollbar{display:none}
-#sted .top{gap:5px;justify-content:flex-end}#sted .top .sp{flex:1}
-#sted .st{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}#sted canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;touch-action:none;border-radius:18px}
-#sted .gifs{position:absolute;overflow:hidden;pointer-events:none;border-radius:18px}#sted .gifs img{position:absolute;max-width:none}
-#sted .send{justify-content:space-between;padding:8px 12px 10px}#sted .send button{height:48px;padding:0 18px;border-radius:24px;font-weight:700}#sted .send .me{background:#2f6bff}#sted .send .cf svg{color:#3ddc84}
-#sted .sw{min-width:30px;width:30px;height:30px;border:2px solid #fff;padding:0}
-#sted .sheet{position:absolute;inset:0;background:rgba(0,0,0,.78);display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 8px);z-index:2}
-#sted .texted .mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#sted textarea{background:none;border:0;border-radius:12px;outline:0;color:#fff;text-align:center;font-weight:800;resize:none;user-select:text;-webkit-user-select:text;padding:6px 10px;line-height:1.25;max-height:100%;overflow:auto}
-#sted .vs{position:absolute;left:4px;top:24%;width:36px;height:42%;touch-action:none;cursor:ns-resize;z-index:3}
-#sted .vs::before{content:'';position:absolute;inset:0 10px;background:rgba(255,255,255,.4);clip-path:polygon(0 0,100% 0,60% 100%,40% 100%)}
-#sted .vs i{position:absolute;left:5px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0009;margin-bottom:-13px}
-#sted .fxbar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - 34px);flex:none;scrollbar-width:none}#sted .fxbar::-webkit-scrollbar{display:none}
-#sted .fxbar button{scroll-snap-align:center;width:68px;height:68px;padding:3px;border-radius:50%;background:none;border:3px solid transparent}#sted .fxbar button.on{background:none;border-color:#fff}#sted .fxbar canvas{width:100%;height:100%;border-radius:50%;aspect-ratio:1}
-#sted .fxname{position:absolute;top:14%;left:50%;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:16px;pointer-events:none;z-index:1}
-#sted .trash{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#000a;border-radius:50%;padding:14px;pointer-events:none;display:flex;z-index:1}#sted .trash svg{width:26px;height:26px}#sted .trash.hot{background:#e5484d}
-#sted .tray{background:rgba(18,18,20,.96)}#sted .tray .find{display:flex;align-items:center;gap:8px;background:#2a2a2e;border-radius:14px;padding:0 12px;flex:1}#sted .tray .find svg{width:20px;height:20px;opacity:.6}
-#sted .tray input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:16px system-ui;height:42px;user-select:text;-webkit-user-select:text}
-#sted .res{flex:1;min-height:0;overflow-y:auto;padding:4px 12px}#sted .gg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#sted .gg button{width:100%;height:auto;aspect-ratio:1;background:none;padding:4px;border-radius:12px}#sted .gg img{width:100%;height:100%;object-fit:contain}
-#sted .emo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}#sted .emo button{font-size:26px;padding:0;min-width:0;background:none}
-#sted .note{color:#aaa;font-size:13px;text-align:center;margin:8px 0}</style>
+@media (prefers-reduced-motion:reduce){.pop svg{animation:none!important}}
+.row{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 10px;flex:none;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+.top{gap:5px;justify-content:flex-end}.top .sp{flex:1}
+.st{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;touch-action:none;border-radius:18px}
+.gifs{position:absolute;overflow:hidden;pointer-events:none;border-radius:18px}.gifs img{position:absolute;max-width:none}
+.send{justify-content:space-between;padding:8px 12px 10px}.send button{height:48px;padding:0 18px;border-radius:24px;font-weight:700}.send .me{background:#2f6bff}.send .cf svg{color:#3ddc84}
+.sw{min-width:30px;width:30px;height:30px;border:2px solid #fff;padding:0}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.78);display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 8px);z-index:2}
+.texted .mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+textarea{background:none;border:0;border-radius:12px;outline:0;color:#fff;text-align:center;font-weight:800;resize:none;user-select:text;-webkit-user-select:text;padding:6px 10px;line-height:1.25;max-height:100%;overflow:auto}
+.vs{position:absolute;left:4px;top:24%;width:36px;height:42%;touch-action:none;cursor:ns-resize;z-index:3}
+.vs::before{content:'';position:absolute;inset:0 10px;background:rgba(255,255,255,.4);clip-path:polygon(0 0,100% 0,60% 100%,40% 100%)}
+.vs i{position:absolute;left:5px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0009;margin-bottom:-13px}
+.fxbar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - 34px);flex:none;scrollbar-width:none}.fxbar::-webkit-scrollbar{display:none}
+.fxbar button{scroll-snap-align:center;width:68px;height:68px;padding:3px;border-radius:50%;background:none;border:3px solid transparent}.fxbar button.on{background:none;border-color:#fff}.fxbar canvas{width:100%;height:100%;border-radius:50%;aspect-ratio:1}
+.fxname{position:absolute;top:14%;left:50%;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:16px;pointer-events:none;z-index:1}
+.trash{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#000a;border-radius:50%;padding:14px;pointer-events:none;display:flex;z-index:1}.trash svg{width:26px;height:26px}.trash.hot{background:#e5484d}
+.tray{background:rgba(18,18,20,.96)}.tray .find{display:flex;align-items:center;gap:8px;background:#2a2a2e;border-radius:14px;padding:0 12px;flex:1}.tray .find svg{width:20px;height:20px;opacity:.6}
+.tray input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:16px system-ui;height:42px;user-select:text;-webkit-user-select:text}
+.res{flex:1;min-height:0;overflow-y:auto;padding:4px 12px}.gg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gg button{width:100%;height:auto;aspect-ratio:1;background:none;padding:4px;border-radius:12px}.gg img{width:100%;height:100%;object-fit:contain}
+.emo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.emo button{font-size:26px;padding:0;min-width:0;background:none}
+.note{color:#aaa;font-size:13px;text-align:center;margin:8px 0}
+.top button{flex:0 1 42px;min-width:0;padding:0}.top label{display:contents}</style>
 <div class="row top">${ib('close','close','Bezárás')}<span class="sp"></span>${ib('undo','undo','Visszavonás')}<label><input type="file" accept="image/*" multiple hidden>${ib('photo','photo','Fotó')}</label>${ib('text','text','Szöveg')}${ib('stick','stick','Matricák')}${ib('draw','draw','Rajz')}${ib('fx','fx','Szűrő')}${ib('bg','bg','Háttérszín')}</div>
 <div class="st"><canvas width="${W}" height="${H}"></canvas><div class="gifs"></div></div><div class="fxname" hidden></div><div class="trash" hidden>${ico('trash')}</div>
 <div class="fxbar" hidden>${FX.map((f,i)=>`<button data-k="f:${i}" aria-label="${f[0]}" title="${f[0]}"><canvas width="96" height="96"></canvas></button>`).join('')}</div>
@@ -56,7 +62,7 @@ ${vs('width','Vonalvastagság')}
 <div class="row"><button data-k="stk:poll">${ico('poll')}Szavazás</button><button data-k="stk:ask">${ico('ask')}Kérdés</button><button data-k="time">${ico('time')}Idő</button><button data-k="date">${ico('date')}Dátum</button><button data-k="pre:📍 ">${ico('loc')}Helyszín</button>${btn('pre:@','@ Említés')}${btn('pre:#','# Hashtag')}${btn('stk:','Nincs szavazás')}</div>
 <div class="res"><div class="gg"></div><p class="note"></p><div class="emo">${'🎬 🍿 ❤️ 🔥 😂 😍 😭 😱 🤯 👏 👀 ⭐ 💯 🎉 🥱 💀 🤡 👑 🎄 ✨ 👍 👎 🤔 😎'.split(' ').map(e=>btn('emo:'+e,e)).join('')}</div></div></div>`;
 document.body.append(el);
-const $=q=>el.querySelector(q),cv=$('canvas'),c=cv.getContext('2d'),ta=$('textarea'),trash=$('.trash'),layer=$('.gifs'),fxbar=$('.fxbar'),widthVs=$('[data-vs=width]');
+const $=q=>root.querySelector(q),cv=$('canvas'),c=cv.getContext('2d'),ta=$('textarea'),trash=$('.trash'),layer=$('.gifs'),fxbar=$('.fxbar'),widthVs=$('[data-vs=width]');
 const save=()=>{hist.push({bg,fx,stk,q1,L:L.map(l=>({...l,pts:l.pts&&[...l.pts]}))});if(hist.length>40)hist.shift()};
 const fontOf=l=>`800 ${l.size}px ${FONT[l.f]}`;
 function measure(l){c.font=fontOf(l);const out=[];for(const p of l.t.split('\n')){let s='';for(const ch of p){if(s&&c.measureText(s+ch).width>620){const i=s.lastIndexOf(' ');out.push(i>0?s.slice(0,i):s);s=i>0?s.slice(i+1):''}s+=ch}out.push(s)}l.lines=out;l.lh=l.size*1.25;l.w=Math.max(40,...out.map(t=>c.measureText(t).width))+44;l.h=out.length*l.lh+20}
@@ -75,7 +81,20 @@ const covers=l=>l.k==='img'&&Math.abs(l.r)<.01&&l.x-l.w*l.s/2<=1&&l.x+l.w*l.s/2>
 function paint(){base();grade(c,fx,W,H);
   L.filter(l=>l.k!=='img'&&l.k!=='gif'&&l!==edit).forEach(one);
   c.fillStyle='#ffd43b';if(guide.x)c.fillRect(W/2-1,0,2,H);if(guide.y)c.fillRect(0,H/2-1,W,2);
-  $('[data-k=bg]').hidden=L.some(covers);gifs()}
+  $('[data-k=bg]').hidden=L.some(covers);gifs();keep()}
+function store(){clearTimeout(dt);if(!ready||done)return;
+  const list=L.map(({im,snap,al0,...l})=>l);
+  if(edit){const{im,snap,al0,fresh,...l}=edit,i=L.indexOf(edit),t=ta.value.trim();if(t){measure(Object.assign(l,{t}));Object.assign(l,{id:l.id||++uid,x:l.x??W/2,y:l.y??H/2,r:l.r||0,s:l.s||1});i<0?list.push(l):list[i]=l}}
+  idb('readwrite',o=>list.length||bg||fx||stk?o.put({L:list,bg,fx,stk,q1},user):o.delete(user)).catch(console.error)}
+function keep(){clearTimeout(dt);dt=setTimeout(store,300)}
+const drop=()=>{done=true;clearTimeout(dt);idb('readwrite',o=>o.delete(user)).catch(console.error);leave()};
+async function restore(){try{const d=await idb('readonly',o=>o.get(user));if(d){const old=[];for(const l of d.L){if(l.k==='img'){const im=new Image();im.src=URL.createObjectURL(l.blob);try{await im.decode()}catch{continue}l.im=im}uid=Math.max(uid,l.id||0);old.push(l)}
+  L=[...old,...L];({bg,fx,stk,q1}=d);hint();setFx(fx,false,false)}}catch(x){console.error(x)}ready=true;paint()}
+/* iPhone-on a billentyűzet nem méretezi át az oldalt: a szerkesztőt a látható területhez igazítjuk */
+const vv=window.visualViewport,fit=()=>{if(vv)Object.assign(el.style,{top:vv.offsetTop+'px',height:vv.height+'px',bottom:'auto'});if(edit)styleTa();gifs()};
+const hide=()=>store();
+vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);addEventListener('pagehide',hide);document.addEventListener('visibilitychange',hide);
+function leave(){vv?.removeEventListener('resize',fit);vv?.removeEventListener('scroll',fit);removeEventListener('pagehide',hide);document.removeEventListener('visibilitychange',hide);el.remove()}
 /* a GIF-matricák élő <img> elemek a vászon fölött, így mozognak */
 function gifs(){const b=cv.getBoundingClientRect(),p=layer.parentElement.getBoundingClientRect(),k=b.width/W,live=L.filter(l=>l.k==='gif');
   Object.assign(layer.style,{left:b.left-p.left+'px',top:b.top-p.top+'px',width:b.width+'px',height:b.height+'px'});
@@ -84,20 +103,20 @@ function gifs(){const b=cv.getBoundingClientRect(),p=layer.parentElement.getBoun
     Object.assign(i.style,{left:(l.x-l.w/2)*k+'px',top:(l.y-l.h/2)*k+'px',width:l.w*k+'px',height:l.h*k+'px',transform:`rotate(${l.r}rad) scale(${l.s})`,zIndex:n})})}
 const onSize=()=>el.isConnected?gifs():removeEventListener('resize',onSize);addEventListener('resize',onSize);
 /* a szavazás/kérdés csak jelzés a szerkesztőben, a néző adja hozzá */
-const hint=()=>{$('[data-k=stick]').classList.toggle('on',!!stk);el.querySelectorAll('[data-k^="stk:"]').forEach(b=>b.classList.toggle('on',!!stk&&b.dataset.k==='stk:'+stk))};
+const hint=()=>{$('[data-k=stick]').classList.toggle('on',!!stk);root.querySelectorAll('[data-k^="stk:"]').forEach(b=>b.classList.toggle('on',!!stk&&b.dataset.k==='stk:'+stk))};
 const add=l=>{save();Object.assign(l,{id:++uid,x:l.x??W/2,y:l.y??H/2,r:0,s:l.s||1});if(l.k==='text')measure(l);L.push(l);sel=l;paint()};
 const newText=(t,o={})=>({k:'text',t,f:'Modern',color:'#ffffff',box:false,al:'center',size:64,...o});
 /* szövegszerkesztő */
-function openText(l,pre=''){edit=l||newText(pre,{fresh:true});edit.al0=edit.al;ta.value=edit.t;$('.texted').hidden=false;styleTa();ta.focus();paint()}
+function openText(l,pre=''){edit=l||newText(pre,{fresh:true});if(l)l.snap={...l};edit.al0=edit.al;ta.value=edit.t;$('.texted').hidden=false;styleTa();ta.focus();paint()}
 function styleTa(){const k=cv.getBoundingClientRect().width/W,s=ta.style;
   s.fontFamily=FONT[edit.f];s.fontSize=edit.size*k*(edit.s||1)+'px';s.textAlign=edit.al;s.width=Math.min(el.clientWidth-90,664*k*(edit.s||1))+'px';
   s.color=edit.box?(light(edit.color)?'#000':'#fff'):edit.color;s.background=edit.box?edit.color:'none';
   s.height='auto';s.height=ta.scrollHeight+'px';
   $('[data-k=align]').innerHTML=ico(AL[edit.al]);$('[data-k=box]').classList.toggle('on',edit.box);
-  el.querySelectorAll('[data-k^="font:"]').forEach(b=>b.classList.toggle('on',b.dataset.k==='font:'+edit.f));knob('size')}
-ta.oninput=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};
+  root.querySelectorAll('[data-k^="font:"]').forEach(b=>b.classList.toggle('on',b.dataset.k==='font:'+edit.f));knob('size')}
+ta.oninput=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';keep()};
 function closeText(){const l=edit;edit=null;$('.texted').hidden=true;ta.blur();const t=ta.value.trim();
-  if(l.fresh){delete l.fresh;l.t=t;if(t){add(l);place(l)}}else{save();l.t=t;if(t){measure(l);place(l)}else L.splice(L.indexOf(l),1)}paint()}
+  if(l.fresh){delete l.fresh;l.t=t;if(t){add(l);place(l)}}else{const was=l.snap;delete l.snap;save();hist[hist.length-1].L[L.indexOf(l)]=was;l.t=t;if(t){measure(l);place(l)}else L.splice(L.indexOf(l),1)}paint()}
 /* ha az igazítás változott, a szöveg a megfelelő szélre kerül */
 function place(l){if(l.al!==l.al0)l.x=l.al==='left'?30+l.w*l.s/2:l.al==='right'?W-30-l.w*l.s/2:W/2;delete l.al0}
 /* húzható, függőleges csúszka (betűméret, vonalvastagság) */
@@ -105,22 +124,23 @@ const RANGE={size:[24,180],width:[4,60]};
 const value=k=>k==='width'?width:edit?.size??64;
 function knob(k){const v=$(`[data-vs=${k}]`),[a,b]=RANGE[k],n=Math.round(value(k));v.firstChild.style.bottom=(n-a)/(b-a)*100+'%';v.setAttribute('aria-valuemin',a);v.setAttribute('aria-valuemax',b);v.setAttribute('aria-valuenow',n)}
 function setValue(k,n){const[a,b]=RANGE[k];n=Math.max(a,Math.min(b,n));if(k==='width')width=n;else if(edit){edit.size=n;styleTa()}knob(k)}
-el.querySelectorAll('.vs').forEach(v=>{const k=v.dataset.vs,drag=e=>{const r=v.getBoundingClientRect(),[a,b]=RANGE[k];setValue(k,a+(r.bottom-e.clientY)/r.height*(b-a))};
+root.querySelectorAll('.vs').forEach(v=>{const k=v.dataset.vs,drag=e=>{const r=v.getBoundingClientRect(),[a,b]=RANGE[k];setValue(k,a+(r.bottom-e.clientY)/r.height*(b-a))};
   v.onpointerdown=e=>{e.preventDefault();try{v.setPointerCapture(e.pointerId)}catch{}drag(e);v.onpointermove=drag};
   v.onpointerup=v.onpointercancel=()=>v.onpointermove=null;
   v.onkeydown=e=>{const d={ArrowUp:4,ArrowDown:-4}[e.key];if(d){e.preventDefault();setValue(k,value(k)+d)}}});
 widthVs.hidden=true;
 /* szűrők: körök alul, görgetéssel vagy koppintással; a képen oldalra húzva is vált */
 function thumbs(){base();const sq=(H-W)/2;fxbar.querySelectorAll('canvas').forEach((t,i)=>{const x=t.getContext('2d');x.drawImage(cv,0,sq,W,W,0,0,96,96);grade(x,i,96,96)});paint()}
+function centre(behavior){const b=fxbar.children[fx];fxbar.scrollTo({left:b.offsetLeft-(fxbar.clientWidth-b.offsetWidth)/2,behavior})}
 function setFx(i,scroll=true,show=true){i=Math.max(0,Math.min(FX.length-1,i));if(i!==fx){save();fx=i;paint();navigator.vibrate?.(8)}
   [...fxbar.children].forEach((b,n)=>b.classList.toggle('on',n===fx));$('[data-k=fx]').classList.toggle('on',fx>0);
-  if(scroll&&!fxbar.hidden)fxbar.children[fx].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+  if(scroll&&!fxbar.hidden)centre('smooth');
   if(show){const n=$('.fxname');n.textContent=FX[fx][0];n.hidden=false;clearTimeout(n.t);n.t=setTimeout(()=>n.hidden=true,900)}}
 /* görgetés közben a középre érő kör lesz az aktív; csak a felhasználó görgetésére */
 let byHand=false,st;fxbar.addEventListener('pointerdown',()=>byHand=true);fxbar.addEventListener('wheel',()=>byHand=true,{passive:true});
 fxbar.onscroll=()=>{if(!byHand)return;clearTimeout(st);st=setTimeout(()=>{const m=fxbar.getBoundingClientRect(),mid=m.left+m.width/2,d=b=>{const r=b.getBoundingClientRect();return Math.abs(r.left+r.width/2-mid)},all=[...fxbar.children];
   setFx(all.indexOf(all.reduce((a,b)=>d(b)<d(a)?b:a)),false)},90)};
-function toggleFx(on){fxbar.hidden=!on;byHand=false;if(on){thumbs();setFx(fx,false,false);fxbar.children[fx].scrollIntoView({inline:'center',block:'nearest'})}paint()}
+function toggleFx(on){fxbar.hidden=!on;byHand=false;if(on){thumbs();setFx(fx,false,false);centre('auto')}paint()}
 /* GIF-matricák: KLIPY (ingyenes) */
 const OK=/^https:\/\/([\w-]+\.)*klipy\.(com|co)\//;
 let term='',page=0,more=false,loading=false,req=0,timer;
@@ -145,34 +165,37 @@ const hit=([x,y])=>['img','text','gif'].flatMap(k=>L.filter(l=>l.k===k)).reverse
 const grab=()=>{start=sel&&{p:[...pts.values()],x:sel.x,y:sel.y,s:sel.s,r:sel.r,moved:start?.moved}};
 const overTrash=e=>{const b=trash.getBoundingClientRect();return Math.hypot(e.clientX-b.x-b.width/2,e.clientY-b.y-b.height/2)<50};
 cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch{}const p=pos(e);pts.set(e.pointerId,p);
-  if(draw){if(pts.size===1){save();line={k:'pen',pen,color,width,pts:[p]};L.push(line);paint()}return}
+  if(draw){if(pts.size===1){drawId=e.pointerId;save();line={k:'pen',pen,color,width,pts:[p]};L.push(line);paint()}return}
   if(pts.size===1){sel=hit(p)||null;start=null;swipe=!sel||sel.base?{from:p,to:p}:null;if(sel)save()}else{swipe=null;if(!sel){sel=L.find(l=>l.base)||null;if(sel)save()}}grab()};
 cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;const p=pos(e);pts.set(e.pointerId,p);
-  if(draw){line?.pts.push(p);return paint()}if(swipe){swipe.to=p;return}if(!sel||!start)return;const q=[...pts.values()],o=start.p;
+  if(draw){if(e.pointerId===drawId)line?.pts.push(p);return paint()}if(swipe){swipe.to=p;return}if(!sel||!start)return;const q=[...pts.values()],o=start.p;
   if(!start.moved&&Math.hypot(q[0][0]-o[0][0],q[0][1]-o[0][1])<10&&q.length<2)return;start.moved=true;
   /* a háttérfotót egy ujj nem mozdítja: az a szűrőváltásé */
   if(sel.base&&q.length<2)return;
   let x=start.x+q[0][0]-o[0][0],y=start.y+q[0][1]-o[0][1];
   if(q.length>1&&o.length>1){const d=a=>Math.hypot(a[1][0]-a[0][0],a[1][1]-a[0][1]),an=a=>Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0]);sel.s=Math.max(.15,start.s*d(q)/d(o));const r=start.r+an(q)-an(o);sel.r=Math.abs(r)<.07?0:r;x=start.x+(q[0][0]+q[1][0]-o[0][0]-o[1][0])/2;y=start.y+(q[0][1]+q[1][1]-o[0][1]-o[1][1])/2}
   guide={x:Math.abs(x-W/2)<18,y:Math.abs(y-H/2)<18};sel.x=guide.x?W/2:x;sel.y=guide.y?H/2:y;trash.hidden=!!sel.base;trash.classList.toggle('hot',overTrash(e));paint()};
-cv.onpointerup=cv.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;if(pts.size)return grab();line=null;guide={};
+cv.onpointerup=cv.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;if(e.pointerId===drawId)line=null;if(pts.size)return draw?undefined:grab();line=null;guide={};
   if(swipe){const dx=swipe.to[0]-swipe.from[0],dy=swipe.to[1]-swipe.from[1];if(sel)hist.pop();
     if(e.type==='pointerup'){if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.3)setFx((fx+(dx<0?1:-1)+FX.length)%FX.length);else if(Math.hypot(dx,dy)<10&&!fxbar.hidden)toggleFx(false)}
     swipe=sel=start=null;return paint()}
   if(!draw&&sel&&start){if(!trash.hidden&&overTrash(e))L.splice(L.indexOf(sel),1);else if(!start.moved){hist.pop();if(sel.k==='text')openText(sel);else if(!sel.base){L.push(...L.splice(L.indexOf(sel),1))}}}
   trash.hidden=true;start=null;paint()};
 cv.onwheel=e=>{e.preventDefault();const t=sel||L.find(l=>l.base);if(!t)return;if(e.shiftKey)t.r+=(e.deltaY||e.deltaX)/600;else t.s=Math.max(.15,t.s*Math.exp(-e.deltaY/600));paint()};
-$('[type=file]').onchange=async e=>{for(const f of [...e.target.files]){const im=new Image();im.src=URL.createObjectURL(f);try{await im.decode()}catch{alert('A képet nem sikerült megnyitni');continue}
-  const first=!L.some(l=>l.k==='img'),k=first?Math.max(W/im.width,H/im.height):.6*Math.min(W/im.width,H/im.height);add({k:'img',im,w:im.width*k,h:im.height*k,base:first});if(first)sel=null}
-  e.target.value='';if(!fxbar.hidden)thumbs()};
+$('[type=file]').onchange=async e=>{const inp=e.target;for(const f of [...inp.files]){const im=new Image();im.src=URL.createObjectURL(f);try{await im.decode()}catch{alert('A képet nem sikerült megnyitni');continue}
+  const first=!L.some(l=>l.k==='img'),k=first?Math.max(W/im.width,H/im.height):.6*Math.min(W/im.width,H/im.height);add({k:'img',im,blob:f,w:im.width*k,h:im.height*k,base:first});if(first)sel=null}
+  inp.value='';if(!fxbar.hidden)thumbs()};
 const setColor=v=>{if(edit){edit.color=v;styleTa()}else color=v};
-el.oninput=e=>{if(e.target.type==='color')setColor(e.target.value)};
+root.addEventListener('input',e=>{if(e.target.type==='color')setColor(e.target.value)});
 /* a gombra koppintva a szövegmező megtartja a fókuszt, a billentyűzet nem csukódik be */
-$('.texted').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
-el.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+['pointerdown','mousedown'].forEach(t=>$('.texted').addEventListener(t,e=>{if(e.target.closest('button'))e.preventDefault()}));
+$('.texted .mid').addEventListener('click',e=>{if(e.target===e.currentTarget){closeText();paint()}});
+const close=()=>{if(!L.length||confirm('Elveted a sztorit?'))drop()};
+el.back=()=>{if(edit)closeText();else if(!$('.tray').hidden)$('.tray').hidden=true;else close()};
+root.addEventListener('click',async e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
   if(b.dataset.c)return setColor(b.dataset.c);
   const[k,v]=(b.dataset.k||'').split(/:(.*)/s),tray=$('.tray');
-  if(k==='close'){if(!L.length||confirm('Elveted a sztorit?'))el.remove();return}
+  if(k==='close')return close();
   if(k==='photo')return $('[type=file]').click();
   if(k==='undo'){const h=hist.pop();if(h){({L,bg,fx,stk,q1}=h);sel=null;hint();setFx(fx,true,false);if(!fxbar.hidden)thumbs()}}
   if(k==='text')return openText();
@@ -188,14 +211,14 @@ el.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button');if(!
   if(k==='pre'){tray.hidden=true;return openText(null,v)}
   if(k==='stk'){const q=v?prompt(v==='poll'?'Mi legyen a szavazás kérdése?':'Mit kérdezel?',q1):'';if(q===null)return;save();stk=q.trim()?v:'';q1=q.trim();tray.hidden=true;hint()}
   if(k==='draw'){draw=!draw;sel=null;if(draw)toggleFx(false);$('.brush').hidden=!draw;$('.send').hidden=draw;widthVs.hidden=!draw;if(draw)knob('width')}
-  if(k==='pen'){pen=v;el.querySelectorAll('[data-k^="pen:"]').forEach(x=>x.classList.toggle('on',x===b))}
+  if(k==='pen'){pen=v;root.querySelectorAll('[data-k^="pen:"]').forEach(x=>x.classList.toggle('on',x===b))}
   if(k==='fx'){if(draw)return;return toggleFx(fxbar.hidden)}
   if(k==='f'){byHand=false;return setFx(+v)}
   if(k==='bg'){save();bg=(bg+1)%BG.length;if(!fxbar.hidden)thumbs()}
   if(k==='send'||k==='close-friends'){paint();let q=.9,img=cv.toDataURL('image/jpeg',q);while(img.length>900000&&q>.3)img=cv.toDataURL('image/jpeg',q-=.1);
     const n=x=>Math.round(x*1e4)/1e4,gs=L.filter(l=>l.k==='gif').map(l=>({u:l.u,x:n(l.x/W),y:n(l.y/H),w:n(l.w*l.s/W),h:n(l.h*l.s/H),r:n(l.r)}));
-    b.disabled=true;try{if(await publish({img,stk,q1,gs,close:k==='close-friends'}))return el.remove()}catch(x){console.error(x);alert('Nem sikerült közzétenni')}b.disabled=false}
-  paint()};
-el.querySelector('[data-k="pen:pen"]').classList.add('on');
-paint()};
+    b.disabled=true;try{if(await publish({img,stk,q1,gs,close:k==='close-friends'}))return drop()}catch(x){console.error(x);alert('Nem sikerült közzétenni')}b.disabled=false}
+  paint()});
+root.querySelector('[data-k="pen:pen"]').classList.add('on');
+paint();fit();restore()};
 })();
