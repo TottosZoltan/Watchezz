@@ -39,7 +39,7 @@ const playBtn=(k,t)=>`<button class="pp ${playing===t.u?'on':''}" data-k="${k}" 
 const picked=()=>d.track?`<div class="mrow sel">${art(d.track)}<span><small>Kiválasztott zene</small><b>${E(d.track.n)}</b><small>${E(d.track.a)}${dur(d.track.d)}</small></span>${playBtn('pl:sel',d.track)}<button class="pp" data-k="tr:x" aria-label="Zene eltávolítása">✕</button></div>`:'<p class="xhint">Nincs zene. Hallgass bele, és válassz egyet, vagy hagyd üresen.</p>';
 const music=()=>`<h3>Zene</h3><div id="msel">${picked()}</div><input id="mq" type="search" placeholder="🔍 Dal vagy előadó keresése" value="${E(mq)}"><div class="mcats">${CATS.map(([k,l])=>chip('cat:'+k,l,mq===k)).join('')}</div><div id="mres">${songs()}</div><p class="meta">Zene: Jamendo</p>`;
 /* Teljes nézet: a háttér húzással és nagyítással igazítható */
-let ai=0;
+let ai=0,gridOn=true;
 /* közzétett méret, külön a bejegyzésre és a scrollra */
 const SIZES=[['','Alap'],['916','9:16'],['23','2:3'],['45','4:5'],['11','1:1'],['169','16:9']],RAT={916:9/16,23:2/3,45:4/5,11:1,169:16/9};
 const posKey=()=>curView()==='reel'?'posR':'pos';
@@ -47,8 +47,8 @@ const adjList=v=>[...(v==='reel'&&d.vid?['vid']:gal())];
 const canAdj=v=>(!!d.fmt?.[v]||d.lay===4||(!d.lay&&v==='reel'&&!!d.vid))&&adjList(v).length>0;
 function adjust(v){el.querySelector('#adj')?.remove();const l=adjList(v),n=l.length;ai=Math.min(ai,n-1);const u=l[ai],vid=u==='vid';
   const sw=Math.min(innerWidth,560),R=RAT[d.fmt?.[v]],sh=R&&!vid?sw/R:v==='reel'?innerHeight:Math.min(sw*16/9,innerHeight*.82),k=Math.min((innerWidth-32)/sw,(innerHeight-230)/sh),fw=sw*k,fh=sh*k;
-  const m=document.createElement('div');m.id='adj';
-  m.innerHTML=`<div class="ahead"><b>Húzd a képet a helyére</b>${chip('adjok','Kész',true)}</div><div class="aframe" style="width:${fw}px;height:${fh}px">${vid?`<video src="${E(d.vid)}" muted autoplay loop playsinline></video>`:'<i></i><i></i>'}<span class="azone">${v==='reel'?'ide kerül a szöveg':''}</span></div>
+  const m=document.createElement('div');m.id='adj';m.classList.toggle('grid',gridOn);
+  m.innerHTML=`<div class="ahead"><b>Húzd a képet a helyére</b>${chip('grid','▦ Rács',gridOn)}${chip('adjok','Kész',true)}</div><div class="aframe" style="width:${fw}px;height:${fh}px">${vid?`<video src="${E(d.vid)}" muted autoplay loop playsinline></video>`:'<i></i><i></i>'}<span class="azone">${v==='reel'?'ide kerül a szöveg':''}</span></div>
 ${vid?'':`<div class="anav">${chip('afit:0','Kitöltés')}${chip('afit:1','Egész kép, elmosott háttér')}</div>`}<label class="azoom">Nagyítás<input type="range" min="1" max="3" step="0.01"></label><div class="anav">${n>1?chip('adj:-1','‹')+`<b>${ai+1}/${n}</b>`+chip('adj:1','›'):''}${chip('adj0','Alaphelyzet')}</div>`;
   el.append(m);
   const fr=m.querySelector('.aframe'),node=vid?fr.firstChild:fr.children[1],range=m.querySelector('input'),pts=new Map();
@@ -93,6 +93,7 @@ el.onchange=async e=>{const t=e.target,files=[...t.files||[]];if(!files.length)r
     else{const u=await A.upload(files[0]);if(u){d.vid=u;d.vpos=null;if(d.target==='post')d.target=gal().length?'both':'reel'}}}catch(x){console.error(x);A.say('Nem sikerült feltölteni')}busy=false;if(el.isConnected)draw()};
 el.onclick=async e=>{e.stopPropagation();const sp=e.target.closest('.xpv .spoil');if(sp)return sp.classList.remove('spoil');if(e.target.closest('.xpv'))return;const b=e.target.closest('[data-k]');if(!b)return;const[k,v]=b.dataset.k.split(/:(.*)/);
   if(k==='hold')return;
+  if(k==='grid'){gridOn=!gridOn;el.querySelector('#adj')?.classList.toggle('grid',gridOn);return b.classList.toggle('on',gridOn)}
   if(k==='back'){if(step>first)return go(edit&&step===4?2:step-1);return el.remove()}
   if(k==='lay'){d.lay=+v;delete d.fmt?.[curView()]}if(k==='fm'){d.fmt={...d.fmt};v?d.fmt[curView()]=v:delete d.fmt[curView()]}if(k==='v')view=v;
   if(k==='draft')return saveDraft();

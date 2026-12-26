@@ -80,6 +80,7 @@ const grade=(x,i,w,h)=>{for(const[mode,col]of FX[i].slice(1)){x.save();x.globalC
 const covers=l=>l.k==='img'&&Math.abs(l.r)<.01&&l.x-l.w*l.s/2<=1&&l.x+l.w*l.s/2>=W-1&&l.y-l.h*l.s/2<=1&&l.y+l.h*l.s/2>=H-1;
 function paint(){base();grade(c,fx,W,H);
   L.filter(l=>l.k!=='img'&&l.k!=='gif'&&l!==edit).forEach(one);
+  if(guide.on){c.fillStyle='rgba(255,255,255,.35)';for(const n of [1,2]){c.fillRect(W*n/3-1,0,2,H);c.fillRect(0,H*n/3-1,W,2)}}
   c.fillStyle='#ffd43b';if(guide.x)c.fillRect(W/2-1,0,2,H);if(guide.y)c.fillRect(0,H/2-1,W,2);
   $('[data-k=bg]').hidden=L.some(covers);gifs();keep()}
 function store(){clearTimeout(dt);if(!ready||done)return;
@@ -174,7 +175,7 @@ cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;const p=pos(e);pts.set(e.po
   if(sel.base&&q.length<2)return;
   let x=start.x+q[0][0]-o[0][0],y=start.y+q[0][1]-o[0][1];
   if(q.length>1&&o.length>1){const d=a=>Math.hypot(a[1][0]-a[0][0],a[1][1]-a[0][1]),an=a=>Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0]);sel.s=Math.max(.15,start.s*d(q)/d(o));const r=start.r+an(q)-an(o);sel.r=Math.abs(r)<.07?0:r;x=start.x+(q[0][0]+q[1][0]-o[0][0]-o[1][0])/2;y=start.y+(q[0][1]+q[1][1]-o[0][1]-o[1][1])/2}
-  guide={x:Math.abs(x-W/2)<18,y:Math.abs(y-H/2)<18};sel.x=guide.x?W/2:x;sel.y=guide.y?H/2:y;trash.hidden=!!sel.base;trash.classList.toggle('hot',overTrash(e));paint()};
+  guide={on:true,x:Math.abs(x-W/2)<18,y:Math.abs(y-H/2)<18};const near=(v,size)=>[size/3,size*2/3].find(g=>Math.abs(v-g)<14)??v;sel.x=guide.x?W/2:near(x,W);sel.y=guide.y?H/2:near(y,H);trash.hidden=!!sel.base;trash.classList.toggle('hot',overTrash(e));paint()};
 cv.onpointerup=cv.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;if(e.pointerId===drawId)line=null;if(pts.size)return draw?undefined:grab();line=null;guide={};
   if(swipe){const dx=swipe.to[0]-swipe.from[0],dy=swipe.to[1]-swipe.from[1];if(sel)hist.pop();
     if(e.type==='pointerup'){if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.3)setFx((fx+(dx<0?1:-1)+FX.length)%FX.length);else if(Math.hypot(dx,dy)<10&&!fxbar.hidden)toggleFx(false)}
