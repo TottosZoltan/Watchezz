@@ -45,21 +45,21 @@ const canAdj=v=>(d.lay===4||(!d.lay&&v==='reel'&&!!d.vid))&&adjList(v).length>0;
 function adjust(v){el.querySelector('#adj')?.remove();const l=adjList(v),n=l.length;ai=Math.min(ai,n-1);const u=l[ai],vid=u==='vid';
   const sw=Math.min(innerWidth,560),sh=v==='reel'?innerHeight:Math.min(sw*16/9,innerHeight*.82),k=Math.min((innerWidth-32)/sw,(innerHeight-230)/sh),fw=sw*k,fh=sh*k;
   const m=document.createElement('div');m.id='adj';
-  m.innerHTML=`<div class="ahead"><b>Húzd a képet a helyére</b>${chip('adjok','Kész',true)}</div><div class="aframe" style="width:${fw}px;height:${fh}px">${vid?`<video src="${E(d.vid)}" muted autoplay loop playsinline></video>`:'<i></i>'}<span class="azone">${v==='reel'?'ide kerül a szöveg':''}</span></div>
-<label class="azoom">Nagyítás<input type="range" min="1" max="3" step="0.01"></label><div class="anav">${n>1?chip('adj:-1','‹')+`<b>${ai+1}/${n}</b>`+chip('adj:1','›'):''}${chip('adj0','Alaphelyzet')}</div>`;
+  m.innerHTML=`<div class="ahead"><b>Húzd a képet a helyére</b>${chip('adjok','Kész',true)}</div><div class="aframe" style="width:${fw}px;height:${fh}px">${vid?`<video src="${E(d.vid)}" muted autoplay loop playsinline></video>`:'<i></i><i></i>'}<span class="azone">${v==='reel'?'ide kerül a szöveg':''}</span></div>
+${vid?'':`<div class="anav">${chip('afit:0','Kitöltés')}${chip('afit:1','Egész kép, elmosott háttér')}</div>`}<label class="azoom">Nagyítás<input type="range" min="1" max="3" step="0.01"></label><div class="anav">${n>1?chip('adj:-1','‹')+`<b>${ai+1}/${n}</b>`+chip('adj:1','›'):''}${chip('adj0','Alaphelyzet')}</div>`;
   el.append(m);
-  const fr=m.querySelector('.aframe'),node=fr.firstChild,range=m.querySelector('input'),pts=new Map();
-  let p={...((vid?d.vpos:d.pos[u])||{x:50,y:50,z:1})},iw=0,ih=0,dist=0;
+  const fr=m.querySelector('.aframe'),node=vid?fr.firstChild:fr.children[1],range=m.querySelector('input'),pts=new Map();
+  let p={...((vid?d.vpos:d.pos[u])||(vid?{x:50,y:50,z:1}:d.wide?.[u]||u.endsWith('#w')?{x:50,y:14,z:1,f:1}:{x:50,y:50,z:1}))},iw=0,ih=0,dist=0;
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-  const paint=()=>{range.value=p.z;const o=`${p.x}% ${p.y}%`;if(vid){node.style.objectPosition=o}else node.style.backgroundPosition=o;node.style.transformOrigin=o;node.style.transform=`scale(${p.z})`};
-  const save=()=>{const v={x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(2)};if(vid)d.vpos=v;else d.pos={...d.pos,[u]:v}};
+  const paint=()=>{range.value=p.z;if(!vid){node.style.backgroundSize=p.f?'contain':'cover';fr.firstChild.hidden=!p.f;m.querySelectorAll('[data-k^="afit:"]').forEach(b=>b.classList.toggle('on',+b.dataset.k.slice(5)===(p.f?1:0)))}const o=`${p.x}% ${p.y}%`;if(vid){node.style.objectPosition=o}else node.style.backgroundPosition=o;node.style.transformOrigin=o;node.style.transform=`scale(${p.z})`};
+  const save=()=>{const v={x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(2),...(p.f?{f:1}:{})};if(vid)d.vpos=v;else d.pos={...d.pos,[u]:v}};
   if(vid)node.onloadedmetadata=()=>{iw=node.videoWidth;ih=node.videoHeight};
-  else{const src=u.replace('#w','');node.style.backgroundImage=`url("${src}")`;const im=new Image();im.onload=()=>{iw=im.width;ih=im.height};im.src=src}
+  else{const src=u.replace('#w','');node.style.backgroundImage=fr.firstChild.style.backgroundImage=`url("${src}")`;fr.firstChild.className='ablur';const im=new Image();im.onload=()=>{iw=im.width;ih=im.height};im.src=src}
   paint();
   range.oninput=()=>{p.z=+range.value;paint();save()};
   fr.onpointerdown=e=>{e.preventDefault();fr.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);dist=0};
   fr.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o||!iw)return;pts.set(e.pointerId,e);
-    if(pts.size===1){const s=Math.max(fw/iw,fh/ih)*p.z,sx=iw*s-fw,sy=ih*s-fh;if(sx>1)p.x=clamp(p.x-(e.clientX-o.clientX)/sx*100,0,100);if(sy>1)p.y=clamp(p.y-(e.clientY-o.clientY)/sy*100,0,100)}
+    if(pts.size===1){const s=(p.f?Math.min:Math.max)(fw/iw,fh/ih)*p.z,sx=iw*s-fw,sy=ih*s-fh;if(Math.abs(sx)>1)p.x=clamp(p.x-(e.clientX-o.clientX)/sx*100,0,100);if(Math.abs(sy)>1)p.y=clamp(p.y-(e.clientY-o.clientY)/sy*100,0,100)}
     else{const [a,b]=[...pts.values()],h=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(dist)p.z=clamp(p.z*h/dist,1,3);dist=h}
     paint();save()};
   fr.onpointerup=fr.onpointercancel=e=>{pts.delete(e.pointerId);dist=0}}
@@ -79,7 +79,9 @@ function home(){if(q.trim())return cards(res,'m')+`<button class="c" data-k="own
   return (drafts.length?`<h3>Piszkozatok</h3><div class="dr">${drafts.map((x,i)=>`<span><button data-k="open:${i}">${E(x.sel?.t||'Cím nélkül')} · ${x.target==='reel'?'scroll':'poszt'}</button><button data-k="rm:${i}" aria-label="Törlés">🗑</button></span>`).join('')}</div>`:'')
   +(f?`<div class="hero" data-nid="feat:${E(A.featKey())}"><button data-k="feat">${poster(f.p)}<span><small>👑 A HÉT AJÁNLATA</small><br><b>${E(f.t)}</b> ${E(f.y||'')}</span></button><button data-k="featx" aria-label="Bezárás">✕</button></div>`:'')
   +`<h3>Ajánlott most</h3>${sug?cards(sug,'g'):'<small>Betöltés…</small>'}`}
-function draw(){A.stopMus();playing='';const was=el.dataset.step===String(step)?el.querySelector('main')?.scrollTop:0,wx=was!==0?el.querySelector('.gsel')?.scrollLeft:0;el.dataset.step=step;el.innerHTML=`<header>${chip('back',step>first?'‹':'✕')}<b>${TITLES[step]}</b>${step?chip('draft','Mentés piszkozatba'):'<span></span>'}</header><progress max="5" value="${step+1}"></progress><main>${pages[step]()}</main>${step===4?'<footer><button id="pub" data-k="hold"><i></i><span>Tartsd nyomva a közzétételhez</span></button></footer>':step?'<footer><button class="next" data-k="next">Tovább</button></footer>':''}`;if(step===4)A.hydrate(el);const mn_=el.querySelector('main'),gs=el.querySelector('.gsel');if(was)mn_.scrollTop=was;if(gs&&wx)gs.scrollLeft=wx}
+/* melyik kiválasztott kép fekvő (teljes nézetben egészben, elmosott háttérrel jelenik meg) */
+function findWide(){d.wide||={};for(const u of gal())if(!(u in d.wide)){const w=d.wide,im=new Image();w[u]=u.endsWith('#w');im.onload=()=>{const v=im.width>im.height*1.2;if(v!==w[u]){w[u]=v;if(step===4&&el.isConnected)draw()}};im.src=u.replace('#w','')}}
+function draw(){findWide();A.stopMus();playing='';const was=el.dataset.step===String(step)?el.querySelector('main')?.scrollTop:0,wx=was!==0?el.querySelector('.gsel')?.scrollLeft:0;el.dataset.step=step;el.innerHTML=`<header>${chip('back',step>first?'‹':'✕')}<b>${TITLES[step]}</b>${step?chip('draft','Mentés piszkozatba'):'<span></span>'}</header><progress max="5" value="${step+1}"></progress><main>${pages[step]()}</main>${step===4?'<footer><button id="pub" data-k="hold"><i></i><span>Tartsd nyomva a közzétételhez</span></button></footer>':step?'<footer><button class="next" data-k="next">Tovább</button></footer>':''}`;if(step===4)A.hydrate(el);const mn_=el.querySelector('main'),gs=el.querySelector('.gsel');if(was)mn_.scrollTop=was;if(gs&&wx)gs.scrollLeft=wx}
 const go=n=>{step=n;el.dataset.step='';draw();if(n===3&&tr===null)findSongs()};
 const check=()=>step===2&&(!d.s?'Válassz értékelést':d.x.trim().length<10&&'Írj legalább 10 karaktert');
 el.oninput=e=>{const{id,value}=e.target;if(id==='q'){q=value;clearTimeout(timer);timer=setTimeout(async()=>{try{res=await A.search(q)}catch(x){console.error(x);res=[]}const r=el.querySelector('#res');if(r)r.innerHTML=home()},350)}else if(id==='mq'){mq=value;clearTimeout(mt);mt=setTimeout(findSongs,400)}else if(['x','se','ep','co'].includes(id))d[id]=value};
@@ -103,6 +105,7 @@ el.onclick=async e=>{e.stopPropagation();const sp=e.target.closest('.xpv .spoil'
   if(k==='adjopen'){ai=0;return adjust(curView())}
   if(k==='adj'){const n=adjList(curView()).length;ai=(ai+ +v+n)%n;return adjust(curView())}
   if(k==='adj0'){const u=adjList(curView())[ai];if(u==='vid')d.vpos=null;else delete d.pos[u];return adjust(curView())}
+  if(k==='afit'){const u=adjList(curView())[ai];d.pos={...d.pos,[u]:+v?{x:50,y:14,z:1,f:1}:{x:50,y:50,z:1}};return adjust(curView())}
   if(k==='adjok'){}
   if(k==='tab'){tab=v;more=false}
   if(k==='gmore')more=!more;
