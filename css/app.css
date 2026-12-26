@@ -430,3 +430,16 @@ body.onreel #hd .hc{text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
 
 #adj.grid .aframe::after{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;--l:rgba(255,255,255,.55);
 background:linear-gradient(var(--l),var(--l)) 33.33% 0/1px 100%,linear-gradient(var(--l),var(--l)) 66.66% 0/1px 100%,linear-gradient(var(--l),var(--l)) 0 33.33%/100% 1px,linear-gradient(var(--l),var(--l)) 0 66.66%/100% 1px;background-repeat:no-repeat}
+
+/* 1.2 csiszolás */
+#cmp .sizes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}#cmp .sizes .c{flex:1 0 auto;margin:0;padding:8px 10px;font-size:14px}
+#cmp main h3{font-size:15px;margin:4px 0 8px}
+#adj .ahead{gap:8px}#adj .ahead b{flex:1;font-size:14px}#adj .ahead .c{margin:0;padding:8px 10px;font-size:14px;white-space:nowrap}
+@media (hover:none){#tip{display:none!important}}
+
+.gate .cta svg,.cta .i-out,.cta svg{width:20px;height:20px;flex:none}.cta{display:flex;align-items:center;justify-content:center;gap:8px}
+
+body.ed :is(#hd,#app,#nav,#pg,#ptr,#tip){display:none!important}
+body.ed{overflow:hidden}body.ed>.toast{z-index:1000}body:has(>#sted){background:#000}
+#qm>div{max-height:85vh;overflow:auto}
+.sp{background:var(--ink);color:transparent;border-radius:4px;cursor:pointer}.sp *{color:transparent}.sp.on{background:var(--line);color:inherit}.sp.on *{color:inherit}

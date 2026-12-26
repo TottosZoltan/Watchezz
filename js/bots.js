@@ -3,7 +3,7 @@ window.openBots=async A=>{
 if(document.getElementById('botp'))return;
 const el=document.createElement('div');el.id='botp';document.body.append(el);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-let bots=null,view='bots',open=-1,tab='prof',res=[],q='',posts=null,draft=null,msg='',err='',busy=false;
+let bots=null,view='bots',open=-1,tab='prof',res=[],q='',posts=null,draft=null,fast={note:'',stars:0},msg='',err='',busy=false;
 const dirty=new Set(); // nem mentett profilmódosítások
 const plan={films:[],bots:new Set(),note:'',stars:0,at:''};
 const when=t=>new Date(t).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -15,7 +15,7 @@ const area=(f,label,v,max,rows=3)=>`<label>${label}<textarea data-f="${f}" rows=
 const check=(f,label,v)=>`<label class="ck"><input type="checkbox" data-f="${f}" ${v?'checked':''}> ${label}</label>`;
 const btn=(k,t,c='')=>`<button class="${c}" data-k="${k}" ${busy?'disabled':''}>${t}</button>`;
 const search=()=>`<input id="bq" placeholder="Film vagy sorozat keresése…" value="${E(q)}"><div id="br">${results()}</div>`;
-const results=()=>res.map((m,n)=>`<div class="r"><span>${E(m.t)} <small>${E(m.y)}${m.mt==='tv'?' · sorozat':''}</small></span>${btn('pick:'+n,view==='plan'?'+ listára':'+ feladat')}${view==='bots'?btn('try:'+n,'Előnézet'):''}</div>`).join('');
+const results=()=>res.map((m,n)=>`<div class="r"><span>${E(m.t)} <small>${E(m.y)}${m.mt==='tv'?' · sorozat':''}</small></span>${btn('pick:'+n,view==='plan'?'+ listára':'+ feladat')}${view==='bots'?btn('go:'+n,'⚡ Most','p')+btn('try:'+n,'Előnézet'):''}</div>`).join('');
 const jobLine=j=>[j.stars&&'★'.repeat(j.stars),j.at&&'⏰ '+when(j.at),j.note&&'„'+E(j.note)+'”'].filter(Boolean).join(' · ');
 
 const draftBox=()=>draft?`<div class="box"><b>Előnézet: ${E(draft.t)} (${E(draft.y)})</b><label>Csillag<select id="ds">${opt(STARS.slice(1),draft.s)}</select></label><textarea id="dx" rows="8" maxlength="1800">${E(draft.x)}</textarea><label class="ck"><input type="checkbox" id="dsp" ${draft.spoil?'checked':''}> Spoileres</label>${draft.pics?.length?`<div class="shots">${draft.pics.map((u,n)=>`<button data-k="nopic:${n}" title="Kép kivétele"><img src="${E(u)}" alt=""><i>✕</i></button>`).join('')}</div>`:''}<div class="r">${btn('pub','Közzététel','p')}${btn('retry','Újraírás')}${btn('nodraft','Elvetés')}</div></div>`:'';
@@ -35,7 +35,7 @@ tasks:b=>`${b.queue.map((j,n)=>`<div class="box"><div class="r"><span><b>${n+1}.
 <input data-j="${n}" data-jf="note" placeholder="Külön utasítás (pl. a zenéről is írjon)" value="${E(j.note)}" maxlength="300">
 <div class="r"><select data-j="${n}" data-jf="stars">${opt(STARS,j.stars)}</select><input type="datetime-local" data-j="${n}" data-jf="at" value="${local(j.at)}"></div>
 <div class="r">${btn('now:'+n,'Írja meg most','p')}${btn('see:'+n,'Előnézet')}</div></div>`).join('')||'<p><small>Nincs kiosztott feladat.</small></p>'}
-${draftBox()}<h4>Új film hozzáadása</h4>${search()}<div class="r">${btn('rnd','Írjon most egy általa választott filmről')}</div>`,
+${draftBox()}<h4>⚡ Azonnali kérés vagy új feladat</h4><input id="nn" maxlength="300" placeholder="Mit kérsz tőle? (nem kötelező)" value="${E(fast.note)}"><select id="ns">${opt(STARS,fast.stars)}</select>${search()}<div class="r">${btn('rnd','Írjon most egy általa választott filmről')}</div>`,
 posts:()=>posts===null?'<p>Betöltés…</p>':posts.map((p,n)=>`<div class="box"><b>${E(p.t)}</b> <small>${p.ts?when(p.ts):''}${p.edited?' · szerkesztve':''}</small>
 <select data-p="${n}" data-pf="s">${opt(STARS.slice(1),p.s)}</select><textarea data-p="${n}" data-pf="x" rows="6" maxlength="1800">${E(p.x)}</textarea>
 <label class="ck"><input type="checkbox" data-p="${n}" data-pf="spoil" ${p.spoil?'checked':''}> Spoiler</label>
@@ -46,12 +46,12 @@ ${b.err?`<p class="err">Utolsó hiba: ${E(b.err)}</p>`:''}<div class="tabs">${[[
 const planView=()=>`<section><h4>1. Mely filmeket?</h4>${plan.films.map((m,n)=>`<div class="r"><span>${n+1}. ${E(m.t)}</span>${btn('unpick:'+n,'✕')}</div>`).join('')||'<small>Keress rá, és tedd a listára sorrendben.</small>'}${search()}
 <h4>2. Kik kapják?</h4><div class="chips">${btn('pall','Mindenki',plan.bots.size===bots.length?'on':'')}${bots.map((b,i)=>btn('pb:'+i,E(b.name),plan.bots.has(i)?'on':'')).join('')}</div>
 <h4>3. Hogyan? <small>(nem kötelező)</small></h4><label>Külön utasítás<input id="pn" maxlength="300" value="${E(plan.note)}"></label><label>Csillag<select id="ps">${opt(STARS,plan.stars)}</select></label><label>Ne előbb, mint<input type="datetime-local" id="pa" value="${E(plan.at)}"></label>
-<div class="r">${btn('assign',`Kiosztás (${plan.films.length} film, ${plan.bots.size} bot)`,'p')}</div></section>`;
+<div class="r">${btn('assign',`Kiosztás (${plan.films.length} film, ${plan.bots.size} bot)`,'p')}${btn('gonow','⚡ Írják meg most','p')}</div></section>`;
 const draw=()=>{const y=el.scrollTop;el.innerHTML=`<header><button data-k="x">✕</button><b>AI botok</b><span></span></header>
 <div class="tabs">${btn('v:bots','Botok',view==='bots'?'on':'')}${btn('v:plan','Feladatkiosztás',view==='plan'?'on':'')}</div>
 ${err?`<p class="err">${E(err)}</p>`:''}${!bots?(err?'':'<p>Betöltés…</p>'):view==='plan'?planView():bots.map(card).join('')+`<div class="r">${btn('syncall','Mind a 10 profil létrehozása / frissítése')}</div>`}
 ${msg?`<div class="msg" role="status">${E(msg)}</div>`:''}`;el.scrollTop=y};
-let tm;const say=m=>{msg=m;draw();clearTimeout(tm);if(m!=='Dolgozom…')tm=setTimeout(()=>{msg='';el.querySelector('.msg')?.remove()},2600)};
+let tm;const say=m=>{msg=m;draw();clearTimeout(tm);if(!busy)tm=setTimeout(()=>{msg='';el.querySelector('.msg')?.remove()},2600)};
 
 const call=async body=>{const r=await A.call(body);
   if(r.bots)bots=r.bots;
@@ -75,6 +75,7 @@ async function picture(file,w,h,max){
 
 el.oninput=async e=>{const t=e.target,d=t.dataset;
   if(t.id==='bq'){q=t.value;const v=q,r=await A.search(v).catch(()=>[]);if(v===q){res=r;const box=el.querySelector('#br');if(box)box.innerHTML=results()}return}
+  if(t.id==='nn')fast.note=t.value;
   if(t.id==='pn')plan.note=t.value;
   if(t.id==='pa')plan.at=t.value;
   if(draft&&t.id==='dx')draft.x=t.value;
@@ -83,6 +84,7 @@ el.oninput=async e=>{const t=e.target,d=t.dataset;
   if(d.f&&t.type!=='file'){bots[open][d.f]=t.type==='checkbox'?t.checked:['strict','len','every'].includes(d.f)?+t.value:t.value;dirty.add(open);
     const out=el.querySelector(`[data-out="${d.f}"]`);if(out)out.textContent=t.value}};
 el.onchange=async e=>{const t=e.target,d=t.dataset;
+  if(t.id==='ns')fast.stars=+t.value;
   if(t.id==='ps')plan.stars=+t.value;
   if(draft&&t.id==='ds')draft.s=+t.value;
   if(draft&&t.id==='dsp')draft.spoil=t.checked;
@@ -102,6 +104,13 @@ el.onclick=async e=>{e.stopPropagation();const b=e.target.closest('[data-k]');if
   if(k==='syncall')return task(async()=>{for(let x=0;x<bots.length;x++){say('Dolgozom…');await call({op:'sync',i:x})}},'Mind a 10 profil kész');
   if(k==='pick'){if(view==='plan'){if(!plan.films.some(f=>f.id===res[n].tid&&f.mt===res[n].mt))plan.films.push(job(res[n]))}
     else{const j=job(res[n]);clear();return task(()=>call({op:'task',i,jobs:[j]}).then(()=>''),'Feladat hozzáadva')}}
+  if(k==='go'){const j={...job(res[n]),note:fast.note,stars:fast.stars};
+    return task(async()=>{const r=await call({op:'run',i,job:j});clear();fast.note='';fast.stars=0;posts=null;return r.ok})}
+  if(k==='gonow'){if(!plan.films.length||!plan.bots.size)return say('Válassz legalább egy filmet és egy botot');
+    const total=plan.films.length*plan.bots.size;if(!confirm(`${total} kritika jelenik meg most azonnal. Mehet?`))return;
+    return task(async()=>{let ok=0,x=0;const bad=[];for(const b of [...plan.bots])for(const f of plan.films){say(`Írják… ${++x}/${total}`);
+        try{await call({op:'run',i:b,job:{...f,note:plan.note,stars:plan.stars}});ok++}catch(e){bad.push(`${bots[b].name} – ${f.t}: ${e.message}`)}}
+      if(bad.length)err=bad.join(' · ');else{plan.films=[];plan.note='';plan.stars=0}return`${ok}/${total} kritika kész`})}
   if(k==='try')return preview(i,job(res[n]));
   if(k==='unpick')plan.films.splice(n,1);
   if(k==='pb')plan.bots.has(n)?plan.bots.delete(n):plan.bots.add(n);

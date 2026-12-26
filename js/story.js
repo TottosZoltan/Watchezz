@@ -144,17 +144,20 @@ fxbar.onscroll=()=>{if(!byHand)return;clearTimeout(st);st=setTimeout(()=>{const 
 function toggleFx(on){fxbar.hidden=!on;byHand=false;if(on){thumbs();setFx(fx,false,false);centre('auto')}paint()}
 /* GIF-matricák: KLIPY (ingyenes) */
 const OK=/^https:\/\/([\w-]+\.)*klipy\.(com|co)\//;
-let term='',page=0,more=false,loading=false,req=0,timer;
+let loc='hu',term='',page=0,more=false,loading=false,req=0,timer;
 let cid;try{cid=localStorage.getItem('wzkid')||Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('wzkid',cid)}catch{cid='anon'}
-async function load(fresh){if(!KEY)return;if(fresh){page=0;more=true;loading=false;req++;$('.gg').innerHTML='';$('.res').scrollTop=0}if(loading||!more)return;loading=true;const my=req,note=$('.note');note.textContent='Betöltés…';
-  try{const r=await(await fetch(`https://api.klipy.com/api/v1/${encodeURIComponent(KEY)}/stickers/${term?'search':'trending'}?page=${page+1}&per_page=24&rating=pg&customer_id=${cid}${term?'&q='+encodeURIComponent(term):''}`)).json();
-    if(my!==req)return;if(!r.result)throw r;page++;more=!!r.data.has_next;
+async function load(fresh){if(!KEY)return;if(fresh){loc='hu';page=0;more=true;loading=false;req++;$('.gg').innerHTML='';$('.res').scrollTop=0}if(loading||!more)return;loading=true;const my=req,note=$('.note');note.textContent='Betöltés…';
+  try{const res=await fetch(`https://api.klipy.com/api/v1/${encodeURIComponent(KEY)}/stickers/${term?'search':'trending'}?page=${page+1}&per_page=24&content_filter=medium${loc?'&locale='+loc:''}&customer_id=${cid}${term?'&q='+encodeURIComponent(term):''}`),r=await res.json().catch(()=>null);
+    if(my!==req)return;if(!res.ok||!r?.result)throw Error(res.status+' '+[r?.errors?.message,r?.message].flat().filter(Boolean).join(' '));page++;more=!!r.data.has_next;
     for(const x of r.data.data){const f=x.file||x.files;if(!f)continue;const url=s=>f[s]?.webp?.url||f[s]?.gif?.url,small=url('sm')||url('xs'),big=url('md')||url('hd')||small;if(!OK.test(small||'')||!OK.test(big||''))continue;
       const b=document.createElement('button');b.dataset.k='gif';b.dataset.u=big;b.setAttribute('aria-label',x.title||'Matrica');const i=new Image();i.loading='lazy';i.src=small;i.alt='';b.append(i);$('.gg').append(b)}
+    /* magyarul nincs találat: ugyanaz nyelvszűrő nélkül */
+    if(!$('.gg').children.length&&loc&&term){loc='';page=0;more=true;loading=false;return load()}
     note.textContent=$('.gg').children.length?'Powered by KLIPY':'Nincs találat'}
-  catch(x){if(my!==req)return;console.error(x);more=false;note.textContent='A matricák most nem érhetők el'}
+  catch(x){if(my!==req)return;console.error(x);more=false;note.textContent=`A matricák most nem érhetők el (${x.message})`}
   loading=false}
 $('.tray input').oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>{term=e.target.value.trim();load(true)},350)};
+$('.tray input').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();clearTimeout(timer);term=e.target.value.trim();e.target.blur();load(true)};
 $('.res').onscroll=e=>{const r=e.target;if(r.scrollHeight-r.scrollTop-r.clientHeight<300)load()};
 if(!KEY)$('.note').textContent='A mozgó matricákhoz egy ingyenes KLIPY-kulcs kell (config.js).';
 async function addGif(u){const i=new Image();i.src=u;try{await i.decode()}catch{return alert('A matricát nem sikerült betölteni')}
