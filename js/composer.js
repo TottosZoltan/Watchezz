@@ -67,8 +67,9 @@ ${vid?'':`<div class="anav">${chip('afit:0','Kitöltés')}${chip('afit:1','Egés
     paint();save()};
   fr.onpointerup=fr.onpointercancel=e=>{pts.delete(e.pointerId);dist=0}}
 const curView=()=>d.target==='both'?view:d.target==='reel'?'reel':'post';
+const feat=()=>{const f=A.feat?.();return q.trim()?'':''+(f?`<div class="hero" data-nid="feat:${E(A.featKey())}"><button data-k="feat">${poster(f.p)}<span><small>👑 A HÉT AJÁNLATA</small><br><b>${E(f.t)}</b> ${E(f.y||'')}</span></button><button data-k="featx" aria-label="Bezárás">✕</button></div>`:'')};
 const pages=[
- ()=>`<input id="q" type="search" placeholder="Film vagy sorozat keresése…" value="${E(q)}"><div id="res">${home()}</div>`,
+ ()=>feat()+`<input id="q" type="search" placeholder="Film vagy sorozat keresése…" value="${E(q)}"><div id="res">${home()}</div>`,
  step2,
  ()=>`<div class="stars">${[1,2,3,4,5].map(n=>`<button data-k="s:${n}" class="${n<=d.s?'on':''}">★</button>`).join('')}</div>${d.sel?.mt==='tv'?`<input id="se" type="number" min="1" placeholder="Évad" value="${E(d.se)}"><input id="ep" type="number" min="1" placeholder="Rész" value="${E(d.ep)}">`:''}<textarea id="x" rows="8" maxlength="2000" placeholder="A kritikád (legalább 10 karakter)">${E(d.x)}</textarea><button type="button" class="chip" data-spw>🙈 Kijelölt rész spoiler</button>${chip('sp','Spoilert tartalmaz',d.sp)}`,
  ()=>`${music()}<h3>Közreműködő</h3><select id="co"><option value="">Nincs</option>${A.friends().map(([u,n])=>`<option value="${E(u)}" ${d.co===u?'selected':''}>${E(n)}</option>`).join('')}</select><h3>Hol jelenjen meg?</h3>${d.vid?'':chip('t:post','Bejegyzés',d.target==='post')}${chip('t:reel','Scroll',d.target==='reel')}${chip('t:both','Mindkettő',d.target==='both')}`,
@@ -78,9 +79,8 @@ function songs(){return tr===null?'<p class="xhint">Zenék betöltése…</p>':t
 const songsDraw=()=>{const r=el.querySelector('#mres'),s=el.querySelector('#msel');if(r)r.innerHTML=songs();if(s)s.innerHTML=picked();el.querySelectorAll('[data-k^="cat:"]').forEach(b=>b.classList.toggle('on',b.dataset.k==='cat:'+mq))};
 let mn=0;const findSongs=async()=>{const n=++mn;let l=[];try{l=await A.music(mq)}catch(x){console.error(x)}if(n!==mn)return;tr=l;songsDraw()};
 const cards=(l,k)=>`<div class="pg3">${l.map((m,i)=>`<button class="pc" data-k="${k}:${i}" style="${m.p?`background-image:url('${E(m.p)}')`:''}"><span>${E(m.t)}<small> ${E(m.y)}</small></span></button>`).join('')}</div>`;
-function home(){if(q.trim())return cards(res,'m')+`<button class="c" data-k="own">➕ „${E(q)}” saját címként</button>`;const f=A.feat?.();
+function home(){if(q.trim())return cards(res,'m')+`<button class="c" data-k="own">➕ „${E(q)}” saját címként</button>`;
   return (drafts.length?`<h3>Piszkozatok</h3><div class="dr">${drafts.map((x,i)=>`<span><button data-k="open:${i}">${E(x.sel?.t||'Cím nélkül')} · ${x.target==='reel'?'scroll':'poszt'}</button><button data-k="rm:${i}" aria-label="Törlés">🗑</button></span>`).join('')}</div>`:'')
-  +(f?`<div class="hero" data-nid="feat:${E(A.featKey())}"><button data-k="feat">${poster(f.p)}<span><small>👑 A HÉT AJÁNLATA</small><br><b>${E(f.t)}</b> ${E(f.y||'')}</span></button><button data-k="featx" aria-label="Bezárás">✕</button></div>`:'')
   +`<h3>Ajánlott most</h3>${sug?cards(sug,'g'):'<small>Betöltés…</small>'}`}
 /* melyik kiválasztott kép fekvő (teljes nézetben egészben, elmosott háttérrel jelenik meg) */
 function findWide(){d.wide||={};for(const u of gal())if(!(u in d.wide)){const w=d.wide,im=new Image();w[u]=u.endsWith('#w');im.onload=()=>{const v=im.width>im.height*1.2;if(v!==w[u]){w[u]=v;if(step===4&&el.isConnected)draw()}};im.src=u.replace('#w','')}}

@@ -435,7 +435,7 @@ background:linear-gradient(var(--l),var(--l)) 33.33% 0/1px 100%,linear-gradient(
 #cmp .sizes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}#cmp .sizes .c{flex:1 0 auto;margin:0;padding:8px 10px;font-size:14px}
 #cmp main h3{font-size:15px;margin:4px 0 8px}
 #adj .ahead{gap:8px}#adj .ahead b{flex:1;font-size:14px}#adj .ahead .c{margin:0;padding:8px 10px;font-size:14px;white-space:nowrap}
-@media (hover:none){#tip{display:none!important}}
+
 
 .gate .cta svg,.cta .i-out,.cta svg{width:20px;height:20px;flex:none}.cta{display:flex;align-items:center;justify-content:center;gap:8px}
 
@@ -443,3 +443,7 @@ body.ed :is(#hd,#app,#nav,#pg,#ptr,#tip){display:none!important}
 body.ed{overflow:hidden}body.ed>.toast{z-index:1000}body:has(>#sted){background:#000}
 #qm>div{max-height:85vh;overflow:auto}
 .sp{background:var(--ink);color:transparent;border-radius:4px;cursor:pointer}.sp *{color:transparent}.sp.on{background:var(--line);color:inherit}.sp.on *{color:inherit}
+#cmp .hero{margin-bottom:8px}#cmp .hero>button:first-child{padding:4px 8px;gap:8px;font-size:13px}#cmp .hero img{width:26px}
+#grp{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#grp .gl{flex:1;overflow:auto}#grp .gm{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}#grp .gr{display:flex;gap:8px}#grp input:not([type=checkbox]){flex:1;min-width:0}
+#grp .gr select{flex:1;min-width:0}#grp #ge{flex:none;width:80px}#grp #gt{text-align:center;font-weight:700}

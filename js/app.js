@@ -1,5 +1,5 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,createUserWithEmailAndPassword,signInWithEmailAndPassword,linkWithCredential,EmailAuthProvider,signOut,sendPasswordResetEmail,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,startAfter,getCountFromServer,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc,updateDoc,onSnapshot,query,where,orderBy,limit,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -121,6 +121,7 @@ function goBack(){if(HS.length)return history.back();if(S.sheet||PG.length||S.su
 function closeOverlay(){const q=$('qm');if(q){q.remove();if(q.dataset.story!==undefined&&S.story)drawStory();return true}
   if($('crop')){$('crop').remove();return true}
   const adj=document.querySelector('#adj [data-k=adjok]');if(adj){adj.click();return true}
+  if($('grp')){$('grp').back();return true}
   if($('sted')){$('sted').back();return true}
   const t=document.querySelector('#botp [data-k=x],#cmp [data-k=back]');
   if(t){t.click();return true}
@@ -229,7 +230,7 @@ function fling(el,axis,sign,act,back){
     out.cancel();$('app').classList.remove('enter');stage().animate([{transform:`translateX(${-sign*28}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:EASE})}}
 addEventListener('touchstart',e=>{clearTimeout(lp);if(e.touches.length>1||!S.user||e.target.closest('[data-nid],#cmp,#annl,#sted,#qm,#crop,#prev,#nav,#hd,.ohd,.cast,.atabs')){G=null;return}
   const t=e.touches[0],el=e.target,ov=el.closest('.ovw');
-  G={x:t.clientX,y:t.clientY,px:t.clientX,py:t.clientY,pt:e.timeStamp,vx:0,vy:0,top:scrollY<=0,hs:!!el.closest('.stories,.strip,.carou,input,textarea'),ov,ot:(ov?.querySelector('.rlist')||ov)?.scrollTop||0,sv:el.closest('.sv')};
+  G={x:t.clientX,y:t.clientY,px:t.clientX,py:t.clientY,pt:e.timeStamp,vx:0,vy:0,top:scrollY<=0,hs:!!el.closest('.stories,.strip,.carou,input,textarea')||(!!el.closest('#reel,.rlist')&&t.clientY<innerHeight*.75),ov,ot:(ov?.querySelector('.rlist')||ov)?.scrollTop||0,sv:el.closest('.sv')};
   const c=el.closest('.tile[data-rid],.slide,.pimg');
   if(c&&!el.closest('.rail,.cta'))lp=setTimeout(()=>{if(G){G.long=true;buzz();quick(c.dataset.rid||c.dataset.id||c.closest('.post').dataset.id)}},480);
   if(G.sv&&!el.closest('button,input'))hp=setTimeout(pause,200)},{passive:true});
@@ -263,13 +264,14 @@ addEventListener('click',e=>{const x=e.target.closest('.slide')||e.target.closes
 const V={
 reel:()=>`<div id="reel">${feed().filter(r=>r.kind!=='post').map(r=>slide(nm(r))).join('')||'<section class="slide"><div class="empty">Még nincs kritika.</div></section>'}${S.more?'<button class="cta" data-a="more">Több betöltése</button>':''}</div>`,
 disc:()=>`<div class="sbar">${ico('search')}<input id="sq" type="search" placeholder="Film, sorozat vagy ember…" autocomplete="off" value="${E(S.sq||'')}"></div><div id="sres"></div><div id="dwrap" ${S.sq?'hidden':''}><div class="filt"><button class="chip ${S.typ?'on':''}" data-typ="1">${{movie:'Filmek',tv:'Sorozatok'}[S.typ]||'Film + sorozat'} ▾</button><button class="chip ${S.onlyMine?'on':''}" data-a="mine">Nálam elérhető</button>${Object.keys(MOOD).map(k=>`<button class="chip ${S.mood===k?'on':''}" data-a="mood" data-v="${k}">${k}</button>`).join('')}</div>${featBub()}<div id="disc"></div></div>`,
-list:()=>{const xb=`<div class="chips">${[['pick','🎲 Mit nézzek ma?'],['quiz','🖼️ Napi kvíz'],['week','📊 Heti összefoglaló'],['imp','📥 Import'],['night','🍿 Filmest'],['rem','🔔 Premierek']].map(([v,l])=>`<button class="chip" data-a="extra" data-v="${v}">${l}</button>`).join('')}</div>`,all=Object.entries(S.prof.wl||{}),sec=st=>all.filter(([,w])=>w.st===st).sort((a,b)=>b[1].d-a[1].d);
+list:()=>{const xb=`<div class="chips">${[['pick','🎲 Mit nézzek ma?'],['quiz','🖼️ Napi kvíz'],['week','📊 Heti összefoglaló'],['imp','📥 Import'],['night','🍿 Filmest'],['rem','🔔 Premierek'],['groups','👥 Csoportok'],['rec','🎯 Ajánlom neki'],['cine','🎟️ Mozipartner'],['key','🔑 Kulcsom']].map(([v,l])=>`<button class="chip" data-a="extra" data-v="${v}">${l}</button>`).join('')}</div>`,all=Object.entries(S.prof.wl||{}),sec=st=>all.filter(([,w])=>w.st===st).sort((a,b)=>b[1].d-a[1].d);
   const row=([k,w])=>`<div class="res ${w.st==='seen'?'stub':''}">${poster(w)}<div style="flex:1" data-a="title" data-v="${k}"><b>${E(w.t)}</b><br><small class="soon" data-k="${k}"></small><br><small>${w.st==='seen'?'Megnézve '+new Date(w.d).toLocaleDateString('hu-HU'):E(w.y)}</small>${w.mt==='tv'&&w.st==='want'?`<div><button class="ghost" data-a="ep" data-v="${k}">${w.s||1}. évad ${w.ep||0}. rész +1</button> <button class="ghost" data-a="season" data-v="${k}">Új évad</button></div>`:''}</div><button class="del" data-a="wlx" data-v="${k}" aria-label="Törlés">✕</button></div>`;
   const want=sec('want'),seen=sec('seen');
   return `${want.length>1?'<button class="cta" data-a="spin">Mit nézzek ma este?</button>':''}<label>Megnézném (${want.length})</label>${want.map(row).join('')||'<div class="empty">Nyiss meg egy kritikát a feedben, és koppints a „Megnézném” gombra.</div>'}<label>Jegygyűjtemény (${seen.length})</label>${seen.map(row).join('')||'<div class="empty">A megnézett címekből itt lesznek mozijegyek.</div>'}`},
 load:()=>skel(),
 login:()=>`<div class="login"><h1>Watch<i>ezz</i></h1><p class="sub">Filmek és sorozatok, ahogy a haverod mesélné.</p>
 <button class="cta alt" data-a="google">Belépés Google-lel</button>
+<button class="cta alt" data-keyin>🔑 Belépés azonosító kulccsal</button>
 <label>E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email">
 <label>Jelszó</label><input id="pw" type="password" autocomplete="${S.mode==='in'?'current-password':'new-password'}">
 <button class="cta" data-a="email">${S.mode==='in'?'Belépés':'Regisztráció'}</button>
@@ -842,7 +844,7 @@ const online=u=>{const p=S.pf[u]||{};return !S.prof.hideOn&&!p.hideOn&&p.on&&Dat
 const activity=u=>{const p=S.pf[u]||{};if(S.prof.hideOn||p.hideOn||!p.on)return '';const m=Math.round((Date.now()-p.on)/6e4);return m<5?'Most aktív':m<60?m+' perce aktív':m<1440?Math.floor(m/60)+' órája aktív':''};
 const noteOf=u=>{const n=S.pf[u]?.note;return n&&Date.now()-n.at<864e5?n.x:''};
 /* verzió és frissítés. Új kiadásnál: VER itt, v a version.json-ban, C az sw.js-ben */
-const VER='1.6';let NEWV=null;
+const VER='1.8';let NEWV=null;
 const newer=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})>0;
 function updRow(){return NEWV?`<button class="res unr" data-up="1"><span class="updi">↻</span><div style="flex:1;min-width:0"><b>Új verzió érhető el: ${E(NEWV)}</b><br><small>Koppints ide a frissítéshez</small></div><i class="dot"></i></button>`:''}
 async function checkVer(){try{const{v}=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(!newer(v,VER)||v===NEWV)return;NEWV=v;$('nav').classList.add('upd');const el=$('inbox');if(el)el.innerHTML=inboxBody();say('Új verzió érkezett, nézd meg az Üzeneteket')}catch(e){}}
@@ -1126,11 +1128,12 @@ const uniq=l=>[...new Map(l.map(p=>[p.provider_id,p])).values()];
 const pvSlot=r=>r.tid?`<div class="pv" data-pv="${E(key(r))}"></div>`:'';
 function provMini(w){if(!w)return'';const s=uniq([...(w.flatrate||[]),...(w.free||[]),...(w.ads||[])]),o=uniq([...(w.rent||[]),...(w.buy||[])]);
   if(s.length)return s.slice(0,4).map(logo).join('')+(s.length>4?`<small>+${s.length-4}</small>`:'');
-  return o.length?o.slice(0,3).map(logo).join('')+'<small>kölcsönözhető / megvehető</small>':'<small>Magyarországon nincs platformadat</small>'}
-function provBox(w){if(!w)return'<div class="box"><h3>Hol nézheted meg?</h3><div class="meta">A platformadat most nem tölthető be.</div></div>';
+  return o.length?o.slice(0,3).map(logo).join('')+'<small>kölcsönözhető / megvehető</small>':''}
+function provBox(w){if(!w)return'';
   const rows=[['flatrate','Előfizetéssel'],['free','Ingyen'],['ads','Reklámmal'],['rent','Kölcsönzés'],['buy','Vásárlás']].filter(([k])=>w[k]?.length)
     .map(([k,l])=>`<div class="pg-row"><small>${l}</small><div>${uniq(w[k]).map(p=>`<span class="pl">${logo(p)}${E(p.provider_name)}</span>`).join('')}</div></div>`).join('');
-  return `<div class="box"><h3>Hol nézheted meg? 🇭🇺</h3>${rows||'<div class="meta">Magyarországon jelenleg egyik platformon sincs adat erről a címről.</div>'}<div class="meta" style="margin:10px 0 0">Forrás: JustWatch${/^https:\/\/www\.themoviedb\.org\//.test(w.link||'')?` · <a href="${E(w.link)}" target="_blank" rel="noopener">Megnyitás</a>`:''}</div></div>`}
+  if(!rows)return'';
+  return `<div class="box"><h3>Hol nézheted meg? 🇭🇺</h3>${rows}<div class="meta" style="margin:10px 0 0">Forrás: JustWatch${/^https:\/\/www\.themoviedb\.org\//.test(w.link||'')?` · <a href="${E(w.link)}" target="_blank" rel="noopener">Megnyitás</a>`:''}</div></div>`}
 const lenOf=(m,mt)=>mt==='tv'?(m.number_of_seasons?`${m.number_of_seasons} évad, ${m.number_of_episodes} rész`:''):m.runtime?`${Math.floor(m.runtime/60)} ó ${m.runtime%60} p`:'';
 const trailer=m=>{const l=(m.videos?.results||[]).filter(v=>v.site==='YouTube'&&v.type==='Trailer'),v=l.find(x=>x.iso_639_1==='hu')||l[0];return v?`<a class="cta" style="display:block;text-align:center;text-decoration:none;margin-top:12px" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.key)}">${ico('playc')}Előzetes</a>`:''};
 
@@ -1156,7 +1159,7 @@ function resetAdmin(){S.badges=new Set();S.banned=null;S.cfg={};S.feat=null;S.bc
 const soft=e=>console.warn('admin/rendszer adat nem olvasható (Firestore szabályok?)',e.code||e);
 function sysNotes(){const mk=(o,warn)=>o?.x?{k:'sys',warn,x:o.x,ts:{seconds:o.at/1e3,toDate:()=>new Date(o.at)}}:null;S.nl.sys=[mk(S.bc,false),mk(S.warnMsg,true)].filter(Boolean);paint()}
 /* szerkesztés közben a feed nem látszik, nem játszik és nem rajzolódik újra */
-let edDirty=false,edWas=null;const editing=()=>!!($('sted')||$('cmp')||$('crop')||$('botp'));
+let edDirty=false,edWas=null;const editing=()=>!!($('grp')||$('sted')||$('cmp')||$('crop')||$('botp'));
 /* a feed ilyenkor display:none (nem számol elrendezést); a görgetési helyeket elmentjük és visszaállítjuk */
 const edAt=()=>[S.tab,S.sub,S.sheet,PG.length].join('|');
 new MutationObserver(()=>{const on=editing();if(on===!!edWas)return;
@@ -1226,7 +1229,7 @@ document.addEventListener('click',async e=>{
   try{
   if(a==='create')return createMenu();
   if(a==='newsto')return storyEd();
-  if(a==='extra')return lazy('extra').then(()=>openExtra(b.dataset.v,{menu,api,key,sec,say,send:sendTo,friends:async()=>{const l=[...S.following].filter(u=>!hidden(u));await ensurePf(l);return l.map(u=>[u,S.pf[u]?.name||'Ismerős'])},remind:async items=>{const sub=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(!sub)throw Error('Előbb kapcsold be az értesítéseket a Beállításokban');const r=await fetch(window.WZ.PUSH+'/remind',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:await S.user.getIdToken(),items})});if(!r.ok)throw Error('A push worker még a régi ('+r.status+')')},save:async()=>{await saveWl();render()},wl:()=>S.prof.wl||(S.prof.wl={}),reviews:()=>S.reviews}));
+  if(a==='extra')return lazy('extra').then(()=>openExtra(b.dataset.v,{menu,api,fs:{db,collection,doc,addDoc,onSnapshot,query,where,orderBy,limit,serverTimestamp},uid:S.user.uid,name:S.prof.name,makeKey:async()=>{const h=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join(''),id=h(6),pw=h(16);await linkWithCredential(S.user,EmailAuthProvider.credential(id+'@key.watchezz.app',pw));return`WZ-${id}-${pw}`},key,sec,say,send:sendTo,friends:async()=>{const l=[...S.following].filter(u=>!hidden(u));await ensurePf(l);return l.map(u=>[u,S.pf[u]?.name||'Ismerős'])},remind:async items=>{const sub=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(!sub)throw Error('Előbb kapcsold be az értesítéseket a Beállításokban');const r=await fetch(window.WZ.PUSH+'/remind',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:await S.user.getIdToken(),items})});if(!r.ok)throw Error('A push worker még a régi ('+r.status+')')},save:async()=>{await saveWl();render()},wl:()=>S.prof.wl||(S.prof.wl={}),reviews:()=>S.reviews}));
   if(a==='newrev'||a==='newreel')return composer(a==='newreel'?'reel':'post');
   if(a==='ownfeed'){S.prof.ownFeed=!S.prof.ownFeed;render();return await saveProf()}
   if(a==='anim'){S.anim=!S.anim;put('wzanim',S.anim);if(!S.anim)document.querySelectorAll('.pre').forEach(x=>x.classList.remove('pre'));return render()}
@@ -1343,3 +1346,5 @@ document.addEventListener('click',e=>{const sp=e.target.closest('.sp:not(.on)');
   if(!e.target.closest('[data-spw]'))return;e.stopPropagation();const t=(e.target.closest('#cmp')||document).querySelector('textarea#x');if(!t)return;
   const a=t.selectionStart,b=t.selectionEnd;if(a===b)return say('Előbb jelöld ki a spoileres részt');
   t.setRangeText('||'+t.value.slice(a,b)+'||',a,b,'end');t.dispatchEvent(new Event('input',{bubbles:true}))},true);
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-keyin]'))return;const m=(prompt('Írd be az azonosító kulcsod:')||'').trim().toLowerCase().match(/^wz-([0-9a-f]{12})-([0-9a-f]{32})$/);
+  if(!m)return say('Hibás kulcs formátum');try{await signInWithEmailAndPassword(auth,m[1]+'@key.watchezz.app',m[2])}catch(x){console.error(x);say('Nem sikerült belépni ezzel a kulccsal')}});

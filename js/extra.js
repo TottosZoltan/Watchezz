@@ -50,6 +50,45 @@ if(kind==='rem'){
       if(d&&d>=today)items.push({t:n?`${w.t}: ${n.season_number}. évad ${n.episode_number}. rész`:w.t,d})}
     await A.remind(items);put(`<h3>Premier-értesítés</h3>${items.map(i=>`<p>${E(i.d)} · ${E(i.t)}</p>`).join('')||'<p>Nincs közelgő premier a listádon.</p>'}`)})().catch(x=>{console.error(x);put(`<p>${E(x.message)}</p>`)})}
 
+if(kind==='key'){
+  show('<h3>Azonosító kulcs</h3><p>A kulccsal jelszó és Google nélkül is be tudsz lépni erre a fiókra. Aki ismeri, az is, ezért őrizd meg titokban. Csak egyszer látod.</p><button id="xk">Kulcs létrehozása</button>');
+  on('xk',async b=>{b.disabled=true;try{const k=await A.makeKey();put(`<h3>A kulcsod</h3><input readonly value="${k}" onfocus="this.select()" style="width:100%">`)}
+    catch(x){console.error(x);put(`<p>${x.code==='auth/provider-already-linked'?'Ehhez a fiókhoz már tartozik jelszó vagy kulcs.':x.code==='auth/operation-not-allowed'?'Az Email/Password belépés nincs bekapcsolva a Firebase-ben.':'Nem sikerült. Lépj ki, lépj be újra, és próbáld meg még egyszer.'}</p>`)}})}
+
+if(kind==='groups'){
+  const F=A.fs,el=document.createElement('div');el.id='grp';let offA,offB,groups=[],cur=null,msgs=[],tick;const open_=new Set();
+  const shows=()=>Object.entries(A.wl()).filter(([,w])=>w.mt==='tv');
+  const locked=m=>{if(!m.k||m.uid===A.uid||open_.has(m.id))return false;const w=A.wl()[m.k];return !w||w.st!=='seen'&&((w.s||1)<m.s||(w.s||1)===m.s&&(w.ep||0)<m.e)};
+  const ms=m=>m.ts?.toMillis?.()??Date.now();
+  const draw=()=>{const l=el.querySelector('.gl');if(!l)return;const go=[...msgs].reverse().find(m=>m.go&&Date.now()-ms(m)<144e5),t0=go&&ms(go)+1e4;
+    l.innerHTML=msgs.map(m=>`<div class="gm"><b>${E(m.a)}</b>${t0&&!m.go&&ms(m)>=t0?` <small>${Math.floor((ms(m)-t0)/6e4)}. perc</small>`:''}${m.k?` <small>📺 ${E(m.t)} ${+m.s}×${+m.e}</small>`:''}: ${locked(m)?`<button class="chip" data-g="r${E(m.id)}">🔒 Még nem tartasz itt, koppints a felfedéshez</button>`:E(m.x)}</div>`).join('');l.scrollTop=l.scrollHeight};
+  const stop=()=>{offB?.();offB=null;clearInterval(tick);msgs=[]},fail=x=>{console.error(x);A.say('Nem sikerült (frissítetted a Firestore szabályokat?)')};
+  el.back=()=>{if(cur){stop();cur=null;list()}else{stop();offA?.();el.remove()}};
+  const head=t=>`<div class="gr"><button data-g="back">‹</button><b>${E(t)}</b></div>`;
+  const list=()=>{el.innerHTML=head('Csoportok')+`<div class="gl">${groups.map((g,i)=>`<button class="cta alt" data-g="o${i}">${E(g.n)} · ${g.m.length} tag</button>`).join('')||'<p>Még nincs csoportod.</p>'}</div><button class="cta" data-g="new">+ Új csoport</button>`};
+  const open=g=>{cur=g;el.innerHTML=head(g.n)+'<div id="gt"></div><div class="gl"></div><div class="gr"><button class="chip" data-g="go">▶️ Együttnézés</button><select id="gk"><option value="">📺 Nincs rész megjelölve</option>'+shows().map(([k,w])=>`<option value="${E(k)}">${E(w.t)}</option>`).join('')+'</select><input id="ge" placeholder="évad.rész" size="5"></div><form class="gr"><input id="gx" maxlength="1000" placeholder="Üzenet…" autocomplete="off"><button>Küldés</button></form>';
+    el.querySelector('form').onsubmit=async e=>{e.preventDefault();const i=el.querySelector('#gx'),x=i.value.trim();if(!x)return;const k=el.querySelector('#gk').value,p=el.querySelector('#ge').value.match(/^(\d+)\D+(\d+)$/);if(k&&!p)return A.say('Írd be így: 2.5 (évad.rész)');i.value='';try{await F.addDoc(F.collection(F.db,'groups',g.id,'msgs'),{uid:A.uid,a:A.name,x,...(k&&{k,s:+p[1],e:+p[2],t:A.wl()[k].t}),ts:F.serverTimestamp()})}catch(err){i.value=x;fail(err)}};
+    offB=F.onSnapshot(F.query(F.collection(F.db,'groups',g.id,'msgs'),F.orderBy('ts','desc'),F.limit(100)),q=>{msgs=q.docs.map(d=>({id:d.id,...d.data()})).reverse();draw()},fail);
+    tick=setInterval(()=>{const go=[...msgs].reverse().find(m=>m.go&&Date.now()-ms(m)<144e5),b=el.querySelector('#gt');if(!b)return;if(!go){b.textContent='';return}const s=Math.floor((Date.now()-ms(go))/1000)-10;b.textContent=s<0?`Indul ${-s} mp múlva…`:`▶️ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000)};
+  el.onclick=async e=>{e.stopPropagation();const k=e.target.closest('[data-g]')?.dataset.g;if(!k)return;
+    if(k==='back')return el.back();
+    if(k[0]==='r'){open_.add(k.slice(1));return draw()}
+    if(k==='go')return F.addDoc(F.collection(F.db,'groups',cur.id,'msgs'),{uid:A.uid,a:A.name,x:'▶️ Együttnézés: 10 másodperc múlva nyomjátok meg a lejátszást!',go:true,ts:F.serverTimestamp()}).catch(fail);if(k[0]==='o')return open(groups[+k.slice(1)]);
+    if(k==='new'){const f=await A.friends();el.innerHTML=head('Új csoport')+`<div class="gr"><input id="gn" maxlength="40" placeholder="Csoport neve"></div><div class="gl">${f.map(([u,n])=>`<label style="display:block"><input type="checkbox" value="${E(u)}"> ${E(n)}</label>`).join('')}</div><button class="cta" data-g="make">Létrehozás</button>`;cur={}}
+    if(k==='make'){const n=el.querySelector('#gn').value.trim(),m=[...el.querySelectorAll('input:checked')].map(c=>c.value);if(!n||!m.length||m.length>19)return A.say('Adj nevet, és válassz 1–19 tagot');
+      try{await F.addDoc(F.collection(F.db,'groups'),{n,m:[A.uid,...m],o:A.uid});cur=null;list()}catch(x){fail(x)}}};
+  document.body.append(el);list();
+  offA=F.onSnapshot(F.query(F.collection(F.db,'groups'),F.where('m','array-contains',A.uid)),q=>{groups=q.docs.map(d=>({id:d.id,...d.data()}));if(!cur)list()},fail)}
+
+if(kind==='rec'||kind==='cine'){const cine=kind==='cine',title=cine?'Mozipartner':'Ezt neked ajánlom';
+  show(`<h3>${title}</h3><p>Betöltés…</p>`);
+  (async()=>{const f=await A.friends(),l=cine?(await A.api('movie/now_playing','&region=HU')).results.map(m=>m.title):Object.values(A.wl()).map(w=>w.t);
+    if(!f.length||!l.length)return put(`<p>Ehhez kell egy követett ismerős${cine?'':' és egy film a listádon'}.</p>`);
+    put(`<h3>${title}</h3><select id="xu">${f.map(([u,n])=>`<option value="${E(u)}">${E(n)}</option>`).join('')}</select><select id="xm">${l.map(t=>`<option>${E(t)}</option>`).join('')}</select><button id="xsend">Küldés</button>`);
+    on('xsend',async b=>{b.disabled=true;const t=document.getElementById('xm').value;
+      try{await A.send(document.getElementById('xu').value,{x:cine?`🎟️ Megnéznéd velem moziban: ${t}? 👍 vagy 👎`:`🎯 Neked ajánlom: ${t}. Ha megnézted, írd meg, betalált-e!`});put('<p>Elküldve a chatbe.</p>')}
+      catch(x){console.error(x);put('<p>Nem sikerült elküldeni.</p>')}})})().catch(x=>{console.error(x);put('<p>Most nem sikerült betölteni.</p>')})}
+
 if(kind==='imp'){
   show('<h3>Letterboxd / IMDb import</h3><select id="xst"><option value="seen">Láttam</option><option value="want">Megnézném</option></select><input type="file" id="xf" accept=".csv"><p id="xn">CSV fájl, egyszerre legfeljebb 200 cím.</p>');
   const csv=t=>{const rows=[[]];let c='',q=false;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){rows.at(-1).push(c);c=''}else if(h==='\n'){rows.at(-1).push(c.replace(/\r$/,''));c='';rows.push([])}else c+=h}rows.at(-1).push(c);return rows};
