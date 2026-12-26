@@ -292,3 +292,38 @@ input,textarea,select{font-size:16px!important}
 .pimg.wide::before{inset:-30px;filter:blur(24px) brightness(.55)}.pimg.wide::after{inset:0;background-size:contain;background-repeat:no-repeat}
 .pop{z-index:3;margin:-.6em 0 0 -.5em;line-height:1.2;width:1em;text-align:center;text-shadow:0 4px 18px #0006;animation:pop2 .7s forwards}
 @keyframes pop2{0%{transform:scale(.2) rotate(-14deg);opacity:0}25%{transform:scale(1.15) rotate(6deg);opacity:1}45%{transform:scale(.95)}100%{transform:translateY(-46px) scale(1.05);opacity:0}}
+
+/* pipa a névvel egy vonalban: a doboz az alapvonaltól a nagybetű tetejéig ér, az ikon ennek a közepén ül */
+.vbw{display:inline-block;position:relative;width:1.3em;height:.7em;vertical-align:baseline;line-height:0}
+.vb{position:absolute;right:0;top:50%;translate:0 -50%;width:1.08em;height:1.08em;margin:0;line-height:0}
+.vb svg,.hc .vb svg,h2 .vb svg{display:block;width:100%;height:100%}
+.hc .vbw{align-self:center;margin-left:-5px}
+/* stáb: a profilképek felül, egy vonalban */
+.cast{align-items:flex-start}.cast button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center}.cast i{flex:none;margin:0 0 5px}
+/* kép mérete a feedben */
+.post.l1 .pimg{aspect-ratio:16/9}.post.l2 .pimg{aspect-ratio:1/1}.post.l4 .pimg{aspect-ratio:9/16;max-height:82vh}
+/* kép mérete a scrollban */
+.slide.l1 .shot{aspect-ratio:auto;height:24%;max-height:none}.slide.l2 .shot{aspect-ratio:auto;height:40%;max-height:none}.slide.l3 .shot{aspect-ratio:auto;height:55%;max-height:none}
+.slide.full{color:#fff}.slide.full>.shot{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto}
+.slide.full .info{position:absolute;left:0;right:0;bottom:0;flex:none;padding-top:48px;background:linear-gradient(transparent,rgba(0,0,0,.72) 30%,rgba(0,0,0,.88))}.slide.full .info *,.slide.full .rail button{color:#fff}
+.slide.full .rail button.on{color:var(--ac)}.slide.full .rail{filter:drop-shadow(0 1px 4px #000)}
+.slide.full .say{flex:none;max-height:30vh}
+/* méretválasztó */
+.lays{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.lays .lay{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12px;font-weight:700}
+#cmp .lays .lay{padding:8px 0}.lays .lay.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.lay i{display:block;width:26px;height:40px;border:1.5px solid currentColor;border-radius:5px;padding:2px}.lay s{display:block;border-radius:2px;background:currentColor;opacity:.75}
+.lay .m1 s{height:25%}.lay .m2 s{height:45%}.lay .m3 s{height:70%}.lay .m4 s{height:100%}
+/* előnézet */
+.xinfo{margin:0 0 6px;text-align:center;font-weight:700}.xtabs{text-align:center}
+#cmp .xtabs .c{padding:5px 12px;font-size:13px;margin-bottom:6px}
+#cmp .lays{margin-bottom:8px}#cmp .lays .lay{padding:5px 0;gap:2px;font-size:11px}#cmp .lay i{width:18px;height:26px}
+.xphone{position:relative;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px var(--line);background:var(--bg)}
+.xscreen{position:absolute;left:0;top:0;transform-origin:0 0;text-align:left}.xscreen .slide{height:100%}
+.xfeed{height:100%;overflow-y:auto;padding:70px 0 90px}.xfeed .post{margin:0;border-block:1px solid var(--line)}
+.xhead{position:absolute;left:0;right:0;top:16px;z-index:4;text-align:center;font:800 22px 'Bricolage Grotesque',sans-serif;pointer-events:none;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}.xhead i{font-style:normal;color:var(--ac)}
+.xnav{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;display:flex;width:min(calc(100% - 28px),430px);padding:6px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.xnav span{flex:1;height:48px;display:grid;place-items:center;color:var(--mut)}.xnav span.on{color:var(--ink)}.xnav .ix{width:27px;height:27px}
+/* olvashatóság a nagy képek felett */
+body.onreel #hd .hc{text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
+.slide.l2 .rail,.slide.l3 .rail{filter:drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 4px var(--bg))}
