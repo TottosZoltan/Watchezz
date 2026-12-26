@@ -18,7 +18,7 @@ const search=()=>`<input id="bq" placeholder="Film vagy sorozat keresése…" va
 const results=()=>res.map((m,n)=>`<div class="r"><span>${E(m.t)} <small>${E(m.y)}${m.mt==='tv'?' · sorozat':''}</small></span>${btn('pick:'+n,view==='plan'?'+ listára':'+ feladat')}${view==='bots'?btn('try:'+n,'Előnézet'):''}</div>`).join('');
 const jobLine=j=>[j.stars&&'★'.repeat(j.stars),j.at&&'⏰ '+when(j.at),j.note&&'„'+E(j.note)+'”'].filter(Boolean).join(' · ');
 
-const draftBox=()=>draft?`<div class="box"><b>Előnézet: ${E(draft.t)} (${E(draft.y)})</b><label>Csillag<select id="ds">${opt(STARS.slice(1),draft.s)}</select></label><textarea id="dx" rows="8" maxlength="1800">${E(draft.x)}</textarea><div class="r">${btn('pub','Közzététel','p')}${btn('retry','Újraírás')}${btn('nodraft','Elvetés')}</div></div>`:'';
+const draftBox=()=>draft?`<div class="box"><b>Előnézet: ${E(draft.t)} (${E(draft.y)})</b><label>Csillag<select id="ds">${opt(STARS.slice(1),draft.s)}</select></label><textarea id="dx" rows="8" maxlength="1800">${E(draft.x)}</textarea><label class="ck"><input type="checkbox" id="dsp" ${draft.spoil?'checked':''}> Spoileres</label>${draft.pics?.length?`<div class="shots">${draft.pics.map((u,n)=>`<button data-k="nopic:${n}" title="Kép kivétele"><img src="${E(u)}" alt=""><i>✕</i></button>`).join('')}</div>`:''}<div class="r">${btn('pub','Közzététel','p')}${btn('retry','Újraírás')}${btn('nodraft','Elvetés')}</div></div>`:'';
 const TABS={
 prof:b=>`${field('name','Név',b.name,40)}${field('tag','Felhasználónév (@tag)',b.tag,20)}${area('bio','Bemutatkozás',b.bio,150,2)}${field('city','Város',b.city,40)}${field('link','Link',b.link,200)}
 <label>Profilkép<input type="file" accept="image/*" data-f="photo"></label>${b.photo?btn('nophoto','Profilkép törlése'):''}
@@ -85,6 +85,7 @@ el.oninput=async e=>{const t=e.target,d=t.dataset;
 el.onchange=async e=>{const t=e.target,d=t.dataset;
   if(t.id==='ps')plan.stars=+t.value;
   if(draft&&t.id==='ds')draft.s=+t.value;
+  if(draft&&t.id==='dsp')draft.spoil=t.checked;
   if(d.pf==='s')posts[+d.p].s=+t.value;
   if(d.pf==='spoil')posts[+d.p].spoil=t.checked;
   if(d.jf){const j=bots[open].queue[+d.j];j[d.jf]=d.jf==='stars'?+t.value:d.jf==='at'?(t.value?new Date(t.value).getTime():0):t.value;saveQueue(open)}
@@ -115,9 +116,10 @@ el.onclick=async e=>{e.stopPropagation();const b=e.target.closest('[data-k]');if
   if(k==='see')return preview(i,bots[i].queue[n]);
   if(k==='retry')return preview(i,draft.job);
   if(k==='nodraft')draft=null;
+  if(k==='nopic')draft.pics.splice(n,1);
   if(k==='pub')return task(async()=>{const r=await call({op:'publish',i,draft});draft=null;return r.ok});
   if(k==='ed'){const p=posts[n];return task(async()=>(await call({op:'edit',i,id:p.id,x:p.x,s:p.s,spoil:p.spoil})).ok)}
-  if(k==='rw'){const p=posts[n];return task(async()=>{const r=await call({op:'preview',i,job:{id:p.tid,mt:p.mt,t:p.t,stars:p.s}});p.x=r.draft.x;return'Új szöveg a mezőben, a Mentéssel kerül ki'})}
+  if(k==='rw'){const p=posts[n];return task(async()=>{const r=await call({op:'preview',i,job:{id:p.tid,mt:p.mt,t:p.t,stars:p.s}});p.x=r.draft.x;p.spoil=r.draft.spoil;return'Új szöveg a mezőben, a Mentéssel kerül ki'})}
   if(k==='dp'){const p=posts[n];if(!confirm(`Törlöd ezt a kritikát: ${p.t}?`))return;return task(async()=>{const r=await call({op:'del',i,id:p.id});posts=posts.filter(x=>x!==p);return r.ok})}
   draw()};
 draw();try{await call({op:'list'})}catch(x){err=x.message}draw()};
@@ -131,6 +133,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>#botp{position:fixed;inset:
 #botp .hd{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:2px}#botp .hd small{display:block}
 #botp .hd img,#botp .hd i{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;background:var(--bg,#111)}
 #botp .cover{width:100%;border-radius:12px;display:block;margin-bottom:8px}
+#botp .shots{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}#botp .shots button{flex:none;position:relative;padding:0;overflow:hidden}#botp .shots img{display:block;width:96px;height:60px;object-fit:cover}#botp .shots i{position:absolute;right:4px;top:2px;font-style:normal;color:#fff;text-shadow:0 0 4px #000}
 #botp .tabs,#botp .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;margin-bottom:8px}#botp .tabs button{flex:1;padding:8px 4px;font-size:14px}
 #botp .on,#botp .p{background:var(--ac,#2f6bff);color:#fff;border-color:var(--ac,#2f6bff)}#botp .p{flex:1}#botp .d,#botp .err{color:#e5484d}
 #botp button:disabled{opacity:.5}

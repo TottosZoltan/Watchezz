@@ -36,7 +36,9 @@ function mix(L){
   const bk=[A,B,C],out=[];
   while(A.length+B.length+C.length){let i=rng()<.7?0:rng()<.67?1:2;if(!bk[i].length)i=bk.findIndex(q=>q.length);out.push({...bk[i].shift(),k:i})}
   seed=s0;return pin.concat(out)}
-const fmt=ts=>{try{return ts.toDate().toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}catch(e){return 'most'}};
+const fmt=ts=>{try{const d=ts.toDate(),n=new Date(),day=x=>x.toLocaleDateString('hu-HU',{month:'short',day:'numeric',...(x.getFullYear()!==n.getFullYear()&&{year:'numeric'})});
+  if(n-d>=6048e5)return day(d);const hm=d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}),s=d.toDateString();
+  return (s===n.toDateString()?'ma':s===new Date(n-864e5).toDateString()?'tegnap':day(d))+' '+hm}catch(e){return 'most'}};
 const bg=(r,big)=>{if(r.p)return `background-image:url(${E(big?r.p.replace('/w500/','/w780/'):r.p)})`;const h=HUE[r.g]??200;return `background-image:linear-gradient(160deg,hsl(${h} 70% 48%),hsl(${(h+45)%360} 60% 16%))`};
 const poster=(r,c='')=>`<div class="poster ${c}" style="${bg(r)}" role="img" aria-label="${E(r.t)}">${r.p?'':`<b>${E(r.t)}</b><s>${E(r.y)}</s>`}</div>`;
 const cur=(p,k)=>{const t=p?.tmp?.[k],n=Date.now();return t&&n>=t.from&&n<t.to?t.img:p?.[k]};
@@ -48,7 +50,7 @@ function tile(r){
 function sheetHTML(r){
   const on=S.likes[r.id],own=r.uid===S.user.uid,d=`data-id="${E(r.id)}"`,pinned=(S.prof.pins||[]).includes(r.id);
   return `<div class="ovw sheet"><div class="in">${ohd('sclose')}<div class="th flat">${poster(r)}<div style="min-width:0"><h2>${E(r.t)}</h2><div class="tags">${[r.y,r.g,r.se?`${+r.se}. évad ${+r.ep}. rész`:''].filter(Boolean).map(x=>`<span>${E(x)}</span>`).join('')}</div><div class="st" style="font-size:20px;margin-top:8px">${stars(r.s)}</div>${r.tid?`<button class="ghost" style="margin-top:6px" data-a="title" data-v="${key(r)}">${ico('info')}A film adatlapja</button>`:''}</div></div>
-${listBtns(r)}<div class="box"><button class="who uh" style="margin:0 0 8px" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,34)}<span>${E(r.a)}${vb(r.uid)} · ${fmt(r.ts)}</span></button><div class="${(r.spoil||ahead(r))&&!own?'spoil':''}" data-a="reveal" style="white-space:pre-wrap">${rich(r.x)}</div>${r.img&&isImg(r.img)?[r.img,...(r.more||[])].filter(isImg).map(u=>`<img class="rph" src="${E(u)}" alt="Saját fotó">`).join(''):''}<button class="del" data-a="likers" ${d}><span data-lc="${E(r.id)}">${lcs(r.id)}</span> kedvelés</button></div>
+${listBtns(r)}<div class="box"><button class="who uh" style="margin:0 0 8px" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,34)}<span>${E(r.a)}${vb(r.uid)} · ${fmt(r.ts)}</span></button><div class="${(r.spoil||ahead(r))&&!own?'spoil':''}" data-a="reveal" style="white-space:pre-wrap">${rich(r.x)}</div>${r.img&&isImg(r.img)?[r.img,...(r.more||[])].filter(isImg).map(u=>`<img class="rph" src="${E(u)}" alt="Saját fotó">`).join(''):''}${tmdbPics(r).map(u=>`<img class="rph" src="${E(u)}" alt="Kép a filmből">`).join('')}<button class="del" data-a="likers" ${d}><span data-lc="${E(r.id)}">${lcs(r.id)}</span> kedvelés</button></div>
 <div class="bar center">${ibtn('like','heart','Tetszik',`${d} data-like="${E(r.id)}"`,on?'on':'')}${ibtn('repost','rep','Újraosztás',`${d} data-rp="${E(r.id)}"`,S.rp[r.id]?.has(S.user.uid)?'on':'')}${ibtn('sendpost','dm','Küldés üzenetben',d)}${ibtn('card','image','Megosztás képként',d)}${own?ibtn('editrv','edit','Szerkesztés',d)+ibtn('pinme','pin',pinned?'Kitűzés levétele':'Kitűzés a profilra',d,pinned?'on':''):ibtn('hide','eye','Nem érdekel',d)+ibtn('rep','flag','Jelentés',d)}${S.admin?ibtn('pin','crown',r.pin?'Kiemelés levétele':'Kiemelés (admin)',d,r.pin?'on':''):''}${own||S.admin?ibtn('del','trash','Törlés',d,'danger'):''}</div>
 <div id="info"></div>
 <h3 style="margin-top:18px">Kommentek</h3><div id="cm"></div>${S.cfg.noCom&&!S.admin?'<p class="meta">A kommentelés most szünetel.</p>':`<div class="row"><input id="cmx" maxlength="300" placeholder="Írj kommentet…" value="${E(S.cmx||'')}">${ibtn('csend','send','Küldés')}</div>`}</div></div>`}
@@ -73,10 +75,10 @@ const card=m=>`<button class="tile" style="${bg(m)}" data-a="title" data-v="${ke
 const strip=(h,l)=>l.length?`<h3 style="margin:18px 0 8px">${h}</h3><div class="strip">${l.map(card).join('')}</div>`:'';
 const MOOD={'Könnyed':'35','Borzongós':'27','Sírós':'18','Agyzsibbasztó':'28','Elgondolkodtató':'9648','Romantikus':'10749'};
 let revC;
-const mosaic=l=>`<div class="dgrid">${l.map(m=>`<button class="dc" style="${bg(m)}" data-a="title" data-v="${E(key(m))}" aria-label="${E(m.t)}">${m.n?`<i>★ ${(m.sum/m.n).toFixed(1)} · ${m.n}</i>`:''}<span>${E(m.t)}</span></button>`).join('')}</div>`;
+const mosaic=l=>`<div class="dgrid">${l.map(m=>`<button class="dc" style="${bg(m)}" data-a="title" data-v="${E(key(m))}" aria-label="${E(m.t)}">${m.n?`<i>★ ${(m.sum/m.n).toFixed(1)} · ${m.n}${m.ai?' · 🤖':''}</i>`:m.ai?'<i>🤖 AI-kritika</i>':''}<span>${E(m.t)}</span></button>`).join('')}</div>`;
 async function reviewed(){if(revC&&Date.now()-revC.t<60000)return revC.l;const map=new Map();
-  (await getDocs(query(collection(db,'reviews'),orderBy('ts','desc'),limit(150)))).docs.forEach(x=>{const r=x.data();if(!r.tid||r.bot||hidden(r.uid))return;const id=(r.mt||'movie')+r.tid,m=map.get(id)||{tid:r.tid,mt:r.mt||'movie',t:r.t,y:r.y,p:r.p,n:0,sum:0};m.n++;m.sum+=r.s;map.set(id,m)});
-  revC={t:Date.now(),l:[...map.values()].sort((a,b)=>b.n-a.n)};return revC.l}
+  (await getDocs(query(collection(db,'reviews'),orderBy('ts','desc'),limit(150)))).docs.forEach(x=>{const r=x.data();if(!r.tid||hidden(r.uid))return;const id=(r.mt||'movie')+r.tid,m=map.get(id)||{tid:r.tid,mt:r.mt||'movie',t:r.t,y:r.y,p:r.p,n:0,sum:0,ai:0};if(r.bot)m.ai++;else{m.n++;m.sum+=r.s}map.set(id,m)});
+  revC={t:Date.now(),l:[...map.values()].sort((a,b)=>b.n-a.n||b.ai-a.ai)};return revC.l}
 async function disc(){const el=$('disc');if(!el)return;try{
   const g=S.mood?'&with_genres='+MOOD[S.mood]:'',mine=S.onlyMine?`&watch_region=HU&with_watch_monetization_types=flatrate&with_watch_providers=${(S.prof.prov||[]).join('|')}`:'';
   const types=S.typ?[S.typ]:S.mood?['movie']:['movie','tv'];
@@ -163,33 +165,62 @@ function pause(){if(held||!S.story)return;held=true;clearTimeout(S.stm);S.left-=
 function resume(){clearTimeout(hp);if(!held||document.activeElement?.id==='srep')return;held=false;block=Date.now()+400;if(!S.story)return;S.t0=Date.now();S.stm=setTimeout(nextStory,Math.max(300,S.left));document.querySelector('.sv').classList.remove('paused')}
 function jump(d){if(S.story.hl)return closeStory();const m=groups(),ids=[...m.keys()].filter(u=>u===S.user.uid||(S.following.has(u)&&!hidden(u))),j=ids.indexOf(S.story.list[0].uid)+d;if(!ids[j])return closeStory();S.story={list:m.get(ids[j]),i:0};drawStory()}
 async function refresh(){say('Frissítés…');try{seed=Date.now();await loadFeed();await loadStories();await ensurePf(S.reviews.map(r=>r.uid));watchLikes();S.fresh=[];render();say('Frissítve')}catch(e){say('Nem sikerült frissíteni')}}
-function reset(){$('ptr').style.transform='';if(G?.drag)G.drag.style.transform=''}
+/* ═══ gesztusok: az oldal követi az ujjat, pöccintésre is vált ═══ */
+const EASE='cubic-bezier(.2,.8,.2,1)',buzz=()=>navigator.vibrate?.(12);
+const settle=el=>{if(!el?.style.transform)return;el.style.transition=`transform .3s ${EASE},opacity .3s`;el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',320)};
+const stage=()=>S.tab==='reel'&&!S.sub&&$('reel')||$('app');
+function reset(){$('ptr').style.transform='';settle(G?.drag)}
+// mit csinál a vízszintes húzás innen (dir: 1 = balra, -1 = jobbra); null, ha arra nincs semmi
+function swipeTo(g,dir){
+  if(g.sv)return()=>jump(dir);
+  if(g.ov)return dir<0?()=>history.back():null;
+  if(S.sub)return dir<0?()=>{S.sub='';render()}:null;
+  const i=ORDER.indexOf(S.tab);
+  if(S.tab==='me'){const n=PT[PT.indexOf(S.ptab)+dir];if(n)return()=>{S.ptab=n;render()};return dir<0?()=>go('disc'):null}
+  if(i<0)return dir<0?()=>go('feed'):null;
+  if(ORDER[i+dir])return()=>go(ORDER[i+dir]);
+  return dir<0&&canPost()?()=>{S.draft.mode='sto';go('up')}:null}
+// kicsúsztatja a régit, végrehajtja a váltást, becsúsztatja az újat
+function fling(el,axis,sign,act,back){
+  const clear=()=>{el.style.transition=el.style.transform=el.style.opacity=''};
+  if(!S.anim||!el){if(el)clear();return act()}
+  const out=el.animate([{transform:el.style.transform||'none',opacity:el.style.opacity||1},{transform:axis==='x'?`translateX(${sign*45}%)`:'translateY(60%)',opacity:0}],{duration:150,easing:'ease-in',fill:'forwards'});
+  out.onfinish=()=>{clear();act();
+    if(back)return setTimeout(()=>out.cancel(),250);
+    out.cancel();$('app').classList.remove('enter');stage().animate([{transform:`translateX(${-sign*28}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:EASE})}}
 addEventListener('touchstart',e=>{clearTimeout(lp);if(e.touches.length>1||!S.user||e.target.closest('[data-nid],#cmp,#annl,#sted,#qm,#crop,#prev,#nav,#hd,.ohd,.cast,.atabs')){G=null;return}
   const t=e.touches[0],el=e.target,ov=el.closest('.ovw');
-  G={x:t.clientX,y:t.clientY,top:scrollY<=0,hs:!!el.closest('.stories,.strip,.carou,input,textarea'),ov,ot:ov?.scrollTop||0,sv:el.closest('.sv')};
+  G={x:t.clientX,y:t.clientY,px:t.clientX,py:t.clientY,pt:e.timeStamp,vx:0,vy:0,top:scrollY<=0,hs:!!el.closest('.stories,.strip,.carou,input,textarea'),ov,ot:ov?.scrollTop||0,sv:el.closest('.sv')};
   const c=el.closest('.tile[data-rid],.slide,.pimg');
-  if(c&&!el.closest('.rail,.cta'))lp=setTimeout(()=>{if(G){G.long=true;quick(c.dataset.rid||c.dataset.id||c.closest('.post').dataset.id)}},480);
+  if(c&&!el.closest('.rail,.cta'))lp=setTimeout(()=>{if(G){G.long=true;buzz();quick(c.dataset.rid||c.dataset.id||c.closest('.post').dataset.id)}},480);
   if(G.sv&&!el.closest('button,input'))hp=setTimeout(pause,200)},{passive:true});
-addEventListener('touchmove',e=>{if(!G)return;const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
-  if(Math.hypot(dx,dy)<10)return;clearTimeout(lp);clearTimeout(hp);if(G.long||dy<=0||Math.abs(dx)>dy)return;
-  if(G.sv||(G.ov&&G.ot<=0)){G.drag=G.sv||G.ov;G.drag.style.transform=`translateY(${dy*.7}px)`;e.preventDefault()}
-  else if(!G.ov&&G.top&&!S.sub&&['feed','disc','me'].includes(S.tab)){$('ptr').style.transform=`translateY(${Math.min(dy/2,80)}px) rotate(${dy*2}deg)`;G.pull=true;if(e.cancelable)e.preventDefault()}},{passive:false});
-addEventListener('touchend',e=>{clearTimeout(lp);resume();if(!G)return;const g=G,t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;reset();G=null;
-  if(g.long){block=Date.now()+400;return}
-  const side=Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5,dir=dx<0?1:-1;
-  if(g.sv){if(dy>100){block=Date.now()+400;closeStory()}else if(side){block=Date.now()+400;jump(dir)}return}
-  if(g.ov){if((g.drag&&dy>120)||(side&&dx>0&&!g.hs))history.back();return}
+addEventListener('touchmove',e=>{if(!G)return;const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y,dt=e.timeStamp-G.pt;
+  if(dt>0){G.vx=(t.clientX-G.px)/dt;G.vy=(t.clientY-G.py)/dt;G.px=t.clientX;G.py=t.clientY;G.pt=e.timeStamp}
+  if(!G.axis){if(Math.hypot(dx,dy)<10)return;G.axis=Math.abs(dx)>Math.abs(dy)*1.3?'x':'y'}
+  clearTimeout(lp);clearTimeout(hp);if(G.long)return;
+  if(G.axis==='x'){if(G.hs||$('qm')||!e.cancelable)return;e.preventDefault();
+    const can=swipeTo(G,dx<0?1:-1),el=G.drag=G.sv||G.ov||stage();el.style.transition='none';
+    el.style.transform=`translateX(${dx*(can?.9:.18)}px)`;el.style.opacity=can?1-Math.min(Math.abs(dx)/innerWidth,1)*.45:'';return}
+  if(dy<=0)return;
+  if(G.sv||(G.ov&&G.ot<=0)){if(!e.cancelable)return;G.drag=G.sv||G.ov;G.drag.style.transition='none';G.drag.style.transform=`translateY(${dy*.75}px) scale(${1-Math.min(dy/2500,.08)})`;e.preventDefault()}
+  else if(!G.ov&&G.top&&!S.sub&&['feed','disc','me'].includes(S.tab)){$('ptr').style.transform=`translateY(${Math.min(dy/2,84)}px) rotate(${dy*2}deg)`;if(dy>130&&!G.pull2){G.pull2=true;buzz()}G.pull=true;if(e.cancelable)e.preventDefault()}},{passive:false});
+addEventListener('touchend',e=>{clearTimeout(lp);resume();if(!G)return;const g=G,t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;G=null;$('ptr').style.transform='';
+  if(g.long){block=Date.now()+400;return settle(g.drag)}
+  // ha az ujj a felengedés előtt megállt, az már nem pöccintés
+  if(e.timeStamp-g.pt>90)g.vx=g.vy=0;
+  const sign=Math.sign(dx),side=g.axis==='x'&&!g.hs&&(Math.abs(dx)>Math.min(innerWidth*.28,160)||(Math.abs(dx)>35&&g.vx*sign>.45)),
+    down=g.axis==='y'&&(dy>120||(dy>40&&g.vy>.6));
+  if(g.axis==='x'&&g.drag)block=Date.now()+350;
+  if(g.sv){if(down){block=Date.now()+400;return fling(g.sv,'y',1,closeStory,true)}if(side){block=Date.now()+400;const el=g.sv;el.style.transition=el.style.transform=el.style.opacity='';return jump(-sign)}return settle(g.drag)}
   if(g.pull){if(dy>130)refresh();return}
-  if(!side||g.hs||$('qm'))return;
-  if(S.sub){if(dx>0){S.sub='';render()}return}
-  const i=ORDER.indexOf(S.tab);
-  if(S.tab==='me'){const n=PT[PT.indexOf(S.ptab)+dir];if(n){S.ptab=n;render()}else if(dir<0)go('disc')}
-  else if(i>=0){if(ORDER[i+dir])go(ORDER[i+dir]);else if(dir<0&&canPost()){S.draft.mode='sto';go('up')}}
-  else if(dx>0)go('feed')},{passive:true});
+  if(g.ov&&down&&g.drag){block=Date.now()+400;return fling(g.ov,'y',1,()=>history.back(),true)}
+  const act=side&&!$('qm')&&swipeTo(g,-sign);
+  if(act)return fling(g.drag||g.ov||stage(),'x',sign,act,!!g.ov);
+  settle(g.drag)},{passive:true});
 addEventListener('touchcancel',()=>{clearTimeout(lp);resume();reset();G=null},{passive:true});
 addEventListener('click',e=>{if(Date.now()<block){e.stopPropagation();e.preventDefault()}},true);
 addEventListener('contextmenu',e=>{if(e.target.closest('.tile,.slide,.sv,.pimg'))e.preventDefault()});
-addEventListener('click',e=>{const x=e.target.closest('.slide')||e.target.closest('.pimg')?.closest('.post');if(!x||e.target.closest('button,.spoil'))return;const n=Date.now();if(n-tap<350&&x===lastTap){const id=x.dataset.id;if(!S.likes[id])like(id).catch(()=>say('Nem sikerült'));x.insertAdjacentHTML('beforeend','<i class="pop">♥</i>');setTimeout(()=>x.querySelector('.pop')?.remove(),700)}tap=n;lastTap=x});
+addEventListener('click',e=>{const x=e.target.closest('.slide')||e.target.closest('.pimg')?.closest('.post');if(!x||e.target.closest('button,.spoil'))return;const n=Date.now();if(n-tap<350&&x===lastTap){const id=x.dataset.id;if(!S.likes[id])like(id).catch(()=>say('Nem sikerült'));const b=x.getBoundingClientRect();x.insertAdjacentHTML('beforeend',`<i class="pop" style="left:${e.clientX-b.left}px;top:${e.clientY-b.top}px">♥</i>`);navigator.vibrate?.(12);const h=x.lastElementChild;setTimeout(()=>h.remove(),700)}tap=n;lastTap=x});
 const V={
 reel:()=>`<div id="reel">${feed().filter(r=>r.kind!=='post').map(r=>slide(nm(r))).join('')||'<section class="slide"><div class="empty">Még nincs kritika.</div></section>'}${S.more?'<button class="cta" data-a="more">Több betöltése</button>':''}</div>`,
 disc:()=>`<div class="sbar">${ico('search')}<input id="sq" type="search" placeholder="Film, sorozat vagy ember…" autocomplete="off" value="${E(S.sq||'')}"></div><div id="sres"></div><div id="dwrap" ${S.sq?'hidden':''}><div class="filt"><button class="chip ${S.typ?'on':''}" data-typ="1">${{movie:'Filmek',tv:'Sorozatok'}[S.typ]||'Film + sorozat'} ▾</button><button class="chip ${S.onlyMine?'on':''}" data-a="mine">Nálam elérhető</button>${Object.keys(MOOD).map(k=>`<button class="chip ${S.mood===k?'on':''}" data-a="mood" data-v="${k}">${k}</button>`).join('')}</div>${featBub()}<div id="disc"></div></div>`,
@@ -210,8 +241,12 @@ ob:()=>`<div class="top"><h1>Fiókod beállítása</h1></div><label>Név</label>
 dm:()=>`<div id="inbox">${inboxBody()}</div>`,
 banned:()=>gate('ban','A fiókodat felfüggesztettük',S.banned?.why||'Ha szerinted tévedés történt, írj az üzemeltetőnek.'),
 maint:()=>gate('set','Karbantartás','Hamarosan visszajövünk. Nézz vissza kicsit később!'),
-feed:()=>{if(!S.folReady)return skel();const f=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.kind!=='reel'&&(r.bot||S.following.has(r.uid)||S.following.has(r.co)||rpTime(r.id))).sort((a,b)=>feedTime(b)-feedTime(a));
-return `${storyRow()}${feedTop()}${!S.following.size?`<h3>Ismerősök ajánlása</h3><p class="sub">Kövess valakit, és itt az ő kritikáit látod.</p>${people(S.sugg)}`:f.length?f.map((r,i)=>post(r)+(i===Math.min(2,f.length-1)?sugBox():'')).join(''):'<div class="empty">Akiket követsz, még nem írtak kritikát.</div>'}`},
+feed:()=>{if(!S.folReady)return skel();const all=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.kind!=='reel'),f=all.filter(r=>S.following.has(r.uid)||S.following.has(r.co)||rpTime(r.id)).sort((a,b)=>feedTime(b)-feedTime(a));
+const rec=all.filter(r=>r.bot&&!f.includes(r)).sort((a,b)=>mil(b.ts)-mil(a.ts)),list=[];
+// három ismerős bejegyzés után egy ajánlott; ami megmarad, a végére kerül
+for(let i=0,k=0;i<f.length||k<rec.length;){if(i<f.length){list.push(post(f[i++]));if(i%3&&i<f.length)continue}if(k<rec.length)list.push(post(rec[k++],true))}
+const posts=list.map((h,i)=>h+(i===Math.min(2,list.length-1)?sugBox():'')).join('');
+return `${storyRow()}${feedTop()}${!S.following.size?`<h3>Ismerősök ajánlása</h3><p class="sub">Kövess valakit, és itt az ő kritikáit látod.</p>${people(S.sugg)}${list.join('')}`:posts||'<div class="empty">Akiket követsz, még nem írtak kritikát.</div>'}`},
 up:()=>{if(S.cfg.noPost&&!S.admin)return gate('lock','A posztolás szünetel','Az admin átmenetileg leállította az új bejegyzéseket.');if(S.prof.type==='viewer')return `<p class="sub">Kritikát és sztorit kritikus fiókkal tehetsz közzé.</p><label>Fiók típusa</label>${typeSeg()}`;const d=S.draft,st=d.mode==='sto';return `
 ${d.sel?'':`<label>Most felkapott filmek</label><div id="sug">${sugHTML()}</div>`}
 ${st?storyTop():''}<label>Melyik filmről van szó?${st?' (nem kötelező)':''}</label><input id="q" value="${E(d.q)}" placeholder="Keress címre…" autocomplete="off">
@@ -465,12 +500,12 @@ addEventListener('click',async e=>{if(!e.target.closest('[data-bots]')||!S.admin
   await lazy('bots');openBots({say,shrink,search:async q=>q.trim()?(await api('search/multi','&query='+encodeURIComponent(q))).results.filter(m=>m.media_type!=='person').slice(0,6).map(m=>item(m,m.media_type)):[],
     call:async body=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:await S.user.getIdToken(),...body})}),j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j}})});
 function nm(r){if(r.p?.[0]==='/')r.p='https://image.tmdb.org/t/p/w500'+r.p;r.a0||=r.a;r.a=(S.pf[r.uid]?.name||r.a0)+(r.co?' és '+(S.pf[r.co]?.name||r.cn||''):'');return r}
-function post(r){nm(r);const id=E(r.id),hide=(r.spoil||ahead(r))&&r.uid!==S.user.uid;
+function post(r,rec){nm(r);const id=E(r.id),hide=(r.spoil||ahead(r))&&r.uid!==S.user.uid;
   const by=[...(S.rp[r.id]||[])].filter(u=>S.following.has(u));
-  return `<article class="post" data-id="${id}">${by.length?`<div class="meta" style="padding:8px 12px 0;margin:0">🔁 ${by.map(u=>E(S.pf[u]?.name||'?')).join(', ')} újraosztotta</div>`:''}<header><button class="uh" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,38)}<span>${E(r.a)}${vb(r.uid)}<small>${S.pf[r.uid]?.tag?'@'+E(S.pf[r.uid].tag)+' · ':''}${fmt(r.ts)}${r.edited?' · szerkesztve':''}${r.pin?' · Kiemelt':''}</small></span></button>${fwBtn(r.uid)}</header>
+  return `<article class="post" data-id="${id}">${rec?'<div class="recl">✨ Neked ajánljuk <span>AI-kritika</span></div>':''}${by.length?`<div class="meta" style="padding:8px 12px 0;margin:0">🔁 ${by.map(u=>E(S.pf[u]?.name||'?')).join(', ')} újraosztotta</div>`:''}<header><button class="uh" data-a="user" data-u="${E(r.uid)}">${AV(r.uid,38)}<span>${E(r.a)}${vb(r.uid)}<small>${S.pf[r.uid]?.tag?'@'+E(S.pf[r.uid].tag)+' · ':''}${fmt(r.ts)}${r.edited?' · szerkesztve':''}${r.pin?' · Kiemelt':''}</small></span></button>${fwBtn(r.uid)}</header>
 ${photos(r)}
 ${trk(r)}${MUS[r.music]?`<button class="chip" data-mus="${r.music}">♫ ${MUS[r.music][0]}</button>`:''}<div class="acts">${act('rlike',r.id,'heart','Tetszik',S.likes[r.id])}${act('sheet',r.id,'com','Kommentek')}<button class="${S.rp[r.id]?.has(S.user.uid)?'on':''}" data-a="repost" data-rp="${id}" data-id="${id}" data-tip="Újraosztás" aria-label="Újraosztás">${ico2('rep')}<small data-rc="${id}">${S.rp[r.id]?.size||''}</small></button>${act('sendpost',r.id,'dm','Küldés üzenetben')+(r.tid?act('save',r.id,'save','Megnézném később',prog(r)?.st==='want'):'')}${act('sheet',r.id,'more','Részletek')}</div>
-<div class="pb"><b class="lnk2" data-a="likers" data-id="${id}"><span data-lc="${id}">${lcs(r.id)}</span> kedvelés</b><h3 ${r.tid?`data-a="title" data-v="${E(key(r))}"`:''}>${E(r.t)}</h3><div class="st">${stars(r.s)}</div>${pvSlot(r)}<div class="txt ${hide?'spoil':''}" data-a="reveal">${rich(r.x)}</div><button class="del" data-a="sheet" data-id="${id}">Teljes kritika</button></div></article>`}
+<div class="pb"><b class="lnk2" data-a="likers" data-id="${id}"><span data-lc="${id}">${lcs(r.id)}</span> kedvelés</b><div class="ttl"><div><h3 ${r.tid?`data-a="title" data-v="${E(key(r))}"`:''}>${E(r.t)}</h3><div class="st">${stars(r.s)}</div></div>${pvSlot(r)}</div>${r.spoil?'<div class="spl">⚠️ Spoileres'+(hide?' · koppints a megjelenítéshez':'')+'</div>':''}<div class="txt ${hide?'spoil':''}" data-a="reveal">${rich(r.x)}</div><button class="del" data-a="sheet" data-id="${id}">Teljes kritika</button></div></article>`}
 function profHead(uid,n,own){const p=S.pf[uid]||{},tint=/^#[0-9a-f]{6}$/i.test(p.ui?.pbg)?`<div class="ptint" style="background:linear-gradient(${p.ui.pbg},${p.ui.pbg}66 55%,transparent)"></div>`:'',cv=cur(p,'cover'),link=/^https?:\/\//i.test(p.link||'')?p.link:p.link?'https://'+p.link:'';
   const num=(v,l,a,k)=>`<button ${a}><b ${own?`data-stat="${k}"`:''}>${v}</b>${l}</button>`;
   return `${tint}<div class="cover" ${cv?`style="background-image:url(${E(cv)});${own?'':'margin:10px 0 0'}"`:''}>${own?`<label class="cv" for="cv">Fejléc cseréje</label><input id="cv" class="fileh" type="file" accept="image/*">`:''}</div>
@@ -895,7 +930,10 @@ document.addEventListener('change',async e=>{const id=e.target.id,f=e.target.fil
     if(id==='rimg'){const l=[...(S.draft.photos||[])];for(const g of files){const p=g===f?img:await shrink(g);if(l.length>=5||l.join('').length+p.length>900000){say('Nem fért be minden kép');break}l.push(p)}keep();S.draft.photos=l;render()}else if(CH)await sendTo(CH.u,{img})}catch(x){console.error(x);say('A képet nem sikerült elküldeni')}});
 document.addEventListener('focusin',e=>{if(e.target.id==='srep')pause()});
 document.addEventListener('focusout',e=>{if(e.target.id==='srep')setTimeout(()=>{if(document.activeElement?.id!=='srep'&&!$('srep')?.value){resume();block=0}},200)});
-const photos=r=>{const a=`<div class="pimg" style="${bg(r,true)}" role="img" aria-label="${E(r.t)}">${r.p?'':`<span style="padding:16px">${E(r.t)}</span>`}</div>`;return r.img&&isImg(r.img)?`<div class="carou">${a}${[r.img,...(r.more||[])].filter(isImg).map(u=>`<div class="pimg" style="background-image:url(${E(u)})" role="img" aria-label="Saját fotó"></div>`).join('')}</div><div class="meta" style="text-align:center;margin:2px 0 0">${2+(r.more?.length||0)} kép, lapozz a fotóért</div>`:a};
+const tmdbPics=r=>(Array.isArray(r.pics)?r.pics:[]).filter(u=>/^https:\/\/image\.tmdb\.org\/t\/p\/w780\/[\w.-]+$/.test(u)).slice(0,r.p?4:5);
+const photos=r=>{const g=tmdbPics(r),a=`<div class="pimg" style="${bg(r,true)}" role="img" aria-label="${E(r.t)}">${r.p?'':`<span style="padding:16px">${E(r.t)}</span>`}</div>`;if(g.length){const l=[...(r.p?[a]:[]),...g.map(u=>`<div class="pimg wide" style="--u:url(${E(u)})" role="img" aria-label="${E(r.t)}"></div>`)];
+  return l.length>1?`<div class="carw"><div class="carou" data-n="${l.length}">${l.join('')}</div><i class="cnt">1/${l.length}</i></div>`:l[0]}
+  return r.img&&isImg(r.img)?`<div class="carou">${a}${[r.img,...(r.more||[])].filter(isImg).map(u=>`<div class="pimg" style="background-image:url(${E(u)})" role="img" aria-label="Saját fotó"></div>`).join('')}</div><div class="meta" style="text-align:center;margin:2px 0 0">${2+(r.more?.length||0)} kép, lapozz a fotóért</div>`:a};
 
 /* ═══════════ fejléc és alsó sáv ═══════════ */
 const canPost=()=>!!S.prof&&S.prof.type!=='viewer'&&(S.admin||!S.cfg.noPost);
@@ -979,6 +1017,8 @@ async function search(){const el=$('sres'),q=(S.sq||'').trim();if(!el)return;$('
   if(n!==sqN||!$('sres'))return;
   const us=ids.filter(u=>u!==S.user.uid&&((S.pf[u]?.name||'')+' '+(S.pf[u]?.tag||'')).toLowerCase().includes(t)).slice(0,6),
     films=(res?.results||[]).filter(m=>m.media_type!=='person').slice(0,10).map(m=>item(m,m.media_type));
+  const known=await reviewed().catch(()=>[]);if(n!==sqN||!$('sres'))return;
+  films.forEach(f=>{const k=known.find(x=>x.tid===f.tid&&x.mt===f.mt);if(k)Object.assign(f,{n:k.n,sum:k.sum,ai:k.ai})});
   $('sres').innerHTML=`${us.length?`<h3 style="margin:16px 0 4px">Emberek</h3>${people(us)}`:''}<h3 style="margin:16px 0 4px">Filmek és sorozatok</h3>${films.length?mosaic(films):`<div class="empty">${res?'Nincs találat.':'A filmkeresés most nem elérhető.'}</div>`}`}
 document.addEventListener('input',e=>{if(e.target.id==='sq'){S.sq=e.target.value;clearTimeout(sqT);sqT=setTimeout(search,350)}if(e.target.id==='aq'){S.aq=e.target.value;drawUsers()}});
 
@@ -1091,6 +1131,7 @@ addEventListener('mouseup',e=>{if(!md)return;touch('touchend',e,md.t);if(md.move
 addEventListener('mouseup',e=>{const c=e.target.closest('.carou');if(!c)return;const x=c.dataset.x;if(x!=null&&Math.abs(e.clientX-x)>40)c.scrollBy({left:(e.clientX<x?1:-1)*c.clientWidth,behavior:'smooth'})});
 addEventListener('mousedown',e=>{const c=e.target.closest('.carou');if(c)c.dataset.x=e.clientX});
 addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('scroll',e=>{const c=e.target;if(c.classList?.contains('carou')&&c.dataset.n)c.nextElementSibling.textContent=`${Math.round(c.scrollLeft/c.clientWidth)+1}/${c.dataset.n}`},true);
 /* sztorirajz */
 let pen=false;const pt=(e,c)=>{const r=$('prev').getBoundingClientRect();S.draft.ink=(S.draft.ink||'')+c+((e.clientX-r.left)/r.width*100).toFixed(1)+' '+((e.clientY-r.top)/r.height*100).toFixed(1);preview()};
 addEventListener('pointerdown',e=>{if(S.inkOn&&e.target.closest('#prev')&&(S.draft.ink||'').length<20000){pen=true;pt(e,'M')}});

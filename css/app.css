@@ -279,3 +279,16 @@ input,textarea,select{font-size:16px!important}
 #cmp .hero{display:flex;gap:6px;margin-bottom:12px}#cmp .hero>button:first-child{flex:1;display:flex;gap:12px;align-items:center;text-align:left;border-color:var(--ac)}#cmp .hero img{width:64px;border-radius:8px}
 #cmp .dr{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}#cmp .dr span{display:flex;flex:none;gap:2px}
 .aib{font-size:10px;font-weight:700;border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+
+/* tömörebb poszt, nagyobb képek */
+.post{margin:0 -16px 12px;border-inline:0;border-radius:0}.post header{padding:8px 12px}
+.post .pimg{max-height:78vh}.acts{padding-top:8px}.pb{padding:0 12px 10px}
+.ttl{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin:2px 0 4px}.ttl>div:first-child{min-width:0}.ttl h3{margin:0;line-height:1.2}
+.ttl .pv{flex:none;justify-content:flex-end;max-width:45%;margin:2px 0 0}.ttl .pv:empty{width:1px}.ttl .pv small{font-size:11px;line-height:1.2;text-align:right}
+.recl{display:flex;gap:8px;align-items:center;padding:8px 12px 0;font-size:13px;font-weight:700;color:var(--ac)}.recl span{font-weight:600;color:var(--mut)}
+.spl{font-size:12px;font-weight:700;color:#e5a000;margin-bottom:2px}
+.carw{position:relative}.cnt{position:absolute;right:10px;top:10px;font-style:normal;font-size:12px;font-weight:700;background:#000a;color:#fff;border-radius:99px;padding:2px 9px;pointer-events:none}
+.pimg.wide{overflow:hidden;background:#000}.pimg.wide::before,.pimg.wide::after{content:"";position:absolute;background:var(--u) center/cover}
+.pimg.wide::before{inset:-30px;filter:blur(24px) brightness(.55)}.pimg.wide::after{inset:0;background-size:contain;background-repeat:no-repeat}
+.pop{z-index:3;margin:-.6em 0 0 -.5em;line-height:1.2;width:1em;text-align:center;text-shadow:0 4px 18px #0006;animation:pop2 .7s forwards}
+@keyframes pop2{0%{transform:scale(.2) rotate(-14deg);opacity:0}25%{transform:scale(1.15) rotate(6deg);opacity:1}45%{transform:scale(.95)}100%{transform:translateY(-46px) scale(1.05);opacity:0}}
