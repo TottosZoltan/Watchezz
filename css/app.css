@@ -320,10 +320,68 @@ input,textarea,select{font-size:16px!important}
 #cmp .lays{margin-bottom:8px}#cmp .lays .lay{padding:5px 0;gap:2px;font-size:11px}#cmp .lay i{width:18px;height:26px}
 .xphone{position:relative;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px var(--line);background:var(--bg)}
 .xscreen{position:absolute;left:0;top:0;transform-origin:0 0;text-align:left}.xscreen .slide{height:100%}
-.xfeed{height:100%;overflow-y:auto;padding:70px 0 90px}.xfeed .post{margin:0;border-block:1px solid var(--line)}
+.xfeed{margin:0 -14px}.xfeed .post{margin:0;border-block:1px solid var(--line)}
 .xhead{position:absolute;left:0;right:0;top:16px;z-index:4;text-align:center;font:800 22px 'Bricolage Grotesque',sans-serif;pointer-events:none;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}.xhead i{font-style:normal;color:var(--ac)}
 .xnav{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;display:flex;width:min(calc(100% - 28px),430px);padding:6px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
 .xnav span{flex:1;height:48px;display:grid;place-items:center;color:var(--mut)}.xnav span.on{color:var(--ink)}.xnav .ix{width:27px;height:27px}
 /* olvashatóság a nagy képek felett */
 body.onreel #hd .hc{text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
 .slide.l2 .rail,.slide.l3 .rail{filter:drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 4px var(--bg))}
+/* képtár */
+.pimg.wide,.simg.wide{overflow:hidden;background:#000;position:relative}
+.shot.gal{position:relative}.shot.gal .carw,.shot.gal .carou,.shot.gal>.simg{height:100%;width:100%}
+.simg{flex:none;width:100%;height:100%;scroll-snap-align:start;background-size:cover;background-position:center}
+.simg.wide::before,.simg.wide::after{content:"";position:absolute;background:var(--u) center/cover}.simg.wide::before{inset:-30px;filter:blur(24px) brightness(.55)}.simg.wide::after{inset:0;background-size:contain;background-repeat:no-repeat}
+.slide.full .shot.gal .cnt{top:64px}
+/* képválasztó */
+#cmp h3{margin:16px 0 8px;font-size:17px}#cmp main>h3:first-child{margin-top:0}.xhint{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.gsel{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.gsel figure{flex:none;width:96px;margin:0}
+.gim{position:relative;height:128px;border-radius:14px;background:#000 center/cover}.gim.w{background-size:contain;background-repeat:no-repeat}
+.gim b,.gpic b{position:absolute;left:6px;top:6px;min-width:22px;height:22px;border-radius:99px;background:var(--ac);color:#fff;font:700 12px/22px system-ui;text-align:center}
+.gim em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:11px;font-weight:700;text-align:center;background:#000b;color:#fff;border-radius:0 0 14px 14px}
+#cmp .gim button{position:absolute;right:4px;top:4px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#000b;color:#fff;font-size:13px}
+#cmp figcaption{display:flex;gap:4px;margin-top:4px}#cmp figcaption button{flex:1;padding:2px 0;font-size:20px;line-height:1.3}#cmp figcaption button:disabled{opacity:.25}
+.ggrid{display:grid;gap:6px;margin-bottom:8px}.ggrid.b{grid-template-columns:repeat(2,1fr)}.ggrid.p{grid-template-columns:repeat(3,1fr)}
+#cmp .gpic{position:relative;padding:0;overflow:hidden;border:3px solid transparent;border-radius:14px;aspect-ratio:16/9;background:var(--line)}#cmp .ggrid.p .gpic{aspect-ratio:2/3}
+#cmp .gpic img{display:block;width:100%;height:100%;object-fit:cover}#cmp .gpic.on{border-color:var(--ac)}
+.gown{display:flex;gap:8px}.gown .c{flex:1;text-align:center;cursor:pointer}
+/* zeneválasztó */
+.mcats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}#cmp .mcats .c{flex:none;margin:0;padding:6px 12px;font-size:13px;border-radius:99px}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:8px}.mrow.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.mrow>span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.mrow b,.mrow small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow small{color:var(--mut);font-size:12px}
+.art{flex:none;width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--ac),#2b1d4a) center/cover;color:#fff;display:grid;place-items:center;font-style:normal;font-size:20px}
+#cmp .mrow .pp{flex:none;width:40px;height:40px;padding:0;border-radius:50%;font-size:13px}#cmp .mrow .use{flex:none;padding:8px 10px;font-size:13px;font-weight:700;border-radius:99px}
+/* a szerkesztő tartalma mindig a képernyő szélességét kapja */
+#cmp main{width:100%;min-width:0;margin:0 auto}
+/* zene felirata a bejegyzésen: egy sorban, sötét háttéren is olvasható */
+.trk{display:flex;align-items:center;gap:8px;min-width:0}.post .trk{padding:8px 12px 0}.trk .chip{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;font-size:12px;font-weight:600}
+.slide.full .trk .chip,.slide.vd .trk .chip{background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.35)}
+.trk a{flex:none;white-space:nowrap}
+/* igazított kép */
+.pimg.pos,.simg.pos{position:relative;overflow:hidden;background:#000}.pimg.pos::before{display:none}
+.pimg.pos::after,.simg.pos::after{content:"";position:absolute;inset:0;background:var(--u) var(--x) var(--y)/cover;transform:scale(var(--z));transform-origin:var(--x) var(--y)}
+.shot.gal{overflow:hidden}.slide.vd{overflow:hidden}
+/* tovább gomb */
+.morebtn{background:none;border:0;padding:2px 0;font-weight:700;color:var(--mut);align-self:flex-start;flex:none}.morebtn[hidden]{display:none}
+.txt.open{-webkit-line-clamp:unset!important;display:block}
+.slide .say{flex:0 1 auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
+.slide .say.open{display:block;-webkit-line-clamp:unset;overflow-y:auto;max-height:38vh}
+.slide.l1 .say{-webkit-line-clamp:6}.slide.l1 .say.open{-webkit-line-clamp:unset}
+.slide.full .morebtn,.slide.vd .morebtn{color:#fff}
+/* film címe, majd alul: gomb · csillagok · idő */
+.ftitle{font-weight:700;font-size:14px;margin-top:6px;flex:none}
+.srow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:auto;padding-top:10px;flex:none}.srow .cta.sm{margin:0;align-self:center}.srow .st{font-size:14px;letter-spacing:1px;white-space:nowrap}.srow time{font-size:12px;color:var(--mut);white-space:nowrap}
+.slide.full .srow time,.slide.vd .srow time{color:#fff}
+/* igazító */
+#adj{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;overflow-y:auto}
+.ahead{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:528px}
+.aframe{position:relative;flex:none;overflow:hidden;border-radius:18px;background:#000;touch-action:none;cursor:move;box-shadow:0 0 0 2px var(--line)}
+.aframe i,.aframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+.azone{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(transparent,#000a);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}.azone:empty{display:none}
+.azoom{display:flex;align-items:center;gap:10px;margin:0;width:100%;max-width:360px}#cmp .azoom input{flex:1;margin:0;padding:0;border:0;background:none}
+.anav{display:flex;align-items:center;gap:8px}#cmp .anav .c{margin:0}
+
+/* sztori mozgó matricák */
+.gsw{position:absolute;inset:0;container-type:size;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.gsw>div{position:relative;width:min(100cqw,56.25cqh);height:min(100cqh,177.7778cqw)}
+.gsw img{position:absolute}
