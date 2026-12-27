@@ -156,7 +156,7 @@ async function load(fresh){if(!KEY)return;if(fresh){loc='hu';page=0;more=true;lo
     note.textContent=$('.gg').children.length?'Powered by KLIPY':'Nincs találat'}
   catch(x){if(my!==req)return;console.error(x);more=false;note.textContent=`A matricák most nem érhetők el (${x.message})`}
   loading=false}
-$('.tray input').oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>{term=e.target.value.trim();load(true)},350)};
+$('.tray input').oninput=e=>{clearTimeout(timer);const v=e.target.value.trim();timer=setTimeout(()=>{term=v;load(true)},350)};
 $('.tray input').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();clearTimeout(timer);term=e.target.value.trim();e.target.blur();load(true)};
 $('.res').onscroll=e=>{const r=e.target;if(r.scrollHeight-r.scrollTop-r.clientHeight<300)load()};
 if(!KEY)$('.note').textContent='A mozgó matricákhoz egy ingyenes KLIPY-kulcs kell (config.js).';
