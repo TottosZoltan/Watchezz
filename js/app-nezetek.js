@@ -299,7 +299,7 @@ return `${profHead(me,{got:S.got,fr:S.followers.size,fg:S.following.size,seen:se
 ${S.ptab==='grid'?g(myPosts(),'Itt jelennek meg a kritikáid.','mypost'):S.ptab==='reels'?g(myReels(),'Itt jelennek meg a scrolljaid.','myreel'):S.ptab==='likes'?g(liked,'Amit kedvelsz, itt találod.'):V.list()}`},
 edit:()=>{const p=S.prof;return `<label>Neved</label><input id="nm" value="${E(p.name)}" maxlength="24"><label>Tag</label><input id="tagin" maxlength="20" autocapitalize="none" autocomplete="off" value="${E(S.tagDraft??p.tag??'')}"><button class="ghost" data-a="savetag" style="margin-top:8px">Tag mentése</button>
 <label>Bemutatkozás</label><textarea id="bio" maxlength="150" style="min-height:70px">${E(p.bio||'')}</textarea>
-${[['mood','Állapot (pl. 🍿 maratonozom)',40],['city','Város',40],['link','Weboldal vagy közösségi link',100],['fav','Kedvenc filmed',60],['quote','Kedvenc idézeted',120]].map(([k,l,n])=>`<label>${l}</label><input data-f="${k}" maxlength="${n}" value="${E(p[k]||'')}">`).join('')}
+${[['mood','Állapot (pl. 🍿 maratonozom)',40],['link','Weboldal vagy közösségi link',100],['quote','Kedvenc idézeted',120]].map(([k,l,n])=>`<label>${l}</label><input data-f="${k}" maxlength="${n}" value="${E(p[k]||'')}">`).join('')}
 <label>Kedvenc műfajok a profilon</label><div class="seg">${[[1,'Látszik'],[0,'Rejtve']].map(([v,l])=>`<button class="${(p.showG??1)===v?'on':''}" data-a="showg" data-v="${v}">${l}</button>`).join('')}</div>
 <label>Képek</label>${picBtns()}
 <label>Kedvenc műfajaid</label><div class="chips">${GEN.map(g=>`<button class="chip ${p.genres.includes(g)?'on':''}" data-a="pg" data-v="${g}">${g}</button>`).join('')}</div>
@@ -331,7 +331,7 @@ function render(){[...(S.reviews||[]),...Object.values(S.extra||{})].forEach(nm)
   saveDraft();
   if(toast)a.insertAdjacentHTML('beforeend',`<div class="toast">${E(toast)}</div>`)}
 function say(m){toast=m;document.querySelector('.toast')?.remove();(editing()?document.body:$('app')).insertAdjacentHTML('beforeend',`<div class="toast" role="status">${E(m)}</div>`);clearTimeout(tm);tm=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},2400)}
-const pub=()=>{const p=S.prof,o={};for(const k of ['pins','nolc','hideOn','tag','type','top4','name','bio','mood','city','link','fav','quote','showG','genres'])if(p[k]!==undefined)o[k]=p[k];o.seen=seenN();return o};
+const pub=()=>{const p=S.prof,o={};for(const k of ['pins','nolc','hideOn','tag','type','top4','name','bio','mood','link','quote','showG','genres'])if(p[k]!==undefined)o[k]=p[k];o.seen=seenN();o.city=o.fav='';return o};
 const putPf=async o=>{const me=S.user.uid;S.pf[me]={...S.pf[me],...o};await setDoc(doc(db,'profiles',me),o,{merge:true})};
 const saveProf=async()=>{try{await setDoc(doc(db,'users',S.user.uid),S.prof,{merge:true});await putPf(pub())}catch(e){say('A mentés nem sikerült')}};
 async function ensurePf(uids){const need=[...new Set(uids)].filter(u=>!(u in S.pf));await Promise.all(need.map(async u=>{try{const x=await getDoc(doc(db,'profiles',u));S.pf[u]=x.exists()?x.data():{};watchPf(u)}catch(e){S.pf[u]={}}}))}

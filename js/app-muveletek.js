@@ -40,10 +40,10 @@ function profHead(uid,n,own){const p=S.pf[uid]||{},tint=/^#[0-9a-f]{6}$/i.test(p
   const num=(v,l,a,k)=>`<button ${a}><b ${own?`data-stat="${k}"`:''}>${v}</b>${l}</button>`;
   return `${tint}<div class="cover" ${cv?`style="background-image:url(${E(cv)});${own?'':'margin:10px 0 0'}"`:''}>${own?`<label class="cv" for="cv">Fejléc cseréje</label><input id="cv" class="fileh" type="file" accept="image/*">`:''}</div>
 <div class="head">${own?`<label class="av-l" for="pf">${AV(uid,86)}<small>+</small></label><input id="pf" class="fileh" type="file" accept="image/*">`:`<span class="av-l">${AV(uid,86)}</span>`}<div class="nums">${num(n.got,'kapott like','','got')}${num(n.fr,'követő',`data-a="plist" data-v="to" data-u="${E(uid)}"`,'fr')}${num(n.fg,'követett',`data-a="plist" data-v="from" data-u="${E(uid)}"`,'fg')}${num(n.seen,'megnézett',own?'data-a="ptab" data-v="list"':'','seen')}</div></div>
-<h2 style="font-size:22px;margin-top:8px">${E(p.name||'')}${vb(uid)}</h2><div class="meta">${p.tag?'@'+E(p.tag):''}${p.type==='viewer'?' · 🔒 Néző':' · Kritikus'}</div>${p.mood?`<div class="meta">${E(p.mood)}</div>`:''}<div style="white-space:pre-wrap">${E(p.bio||'')}</div>
-${!own&&S.admin?admUserBar(uid):''}<div class="meta">${p.city?'📍 '+E(p.city)+' ':''}${link?`<a href="${E(link)}" target="_blank" rel="noopener nofollow">${E(p.link)}</a>`:''}${p.fav?`<br>Kedvenc film: ${E(p.fav)}`:''}${p.quote?`<br><i>„${E(p.quote)}”</i>`:''}${(p.showG??1)&&p.genres?.length?`<br>${p.genres.map(E).join(', ')}`:''}</div>
+<div class="phead"><div style="flex:1;min-width:0"><h2 style="font-size:22px">${E(p.name||'')}${vb(uid)}</h2><div class="meta">${p.tag?'@'+E(p.tag):''}${p.type==='viewer'?' · 🔒 Néző':' · Kritikus'}</div></div><div class="bar">${own?ibtn('arch','archive','Sztori archívum')+ibtn('newlist','list','Új lista'):''}${ibtn('plink','share','Profil megosztása',`data-u="${E(uid)}"`)}</div></div>${p.mood?`<div class="meta">${E(p.mood)}</div>`:''}<div style="white-space:pre-wrap">${E(p.bio||'')}</div>
+${!own&&S.admin?admUserBar(uid):''}<div class="meta">${link?`<a href="${E(link)}" target="_blank" rel="noopener nofollow">${E(p.link)}</a>`:''}${p.quote?`<br><i>„${E(p.quote)}”</i>`:''}${(p.showG??1)&&p.genres?.length?`<br>${p.genres.map(E).join(', ')}`:''}</div>
 ${p.top4?.length?`<h3 style="margin-top:12px">Top 4</h3><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px">${p.top4.map(card).join('')}</div>`:''}
-${profExtra(uid,own)}${own?'<button class="cta alt" style="padding:8px;font-size:14px;margin:8px 0 0" data-a="sub" data-v="edit">Profil szerkesztése</button><button class="cta alt" style="padding:8px;font-size:14px;margin-top:8px" data-a="stats">Éves összegző és jelvények</button>':`<div class="row">${fwBtn(uid)}<button class="fw" data-a="chat" data-u="${E(uid)}">Üzenet</button></div>`}`}
+${profExtra(uid,own)}${own?'<div class="pbtn"><button class="cta alt" data-a="stats">Recap és jelvények</button><button class="cta alt" data-a="sub" data-v="edit">Profil szerkesztése</button></div>':`<div class="row">${fwBtn(uid)}<button class="fw" data-a="chat" data-u="${E(uid)}">Üzenet</button></div>`}`}
 const rows=async(c,f,u)=>{try{return(await getDocs(query(collection(db,c),where(f,'==',u)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.error(e);return[]}};
 function userPg(u){return Object.assign(userPg0(u),{k:['u',u]})}
 const userPg0=u=>async()=>{await ensurePf([u]);
@@ -285,7 +285,7 @@ const online=u=>{const p=S.pf[u]||{};return !S.prof.hideOn&&!p.hideOn&&p.on&&Dat
 const activity=u=>{const p=S.pf[u]||{};if(S.prof.hideOn||p.hideOn||!p.on)return '';const m=Math.round((Date.now()-p.on)/6e4);return m<5?'Most aktív':m<60?m+' perce aktív':m<1440?Math.floor(m/60)+' órája aktív':''};
 const noteOf=u=>{const n=S.pf[u]?.note;return n&&Date.now()-n.at<864e5?n.x:''};
 /* verzió és frissítés. Új kiadásnál: VER itt, v a version.json-ban, C az sw.js-ben */
-const VER='1.13';let NEWV=null;
+const VER='1.15';let NEWV=null;
 const newer=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})>0;
 function updRow(){return NEWV?`<button class="res unr" data-up="1"><span class="updi">↻</span><div style="flex:1;min-width:0"><b>Új verzió érhető el: ${E(NEWV)}</b><br><small>Koppints ide a frissítéshez</small></div><i class="dot"></i></button>`:''}
 async function checkVer(){try{const{v}=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(!newer(v,VER)||v===NEWV)return;NEWV=v;$('nav').classList.add('upd');const el=$('inbox');if(el)el.innerHTML=inboxBody();say('Új verzió érkezett, nézd meg az Üzeneteket')}catch(e){}}
@@ -399,8 +399,7 @@ const myHl=()=>(S.pf[S.user.uid]?.hl||[]).map(h=>({n:h.n,ids:[...h.ids]}));
 
 /* ── profil extrák ── */
 function profExtra(uid,own){const p=S.pf[uid]||{},hl=p.hl||[],ls_=p.lists||[];
-  return `<div class="bar">${own?ibtn('arch','archive','Sztori archívum')+ibtn('newlist','list','Új lista'):''}${ibtn('plink','share','Profil megosztása',`data-u="${E(uid)}"`)}</div>
-${hl.length?`<div class="stories" style="margin-top:12px">${hl.map((h,i)=>`<button class="sb" data-a="hl" data-u="${E(uid)}" data-v="${i}"><span class="ring seen"><span class="ab" style="width:60px;height:60px;font-size:26px">★</span></span><span class="nm">${E(h.n)}</span></button>`).join('')}</div>`:''}
+  return `${hl.length?`<div class="stories" style="margin-top:12px">${hl.map((h,i)=>`<button class="sb" data-a="hl" data-u="${E(uid)}" data-v="${i}"><span class="ring seen"><span class="ab" style="width:60px;height:60px;font-size:26px">★</span></span><span class="nm">${E(h.n)}</span></button>`).join('')}</div>`:''}
 ${ls_.length?`<div class="chips" style="margin-top:8px">${ls_.map((l,i)=>`<button class="chip" data-a="lst" data-u="${E(uid)}" data-v="${i}">📚 ${E(l.n)} (${l.items.length})</button>`).join('')}</div>`:''}`}
 const listPg=(u,i)=>async()=>{await ensurePf([u]);const l=S.pf[u]?.lists?.[i],own=u===S.user.uid;if(!l)return '<div class="empty">A lista már nem létezik.</div>';
   return `<h2 style="margin:12px 0">${E(l.n)}</h2><p class="sub">${E(nameOf(u))} listája · ${l.items.length} cím</p>${l.items.map((m,n)=>`<div class="res">${poster(m)}<div style="flex:1" data-a="title" data-v="${E(key(m))}"><b>${E(m.t)}</b></div>${own?`<button class="del" data-a="lrm" data-u="${i}" data-v="${n}" aria-label="Törlés">✕</button>`:''}</div>`).join('')||'<div class="empty">Adj hozzá címeket a film oldalán.</div>'}${own?`<button class="cta alt" data-a="ldel" data-v="${i}">Lista törlése</button>`:''}`};

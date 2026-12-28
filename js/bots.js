@@ -20,7 +20,7 @@ const jobLine=j=>[j.stars&&'★'.repeat(j.stars),j.at&&'⏰ '+when(j.at),j.note&
 
 const draftBox=()=>draft?`<div class="box"><b>Előnézet: ${E(draft.t)} (${E(draft.y)})</b><label>Csillag<select id="ds">${opt(STARS.slice(1),draft.s)}</select></label><textarea id="dx" rows="8" maxlength="1800">${E(draft.x)}</textarea><label class="ck"><input type="checkbox" id="dsp" ${draft.spoil?'checked':''}> Spoileres</label>${draft.pics?.length?`<div class="shots">${draft.pics.map((u,n)=>`<button data-k="nopic:${n}" title="Kép kivétele"><img src="${E(u)}" alt=""><i>✕</i></button>`).join('')}</div>`:''}<div class="r">${btn('pub','Közzététel','p')}${btn('retry','Újraírás')}${btn('nodraft','Elvetés')}</div></div>`:'';
 const TABS={
-prof:b=>`${field('name','Név',b.name,40)}${field('tag','Felhasználónév (@tag)',b.tag,20)}${area('bio','Bemutatkozás',b.bio,150,2)}${field('city','Város',b.city,40)}${field('link','Link',b.link,200)}
+prof:b=>`${field('name','Név',b.name,40)}${field('tag','Felhasználónév (@tag)',b.tag,20)}${area('bio','Bemutatkozás',b.bio,150,2)}${field('link','Link',b.link,200)}
 <label>Profilkép<input type="file" accept="image/*" data-f="photo"></label>${b.photo?btn('nophoto','Profilkép törlése'):''}
 <label>Borítókép<input type="file" accept="image/*" data-f="cover"></label>${b.cover?`<img class="cover" src="${E(b.cover)}" alt="">${btn('nocover','Borítókép törlése')}`:''}
 <div class="r">${btn('save','Mentés','p')}</div>`,
