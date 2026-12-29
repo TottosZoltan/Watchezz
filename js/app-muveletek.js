@@ -3,10 +3,10 @@ const lc=id=>[...(S.lk[id]||[])].filter(u=>u!==S.user.uid).length+(S.likes[id]?1
 const fwBtn=u=>u===S.user.uid?'':`<button class="fw" data-a="follow" data-fw="${E(u)}" data-u="${E(u)}">${fwText(u)}</button>`;
 function trk(r){const t=r.track;return t&&/^https:\/\/[\w.-]+\.jamendo\.com\//.test(t.u)?`<div class="trk"><button class="chip" data-trk="${E(t.u)}">♫ ${E(t.n)} · ${E(t.a)}</button>${/^https:\/\/(www\.)?jamen(do\.com|\.do)\//.test(t.l)?` <a href="${E(t.l)}" target="_blank" rel="noopener">Jamendo</a>`:''}</div>`:''}
 const vb=u=>vb0(u)+aiTag(u);
-addEventListener('click',async e=>{if(!e.target.closest('[data-bots]')||!S.admin)return;const url=window.WZ?.BOTS;if(!url)return say('Írd be a botok Worker címét a config.js-be');
-  await lazy('bots');openBots({say,shrink,search:async q=>q.trim()?(await api('search/multi','&query='+encodeURIComponent(q))).results.filter(m=>m.media_type!=='person').slice(0,6).map(m=>item(m,m.media_type)):[],
-    call:async body=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:await S.user.getIdToken(),...body})}),j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j}})});
-function nm(r){if(r.p?.[0]==='/')r.p='https://image.tmdb.org/t/p/w500'+r.p;r.a0||=r.a;r.a=(S.pf[r.uid]?.name||r.a0)+(r.co?' és '+(S.pf[r.co]?.name||r.cn||''):'');return r}
+addEventListener('click',async e=>{if(!e.target.closest('[data-bots]')||!S.admin)return;const url=window.WZ?.BOTS;
+  await lazy('bots');openBots({say,shrink,worker:!!url,closed:()=>{if($('app').dataset.v==='adm')drawAdm()},search:async q=>q.trim()?(await api('search/multi','&query='+encodeURIComponent(q))).results.filter(m=>m.media_type!=='person').slice(0,6).map(m=>item(m,m.media_type)):[],
+    call:async body=>{if(!url)throw Error('Írd be a botok Worker címét a config.js-be');const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:await S.user.getIdToken(),...body})}),j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j}})});
+function nm(r){r.g||=GC[(r.mt||'movie')+r.tid]||'';if(r.p?.[0]==='/')r.p='https://image.tmdb.org/t/p/w500'+r.p;r.a0||=r.a;r.a=(S.pf[r.uid]?.name||r.a0)+(r.co?' és '+(S.pf[r.co]?.name||r.cn||''):'');return r}
 /* kép mérete: 1 Kicsi, 2 Közepes, 3 Nagy, 4 Teljes. Ha nincs beállítva, a régi megjelenés marad. */
 const LAYN=['','Kicsi','Közepes','Nagy','Teljes'];
 /* a hosszú szövegből pár sor látszik, a gomb csak akkor jelenik meg, ha tényleg van még */
@@ -285,7 +285,7 @@ const online=u=>{const p=S.pf[u]||{};return !S.prof.hideOn&&!p.hideOn&&p.on&&Dat
 const activity=u=>{const p=S.pf[u]||{};if(S.prof.hideOn||p.hideOn||!p.on)return '';const m=Math.round((Date.now()-p.on)/6e4);return m<5?'Most aktív':m<60?m+' perce aktív':m<1440?Math.floor(m/60)+' órája aktív':''};
 const noteOf=u=>{const n=S.pf[u]?.note;return n&&Date.now()-n.at<864e5?n.x:''};
 /* verzió és frissítés. Új kiadásnál: VER itt, v a version.json-ban, C az sw.js-ben */
-const VER='1.17';let NEWV=null;
+const VER='1.18';let NEWV=null;
 const newer=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})>0;
 function updRow(){return NEWV?`<button class="res unr" data-up="1"><span class="updi">↻</span><div style="flex:1;min-width:0"><b>Új verzió érhető el: ${E(NEWV)}</b><br><small>Koppints ide a frissítéshez</small></div><i class="dot"></i></button>`:''}
 async function checkVer(){try{const{v}=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(!newer(v,VER)||v===NEWV)return;NEWV=v;$('nav').classList.add('upd');const el=$('inbox');if(el)el.innerHTML=inboxBody();say('Új verzió érkezett, nézd meg az Üzeneteket')}catch(e){}}

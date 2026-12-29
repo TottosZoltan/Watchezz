@@ -137,7 +137,7 @@ new MutationObserver(()=>{const on=editing();if(on===!!edWas)return;
   const w=edWas;edWas=null;document.body.classList.remove('ed');
   if(w.at===edAt()){scrollTo(0,w.y);w.els.forEach(([e,x,y])=>{if(e.isConnected){e.scrollLeft=x;e.scrollTop=y}})}
   if(edDirty){edDirty=false;safeRender()}}).observe(document.body,{childList:true});
-const safeRender=()=>{if(editing()){edDirty=true;return}if(S.ready&&!S.story&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))render()};
+const safeRender=()=>{if(editing()){edDirty=true;return}if(S.ready&&!S.story&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render()};
 function listenAdmin(){const me=S.user.uid;
   sub(collection(db,'badges'),q=>{S.badges=new Set(q.docs.filter(d=>d.data().v).map(d=>d.id));paint();drawUsers()},soft);
   sub(doc(db,'bans',me),d=>{const was=!!S.banned;S.banned=d.exists()?d.data():null;if(was!==!!S.banned)render()},soft);
@@ -153,9 +153,13 @@ const animRow=()=>`<div class="box"><div class="tgl" style="padding:0"><div><b>A
 function createMenu(){menu(`<h3>Új bejegyzés</h3><div class="bar center">${ibtn('newrev','edit','Kritika','','','Kritika')}${ibtn('newreel','image','Scroll','','','Scroll')}${ibtn('newsto','camera','Sztori (24 óra)','','','Sztori')}</div>`);delete $('qm').dataset.story}
 
 /* admin felület */
-S.ad={};S.atab='o';S.ctab='reviews';S.ufil='all';
+S.ad={};S.atab='o';S.ctab='reviews';S.ufil='all';S.admStat=ls('wz_admstat',false);
 const ATABS=[['o','chart','Áttekintés'],['u','people','Felhasználók'],['c','film','Tartalom'],['r','flag','Jelentések'],['s','set','Vezérlés']];
-const admShell=()=>`<div class="atabs">${ATABS.map(([k,i,l])=>ibtn('atab',i,l,`data-v="${k}"`,S.atab===k?'on':'')).join('')}</div><h3>${ATABS.find(x=>x[0]===S.atab)[2]}</h3><div id="adm"><div class="res sk" style="height:80px"></div></div>`;
+/* az AI-tartalom csak az AI fülön látszik; a saját (admin) tartalom kapcsolóval vehető be */
+const botUids=async()=>(await list(query(collection(db,'profiles'),where('bot','==',true)))).map(x=>x.id);
+const exclUids=(bots)=>S.admStat?bots:[...new Set([...bots,S.adminUid].filter(Boolean))];
+const admTgl=()=>`<div class="box"><div class="tgl" style="padding:0"><div><b>Admin tartalmak is</b><small>Kikapcsolva csak a felhasználók adatai látszanak. Az AI külön, az AI fülön van.</small></div><button class="sw3 ${S.admStat?'on':''}" data-a="admstat" role="switch" aria-checked="${S.admStat}" aria-label="Admin tartalmak is"></button></div></div>`;
+const admShell=()=>`<div class="atabs">${ATABS.map(([k,i,l])=>ibtn('atab',i,l,`data-v="${k}"`,S.atab===k?'on':'')).join('')}${ibtn('aiopen','magic','AI','data-bots="1"')}</div><h3>${ATABS.find(x=>x[0]===S.atab)[2]}</h3><div id="adm"><div class="res sk" style="height:80px"></div></div>`;
 const list=async q=>(await getDocs(q)).docs.map(d=>({id:d.id,...d.data()}));
 const admUserBar=u=>{if(u===S.user.uid)return'';const v=S.badges.has(u),b=S.ad.bans?.has(u);
   return `<div class="bar">${u!==S.adminUid?ibtn('verify','verify',v?'Kék pipa elvétele':'Kék pipa adása',`data-u="${E(u)}"`,v?'on':'','Pipa'):''}${ibtn('warnu','warn','Figyelmeztetés küldése',`data-u="${E(u)}"`)}<button class="chip" data-sec="reset" data-u="${E(u)}">2FA törlése</button>${ibtn('banu','ban',b?'Tiltás feloldása':'Fiók felfüggesztése',`data-u="${E(u)}"`,b?'on danger':'danger')}${ibtn('wipeu','trash','Összes tartalmának törlése',`data-u="${E(u)}"`,'danger')}</div>`};
@@ -164,19 +168,26 @@ function drawUsers(){const el=$('ulist');if(!el||!S.ad.users)return;const t=(S.a
   el.innerHTML=l.slice(0,60).map(u=>`<div class="urow"><button class="uh" data-a="user" data-u="${E(u.id)}">${AV(u.id,40)}<span>${E(u.name||'?')}${vb(u.id)}<small>${u.tag?'@'+E(u.tag):E(u.id)}${u.type==='viewer'?' · néző':''}${S.ad.bans.has(u.id)?' · <b style="color:#e5484d">felfüggesztve</b>':''}</small></span></button>${admUserBar(u.id)}</div>`).join('')+(l.length>60?`<p class="meta">Még ${l.length-60} találat, szűkíts kereséssel.</p>`:'')||'<div class="empty">Nincs találat.</div>'}
 async function drawAdm(){const el=$('adm'),t=S.atab;if(!el||!S.admin)return;const ok=()=>$('adm')===el&&S.atab===t;
   try{
-  if(t==='o'){const cnt=async c=>{try{return(await getCountFromServer(collection(db,c))).data().count}catch(e){soft(e);return'–'}};
-    const names=[['profiles','felhasználó'],['reviews','kritika'],['comments','komment'],['stories','sztori'],['likes','kedvelés'],['follows','követés'],['reports','jelentés'],['badges','kék pipás'],['bans','felfüggesztett']];
-    const [n,last]=await Promise.all([Promise.all(names.map(x=>cnt(x[0]))),list(query(collection(db,'reviews'),orderBy('ts','desc'),limit(300)))]);
+  if(t==='o'){const bots=await botUids(),ex=exclUids(bots),q=c=>collection(db,c);
+    const num=async q0=>(await getCountFromServer(q0)).data().count;
+    /* összes mínusz a kizártak (AI, illetve admin) */
+    const cnt=async([c,,f])=>{try{if(c==='badges')return[...S.badges].filter(u=>!ex.includes(u)).length;
+        if(c==='bans')return(await list(q(c))).filter(x=>!ex.includes(x.id)).length;
+        const all=await num(q(c));if(!ex.length)return all;
+        return all-(f?await num(query(q(c),where(f,'in',ex.slice(0,30)))):ex.length)}catch(e){soft(e);return'–'}};
+    const names=[['profiles','felhasználó'],['reviews','kritika','uid'],['comments','komment','uid'],['stories','sztori','uid'],['likes','kedvelés','uid'],['follows','követés','from'],['reports','jelentés','uid'],['badges','kék pipás'],['bans','felfüggesztett']];
+    const [n,raw]=await Promise.all([Promise.all(names.map(cnt)),list(query(q('reviews'),orderBy('ts','desc'),limit(500)))]);
+    const last=raw.filter(r=>!r.bot&&!ex.includes(r.uid));
     await ensurePf(last.map(r=>r.uid));if(!ok())return;
     const day=new Date().setHours(0,0,0,0),d7=[6,5,4,3,2,1,0].map(i=>{const from=new Date(day);from.setDate(from.getDate()-i);const to=new Date(from);to.setDate(to.getDate()+1);return{l:from.toLocaleDateString('hu-HU',{weekday:'short'}),n:last.filter(r=>sec(r)*1e3>=from&&sec(r)*1e3<to).length}}),max=Math.max(1,...d7.map(x=>x.n));
     const top={};last.forEach(r=>top[r.uid]=(top[r.uid]||0)+1);
-    el.innerHTML=`<div class="stats">${names.map((x,i)=>`<div><b>${n[i]}</b>${x[1]}</div>`).join('')}</div><div class="box"><h3>Kritikák az elmúlt 7 napban</h3><div class="bars7">${d7.map(x=>`<div>${x.n}<i style="height:${x.n/max*75}%"></i>${x.l}</div>`).join('')}</div></div><div class="box"><h3>Legaktívabb kritikusok</h3>${Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([u,c])=>`<div class="who"><button class="uh" data-a="user" data-u="${E(u)}">${AV(u,32)}<span>${E(nameOf(u))}${vb(u)}</span></button><b>${c}</b></div>`).join('')||'<p class="meta">Még nincs adat.</p>'}</div>`}
+    el.innerHTML=admTgl()+`<div class="stats">${names.map((x,i)=>`<div><b>${n[i]}</b>${x[1]}</div>`).join('')}</div><div class="box"><h3>Kritikák az elmúlt 7 napban</h3><div class="bars7">${d7.map(x=>`<div>${x.n}<i style="height:${x.n/max*75}%"></i>${x.l}</div>`).join('')}</div></div><div class="box"><h3>Legaktívabb kritikusok</h3>${Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([u,c])=>`<div class="who"><button class="uh" data-a="user" data-u="${E(u)}">${AV(u,32)}<span>${E(nameOf(u))}${vb(u)}</span></button><b>${c}</b></div>`).join('')||'<p class="meta">Még nincs adat.</p>'}</div>`}
   if(t==='u'){const [users,bans]=await Promise.all([list(query(collection(db,'profiles'),limit(1000))),list(collection(db,'bans')).catch(e=>{soft(e);return[]})]);if(!ok())return;
-    users.forEach(u=>{const {id,...d}=u;S.pf[id]=d});S.ad.users=users.sort((a,b)=>(a.name||'').localeCompare(b.name||''));S.ad.bans=new Set(bans.map(x=>x.id));
-    el.innerHTML=`<div class="sbar">${ico('search')}<input id="aq" placeholder="Név, @tag vagy azonosító…" value="${E(S.aq||'')}"></div><div class="chips" style="margin-top:8px">${[['all',`Mind (${users.length})`],['ver','Kék pipás'],['ban','Felfüggesztett']].map(([k,l])=>`<button class="chip ${S.ufil===k?'on':''}" data-a="ufil" data-v="${k}">${l}</button>`).join('')}</div><div id="ulist"></div>`;drawUsers()}
-  if(t==='c'){const c=S.ctab,l=await list(query(collection(db,c),orderBy('ts','desc'),limit(50)));await ensurePf(l.map(x=>x.uid));if(!ok()||S.ctab!==c)return;
+    users.forEach(u=>{const {id,...d}=u;S.pf[id]=d});S.ad.users=users.filter(u=>!u.bot).sort((a,b)=>(a.name||'').localeCompare(b.name||''));S.ad.bans=new Set(bans.map(x=>x.id));
+    el.innerHTML=`<div class="sbar">${ico('search')}<input id="aq" placeholder="Név, @tag vagy azonosító…" value="${E(S.aq||'')}"></div><div class="chips" style="margin-top:8px">${[['all',`Mind (${S.ad.users.length})`],['ver','Kék pipás'],['ban','Felfüggesztett']].map(([k,l])=>`<button class="chip ${S.ufil===k?'on':''}" data-a="ufil" data-v="${k}">${l}</button>`).join('')}</div><div id="ulist"></div>`;drawUsers()}
+  if(t==='c'){const c=S.ctab,bots=await botUids(),ex=exclUids(bots),l=(await list(query(collection(db,c),orderBy('ts','desc'),limit(200)))).filter(x=>!x.bot&&!ex.includes(x.uid)).slice(0,50);await ensurePf(l.map(x=>x.uid));if(!ok()||S.ctab!==c)return;
     if(c==='reviews')l.forEach(r=>{if(!S.reviews.some(x=>x.id===r.id))S.extra[r.id]=r});S.ad.content=l;
-    el.innerHTML=`<div class="seg">${[['reviews','Kritikák'],['stories','Sztorik'],['comments','Kommentek']].map(([k,n])=>`<button class="${c===k?'on':''}" data-a="ctab" data-v="${k}">${n}</button>`).join('')}</div>${l.map(x=>`<div class="urow"><button class="uh" data-a="user" data-u="${E(x.uid)}">${AV(x.uid,30)}<span>${E(x.a||nameOf(x.uid))}${vb(x.uid)}<small>${fmt(x.ts)}${x.t?' · '+E(x.t):''}</small></span></button><div class="txt">${E(x.x||'')}</div><div class="bar">${c==='reviews'?ibtn('sheet','eye','Megnyitás',`data-id="${E(x.id)}"`)+ibtn('apin','crown',x.pin?'Kiemelés levétele':'Kiemelés',`data-id="${E(x.id)}"`,x.pin?'on':'')+ibtn('aspoil','warn',x.spoil?'Spoiler jelölés levétele':'Spoilernek jelölés',`data-id="${E(x.id)}"`,x.spoil?'on':''):''}${ibtn('adel','trash','Törlés',`data-id="${E(x.id)}"`,'danger')}</div></div>`).join('')||'<div class="empty">Nincs semmi.</div>'}`}
+    el.innerHTML=admTgl()+`<div class="seg">${[['reviews','Kritikák'],['stories','Sztorik'],['comments','Kommentek']].map(([k,n])=>`<button class="${c===k?'on':''}" data-a="ctab" data-v="${k}">${n}</button>`).join('')}</div>${l.map(x=>`<div class="urow"><button class="uh" data-a="user" data-u="${E(x.uid)}">${AV(x.uid,30)}<span>${E(x.a||nameOf(x.uid))}${vb(x.uid)}<small>${fmt(x.ts)}${x.t?' · '+E(x.t):''}</small></span></button><div class="txt">${E(x.x||'')}</div><div class="bar">${c==='reviews'?ibtn('sheet','eye','Megnyitás',`data-id="${E(x.id)}"`)+ibtn('apin','crown',x.pin?'Kiemelés levétele':'Kiemelés',`data-id="${E(x.id)}"`,x.pin?'on':'')+ibtn('aspoil','warn',x.spoil?'Spoiler jelölés levétele':'Spoilernek jelölés',`data-id="${E(x.id)}"`,x.spoil?'on':''):''}${ibtn('adel','trash','Törlés',`data-id="${E(x.id)}"`,'danger')}</div></div>`).join('')||'<div class="empty">Nincs semmi.</div>'}`}
   if(t==='r'){const rp=await list(collection(db,'reports'));S.reports=rp;for(const x of rp)if(!R(x.rid)){const d=await getDoc(doc(db,'reviews',x.rid));if(d.exists())S.extra[x.rid]={id:x.rid,...d.data()}}if(!ok())return;
     el.innerHTML=rp.map(x=>{const r=R(x.rid);return `<div class="urow"><b>${r?E(r.t):'(már törölt kritika)'}</b><div class="meta">${r?E(r.a)+': '+E((r.x||'').slice(0,200)):''}</div><div class="bar">${r?ibtn('sheet','eye','Megnyitás',`data-id="${E(x.rid)}"`)+ibtn('repdel','trash','Kritika törlése',`data-id="${E(x.id)}" data-rid="${E(x.rid)}"`,'danger')+(r.uid!==S.user.uid?ibtn('banu','ban','Szerző felfüggesztése',`data-u="${E(r.uid)}"`,'danger'):''):''}${ibtn('repno','tick','Elvetés',`data-id="${E(x.id)}"`)}</div></div>`}).join('')||'<div class="empty">Nincs nyitott jelentés. 🎉</div>'}
   if(t==='s'){const f=S.feat,c=S.cfg,tg=(k,n,d)=>`<div class="tgl"><div><b>${n}</b><small>${d}</small></div><button class="sw3 ${c[k]?'on':''}" data-a="cfg" data-v="${k}" role="switch" aria-checked="${!!c[k]}" aria-label="${n}"></button></div>`;
@@ -206,6 +217,7 @@ document.addEventListener('click',async e=>{
   if(a==='warnok'){await deleteDoc(doc(db,'warnings',S.user.uid));S.warnMsg=null;sysNotes();return render()}
   if(!S.admin)return;
   if(a==='atab'){S.atab=v;return render()}
+  if(a==='admstat'){S.admStat=!S.admStat;put('wz_admstat',S.admStat);return drawAdm()}
   if(a==='ctab'){S.ctab=v;return drawAdm()}
   if(a==='ufil'){S.ufil=v;return drawAdm()}
   if(a==='verify'){const on=!S.badges.has(u);await(on?setDoc(doc(db,'badges',u),{v:true,at:Date.now()}):deleteDoc(doc(db,'badges',u)));on?S.badges.add(u):S.badges.delete(u);paint();redraw();return say(on?'Kék pipa megadva':'Kék pipa elvéve')}

@@ -487,3 +487,5 @@ body.ed{overflow:hidden}body.ed>.toast{z-index:1000}body:has(>#sted){background:
 #qrm .in{width:min(360px,100%);background:var(--card);border-radius:24px;padding:16px;text-align:center}
 #qrm img{width:100%;max-height:52vh;object-fit:contain;border-radius:16px;background:#fff}#qrm .meta{margin:8px 0}#qrm .cta{margin-top:8px}
 .rphs{display:flex;flex-wrap:wrap;gap:8px}.rphs figure{margin:0}.rphs .rph{width:88px;height:88px;object-fit:cover;border-radius:12px;display:block}
+
+.bdrow{display:flex;gap:8px}.bdrow select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 8px}.bdrow select:nth-child(2){flex:1.5}
