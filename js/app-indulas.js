@@ -190,7 +190,7 @@ let ftT;
 document.addEventListener('input',e=>{if(e.target.id!=='featq')return;const q=e.target.value.trim();clearTimeout(ftT);ftT=setTimeout(async()=>{if(q.length<2){if($('featres'))$('featres').innerHTML='';return}
   try{const r=await(await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB}&language=hu-HU&query=${encodeURIComponent(q)}`)).json();S.ad.feat=(r.results||[]).filter(m=>m.media_type!=='person').slice(0,5).map(m=>item(m,m.media_type));
     if($('featres'))$('featres').innerHTML=S.ad.feat.map((m,i)=>`<button class="res" data-a="featpick" data-v="${i}">${poster(m)}<div><b>${E(m.t)}</b><br><small>${E(m.y)}</small></div></button>`).join('')}catch(x){say('A keresés nem elérhető')}},350)});
-async function purge(uid){for(const r of await rows('reviews','uid',uid)){await dropLikes(r.id);for(const x of await rows('reposts','rid',r.id))await deleteDoc(doc(db,'reposts',x.id)).catch(console.error);await deleteDoc(doc(db,'reviews',r.id));S.reviews=S.reviews.filter(x=>x.id!==r.id);delete S.extra[r.id]}
+async function purge(uid){await unpublish(uid);for(const r of await rows('reviews','uid',uid)){await dropLikes(r.id);for(const x of await rows('reposts','rid',r.id))await deleteDoc(doc(db,'reposts',x.id)).catch(console.error);await deleteDoc(doc(db,'reviews',r.id));S.reviews=S.reviews.filter(x=>x.id!==r.id);delete S.extra[r.id]}
   for(const c of ['stories','comments'])for(const x of await rows(c,'uid',uid))await deleteDoc(doc(db,c,x.id))}
 const redraw=()=>{if(PG.length)drawPg();else if($('app').dataset.v==='adm')drawAdm();else render()};
 document.addEventListener('click',async e=>{
@@ -209,7 +209,7 @@ document.addEventListener('click',async e=>{
   if(a==='ctab'){S.ctab=v;return drawAdm()}
   if(a==='ufil'){S.ufil=v;return drawAdm()}
   if(a==='verify'){const on=!S.badges.has(u);await(on?setDoc(doc(db,'badges',u),{v:true,at:Date.now()}):deleteDoc(doc(db,'badges',u)));on?S.badges.add(u):S.badges.delete(u);paint();redraw();return say(on?'Kék pipa megadva':'Kék pipa elvéve')}
-  if(a==='banu'){if(u===S.user.uid)return;const ref=doc(db,'bans',u),has=(await getDoc(ref)).exists();
+  if(a==='banu'){if(u===S.user.uid)return;const ref=doc(db,'bans',u),has=(await getDoc(ref)).exists();if(!has)await unpublish(u);
     if(has)await deleteDoc(ref);else{const why=prompt('Felfüggesztés oka (a felhasználó látja):','');if(why===null)return;await setDoc(ref,{why:why.trim().slice(0,200),at:Date.now()})}
     S.ad.bans=S.ad.bans||new Set();has?S.ad.bans.delete(u):S.ad.bans.add(u);redraw();return say(has?'Tiltás feloldva':'Fiók felfüggesztve')}
   if(a==='warnu'){const x=prompt('Figyelmeztetés szövege:');if(!x?.trim())return;await setDoc(doc(db,'warnings',u),{x:x.trim().slice(0,300),at:Date.now()});return say('Figyelmeztetés elküldve')}

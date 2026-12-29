@@ -464,3 +464,25 @@ body.ed{overflow:hidden}body.ed>.toast{z-index:1000}body:has(>#sted){background:
 .phead .bar{display:flex;gap:6px;margin:0;flex:none;width:auto}.phead .bar button{width:40px;height:40px;min-width:40px;margin:0}
 .meta a{color:var(--ac)}
 .pbtn{display:flex;gap:8px;margin-top:8px}.pbtn .cta{flex:1;min-width:0;margin:0;padding:9px 4px;font-size:13px;white-space:nowrap;justify-content:center}
+/* húzd-és-ejtsd sorrend */
+[data-si]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}[data-si] img{-webkit-user-drag:none;pointer-events:none}
+[data-si].dragging{position:relative;z-index:50;opacity:.9;box-shadow:0 12px 30px #0007;transition:none!important;cursor:grabbing}
+[data-grip]{touch-action:none;cursor:grab}
+/* listák */
+.lcards{display:flex;gap:10px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:none}
+.lcard{flex:none;width:150px;height:104px;border:0;border-radius:18px;padding:0;display:flex;align-items:flex-end;overflow:hidden;background-size:cover;background-position:center;color:#fff;text-align:left}
+.lcard span{width:100%;padding:20px 10px 8px;background:linear-gradient(transparent,#000d)}.lcard b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard small{color:#fffc}
+.lhero{height:170px;border-radius:24px;display:flex;align-items:flex-end;overflow:hidden;background-size:cover;background-position:center;margin:4px 0 10px}
+.lhero h2{width:100%;margin:0;padding:36px 16px 12px;color:#fff;background:linear-gradient(transparent,#000c)}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lnum{position:absolute;left:6px;top:6px;z-index:1;background:#000c;color:#fff;border-radius:99px;min-width:24px;height:24px;font:700 13px/24px system-ui;text-align:center}
+.lrank{min-width:26px;text-align:center;font-size:20px}
+.lcv{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lcv>*{flex:none;width:72px;height:96px;margin:0;padding:4px;border-radius:14px;border:3px solid transparent;background:var(--card) center/cover;color:var(--ink);font-size:12px;display:grid;place-items:center;text-align:center;cursor:pointer}
+.lcv>.on{border-color:var(--ac)}.lcv>label span{background:#000a;color:#fff;border-radius:8px;padding:2px 4px}
+.chips .sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0}.chips .sw.on{outline:3px solid var(--ink);outline-offset:1px}
+.lgrip{font-size:22px;color:var(--mut);padding:10px 8px;line-height:1}
+/* QR-kód */
+#qrm{position:fixed;inset:0;z-index:60;background:#000b;display:grid;place-items:center;padding:16px;overflow:auto}
+#qrm .in{width:min(360px,100%);background:var(--card);border-radius:24px;padding:16px;text-align:center}
+#qrm img{width:100%;max-height:52vh;object-fit:contain;border-radius:16px;background:#fff}#qrm .meta{margin:8px 0}#qrm .cta{margin-top:8px}
+.rphs{display:flex;flex-wrap:wrap;gap:8px}.rphs figure{margin:0}.rphs .rph{width:88px;height:88px;object-fit:cover;border-radius:12px;display:block}

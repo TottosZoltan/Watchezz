@@ -1,5 +1,19 @@
 # Watchezz
 
+## 1.16 – teendő élesítéskor
+Firebase Console → Firestore Database → Rules: a meglévő szabályokhoz (a `match /databases/{database}/documents { … }` blokkon **belül**) add hozzá ezt, majd **Publish**. Enélkül a nyilvános profiloldal nem működik.
+
+```
+match /public/{uid} {
+  allow get: if true;
+  allow create, update: if request.auth != null && request.auth.uid == uid;
+  allow delete: if request.auth != null && (request.auth.uid == uid ||
+    request.auth.uid == get(/databases/$(database)/documents/config/admin).data.uid);
+}
+```
+
+Utána töltsd fel az összes fájlt (új: `u.html`, `js/sort.js`, `js/lists.js`, `js/pub.js`, `js/qr.js`, `js/cutout.js`).
+
 ## Frissítés élesítése
 1. Firebase Console → Firestore Database → Rules: másold be a `firestore.rules` tartalmát, majd **Publish**.
 2. Töltsd fel a fájlokat a tárhelyre (index.html, sw.js, privacy.html).
