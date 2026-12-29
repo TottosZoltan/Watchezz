@@ -1,6 +1,9 @@
 # Watchezz
 
-## 1.16 – teendő élesítéskor
+## Élesítéskor
+Lásd a csomag `egyeb/OLVASSEL.txt` fájlját.
+
+## 1.16
 Firebase Console → Firestore Database → Rules: a meglévő szabályokhoz (a `match /databases/{database}/documents { … }` blokkon **belül**) add hozzá ezt, majd **Publish**. Enélkül a nyilvános profiloldal nem működik.
 
 ```

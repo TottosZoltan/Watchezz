@@ -158,7 +158,7 @@ const ATABS=[['o','chart','Áttekintés'],['u','people','Felhasználók'],['c','
 const admShell=()=>`<div class="atabs">${ATABS.map(([k,i,l])=>ibtn('atab',i,l,`data-v="${k}"`,S.atab===k?'on':'')).join('')}</div><h3>${ATABS.find(x=>x[0]===S.atab)[2]}</h3><div id="adm"><div class="res sk" style="height:80px"></div></div>`;
 const list=async q=>(await getDocs(q)).docs.map(d=>({id:d.id,...d.data()}));
 const admUserBar=u=>{if(u===S.user.uid)return'';const v=S.badges.has(u),b=S.ad.bans?.has(u);
-  return `<div class="bar">${u!==S.adminUid?ibtn('verify','verify',v?'Kék pipa elvétele':'Kék pipa adása',`data-u="${E(u)}"`,v?'on':'','Pipa'):''}${ibtn('warnu','warn','Figyelmeztetés küldése',`data-u="${E(u)}"`)}${ibtn('banu','ban',b?'Tiltás feloldása':'Fiók felfüggesztése',`data-u="${E(u)}"`,b?'on danger':'danger')}${ibtn('wipeu','trash','Összes tartalmának törlése',`data-u="${E(u)}"`,'danger')}</div>`};
+  return `<div class="bar">${u!==S.adminUid?ibtn('verify','verify',v?'Kék pipa elvétele':'Kék pipa adása',`data-u="${E(u)}"`,v?'on':'','Pipa'):''}${ibtn('warnu','warn','Figyelmeztetés küldése',`data-u="${E(u)}"`)}<button class="chip" data-sec="reset" data-u="${E(u)}">2FA törlése</button>${ibtn('banu','ban',b?'Tiltás feloldása':'Fiók felfüggesztése',`data-u="${E(u)}"`,b?'on danger':'danger')}${ibtn('wipeu','trash','Összes tartalmának törlése',`data-u="${E(u)}"`,'danger')}</div>`};
 function drawUsers(){const el=$('ulist');if(!el||!S.ad.users)return;const t=(S.aq||'').trim().toLowerCase().replace(/^@/,'');
   const l=S.ad.users.filter(u=>((u.name||'')+' '+(u.tag||'')+' '+u.id).toLowerCase().includes(t)&&(S.ufil==='all'||(S.ufil==='ver'?S.badges.has(u.id):S.ad.bans.has(u.id))));
   el.innerHTML=l.slice(0,60).map(u=>`<div class="urow"><button class="uh" data-a="user" data-u="${E(u.id)}">${AV(u.id,40)}<span>${E(u.name||'?')}${vb(u.id)}<small>${u.tag?'@'+E(u.tag):E(u.id)}${u.type==='viewer'?' · néző':''}${S.ad.bans.has(u.id)?' · <b style="color:#e5484d">felfüggesztve</b>':''}</small></span></button>${admUserBar(u.id)}</div>`).join('')+(l.length>60?`<p class="meta">Még ${l.length-60} találat, szűkíts kereséssel.</p>`:'')||'<div class="empty">Nincs találat.</div>'}
@@ -316,5 +316,5 @@ document.addEventListener('click',e=>{const sp=e.target.closest('.sp:not(.on)');
   const a=t.selectionStart,b=t.selectionEnd;if(a===b)return say('Előbb jelöld ki a spoileres részt');
   t.setRangeText('||'+t.value.slice(a,b)+'||',a,b,'end');t.dispatchEvent(new Event('input',{bubbles:true}))},true);
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-keyin]'))return;const m=(prompt('Írd be az azonosító kulcsod:')||'').trim().toLowerCase().match(/^wz-([0-9a-f]{12})-([0-9a-f]{32})$/);
-  if(!m)return say('Hibás kulcs formátum');try{await signInWithEmailAndPassword(auth,m[1]+'@key.watchezz.app',m[2])}catch(x){console.error(x);say('Nem sikerült belépni ezzel a kulccsal')}});
+  if(!m)return say('Hibás kulcs formátum');try{await mfaTry(()=>signInWithEmailAndPassword(auth,m[1]+'@key.watchezz.app',m[2]))}catch(x){console.error(x);say('Nem sikerült belépni ezzel a kulccsal')}});
 

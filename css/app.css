@@ -482,7 +482,8 @@ body.ed{overflow:hidden}body.ed>.toast{z-index:1000}body:has(>#sted){background:
 .chips .sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0}.chips .sw.on{outline:3px solid var(--ink);outline-offset:1px}
 .lgrip{font-size:22px;color:var(--mut);padding:10px 8px;line-height:1}
 /* QR-kód */
-#qrm{position:fixed;inset:0;z-index:60;background:#000b;display:grid;place-items:center;padding:16px;overflow:auto}
+#sec .in{width:min(360px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border-radius:24px;padding:16px;text-align:center}#sec .cta{margin-top:8px}#sec .meta{margin:8px 0}#sec img{background:#fff;border-radius:12px}
+#qrm,#sec{position:fixed;inset:0;z-index:80;background:#000b;display:grid;place-items:center;padding:16px;overflow:auto}
 #qrm .in{width:min(360px,100%);background:var(--card);border-radius:24px;padding:16px;text-align:center}
 #qrm img{width:100%;max-height:52vh;object-fit:contain;border-radius:16px;background:#fff}#qrm .meta{margin:8px 0}#qrm .cta{margin-top:8px}
 .rphs{display:flex;flex-wrap:wrap;gap:8px}.rphs figure{margin:0}.rphs .rph{width:88px;height:88px;object-fit:cover;border-radius:12px;display:block}

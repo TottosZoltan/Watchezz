@@ -1,5 +1,5 @@
-const C='wz-49';
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','config.js','css/app.css','js/app.js','js/app-alap.js','js/app-nezetek.js','js/app-muveletek.js','js/app-indulas.js','js/story.js','js/composer.js','js/sort.js','js/lists.js','js/pub.js','js/qr.js','js/cutout.js','u.html','icon.png']))));
+const C='wz-50';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','config.js','css/app.css','js/app.js','js/app-alap.js','js/app-nezetek.js','js/app-muveletek.js','js/app-indulas.js','js/story.js','js/composer.js','js/sort.js','js/lists.js','js/pub.js','js/sec.js','js/qr.js','js/cutout.js','u.html','icon.png']))));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.pathname.endsWith('version.json')||!(u.origin===location.origin||/gstatic\.com|googleapis\.com\/css|image\.tmdb\.org/.test(u.href)))return;
   e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});

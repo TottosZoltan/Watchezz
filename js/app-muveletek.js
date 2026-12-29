@@ -285,12 +285,12 @@ const online=u=>{const p=S.pf[u]||{};return !S.prof.hideOn&&!p.hideOn&&p.on&&Dat
 const activity=u=>{const p=S.pf[u]||{};if(S.prof.hideOn||p.hideOn||!p.on)return '';const m=Math.round((Date.now()-p.on)/6e4);return m<5?'Most aktív':m<60?m+' perce aktív':m<1440?Math.floor(m/60)+' órája aktív':''};
 const noteOf=u=>{const n=S.pf[u]?.note;return n&&Date.now()-n.at<864e5?n.x:''};
 /* verzió és frissítés. Új kiadásnál: VER itt, v a version.json-ban, C az sw.js-ben */
-const VER='1.16';let NEWV=null;
+const VER='1.17';let NEWV=null;
 const newer=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})>0;
 function updRow(){return NEWV?`<button class="res unr" data-up="1"><span class="updi">↻</span><div style="flex:1;min-width:0"><b>Új verzió érhető el: ${E(NEWV)}</b><br><small>Koppints ide a frissítéshez</small></div><i class="dot"></i></button>`:''}
 async function checkVer(){try{const{v}=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(!newer(v,VER)||v===NEWV)return;NEWV=v;$('nav').classList.add('upd');const el=$('inbox');if(el)el.innerHTML=inboxBody();say('Új verzió érkezett, nézd meg az Üzeneteket')}catch(e){}}
 addEventListener('click',async e=>{if(!e.target.closest('[data-up]'))return;say('Frissítés…');
-  try{const l=['./','index.html','config.js','css/app.css','js/app.js','js/app-alap.js','js/app-nezetek.js','js/app-muveletek.js','js/app-indulas.js','js/composer.js','js/story.js','js/bots.js','js/sort.js','js/lists.js','js/pub.js','js/qr.js','js/cutout.js','u.html','sw.js'];
+  try{const l=['./','index.html','config.js','css/app.css','js/app.js','js/app-alap.js','js/app-nezetek.js','js/app-muveletek.js','js/app-indulas.js','js/composer.js','js/story.js','js/bots.js','js/sort.js','js/lists.js','js/pub.js','js/sec.js','js/qr.js','js/cutout.js','u.html','sw.js'];
     for(const f of l){const r=await fetch(f,{cache:'reload'});if(!r.ok)throw Error(f)}
     await(await navigator.serviceWorker?.getRegistration())?.update();saveNav();location.reload()}catch(x){console.error(x);say('Nem sikerült frissíteni, próbáld újra')}});
 setTimeout(checkVer,3000);setInterval(checkVer,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
@@ -363,12 +363,12 @@ const storyTools=()=>{const d=S.draft;return `<label>Rajz</label><div class="chi
 ${d.stk?`<input data-d="q1" maxlength="80" placeholder="${d.stk==='poll'?'Kérdés (pl. Láttad?)':'Kérdezz bármit…'}" value="${E(d.q1||'')}" style="margin-top:8px">`:''}${d.stk==='poll'?`<div class="row"><input data-d="o1" maxlength="20" placeholder="Igen" value="${E(d.o1||'')}"><input data-d="o2" maxlength="20" placeholder="Nem" value="${E(d.o2||'')}"></div>`:''}
 <label>Ki láthatja?</label><div class="seg">${[[0,'Mindenki'],[1,'★ Közeli barátok']].map(([v,l])=>`<button class="${(d.close?1:0)===v?'on':''}" data-a="aud" data-v="${v}">${l}</button>`).join('')}</div>`};
 const loaded={},lazy=f=>loaded[f]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/'+f+'.js';s.onload=ok;s.onerror=()=>{delete loaded[f];s.remove();say('Nem sikerült betölteni, próbáld újra');no()};document.head.append(s)});
-async function storyEd(){await lazy('story');if($('sted'))return;if(S.cfg.noPost&&!S.admin)return say('A posztolás most szünetel');if(S.prof.type==='viewer')return say('Néző fiókkal nem posztolhatsz');
+async function storyEd(){await lazy('story');if($('sted'))return;if(mfaBlocked())return mfaDialog();if(S.cfg.noPost&&!S.admin)return say('A posztolás most szünetel');if(S.prof.type==='viewer')return say('Néző fiókkal nem posztolhatsz');
   openStory({user:S.user.uid,publish:async o=>{const to=(S.prof.cf||[]).filter(u=>!hidden(u));
     if(o.stk&&!o.q1){alert('Írd be a kérdést');return false}if(o.close&&!to.length){alert('Előbb adj hozzá közeli barátot a Beállításokban');return false}
     await addDoc(collection(db,o.close?'cstories':'stories'),{uid:S.user.uid,a:S.prof.name,tid:0,mt:'movie',t:'',y:'',p:'',g:'',s:0,x:'',img:o.img,fit:'contain',...(o.gs?.length?{gs:o.gs}:{}),...(o.stk==='poll'?{poll:{q:o.q1,a:'Igen',b:'Nem'}}:o.stk==='ask'?{ask:o.q1}:{}),...(o.close?{to,cf:true}:{}),ts:serverTimestamp()});
     await loadStories();render();say('Sztori közzétéve');return true}})}
-async function composer(kind,film,edit){await lazy('composer');if($('cmp'))return;if(S.cfg.noPost&&!S.admin)return say('A posztolás most szünetel');if(S.prof.type==='viewer')return say('Néző fiókkal nem posztolhatsz');
+async function composer(kind,film,edit){await lazy('composer');if($('cmp'))return;if(!edit&&mfaBlocked())return mfaDialog();if(S.cfg.noPost&&!S.admin)return say('A posztolás most szünetel');if(S.prof.type==='viewer')return say('Néző fiókkal nem posztolhatsz');
   const me=S.user.uid;ensurePf([...S.following]);
   openComposer({uid:me,suggest:async()=>(await api('trending/all/week')).results.filter(m=>m.media_type!=='person').map(m=>({...item(m,m.media_type),g:''})),feat:()=>S.feat&&S.featSeen!==undefined&&!seenIt('featSeen',key(S.feat))?S.feat:null,featKey:()=>key(S.feat),dismissFeat:()=>addGone('feat:'+key(S.feat)),me:S.prof.name,say,shrink,stopMus,images:async m=>{const x=await api(`${m.mt||'movie'}/${+m.tid}/images`,'&include_image_language=hu,en,null'),url=(l,w)=>(l||[]).filter(i=>/^\/[\w.-]+$/.test(i.file_path)).map(i=>`https://image.tmdb.org/t/p/w780${i.file_path}${w}`);return{b:url(x.backdrops,'#w'),p:url(x.posters,'')}},preview:u=>{song.src=u;song.play().catch(()=>{})},music:async q=>{if(!PUSH)return[];const r=await fetch(PUSH+'/music?q='+encodeURIComponent(q));if(!r.ok)throw Error(r.status);return r.json()},
     friends:()=>[...S.following].filter(u=>new Set([...S.followers]).has(u)&&!hidden(u)).map(u=>[u,nameOf(u)]),
