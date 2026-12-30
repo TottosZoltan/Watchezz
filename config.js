@@ -1,5 +1,7 @@
 // Nyilvános beállítások (ide titkos kulcs NEM kerülhet)
 window.WZ={
+  APPCHECK:'', // reCAPTCHA v3 site key
+  SHARE:'',    // a watchezz-share worker címe
   PUSH:'https://watchezz-push.tottoszoltan01.workers.dev',
   PASSKEY:'https://watchezz-passkey.tottoszoltan01.workers.dev',
   VAPID:'BDx6phjoUCgT704W0XxNnCzKMopNU96WU5_I1fbc9lY6DD1iZS-gZv8XLhKfM3pA8jhrEEV_Mg49aX1kGQnFHwo',

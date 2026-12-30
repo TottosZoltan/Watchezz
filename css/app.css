@@ -490,3 +490,47 @@ body.ed{overflow:hidden}body.ed>.toast{z-index:1000}body:has(>#sted){background:
 
 .bdrow{display:flex;gap:8px}.bdrow select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 8px}.bdrow select:nth-child(2){flex:1.5}
 .ftabs{margin:0 0 12px}.ftabs button{font-weight:700}
+
+/* bevezető */
+.wz{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--ac) 14%,var(--bg)),var(--bg) 70%);padding:env(safe-area-inset-top,0px) 22px env(safe-area-inset-bottom,0px);overflow:hidden}
+.wz>*{width:100%;max-width:440px;margin-left:auto;margin-right:auto}
+.wz-top{display:grid;grid-template-columns:40px 1fr 40px;gap:12px;align-items:center;padding:14px 0 6px;flex:none}
+.wz-back{width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}.wz-back .ix{width:20px;height:20px}
+.wz-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.wz-bar i{display:block;height:100%;width:var(--to);border-radius:99px;background:linear-gradient(90deg,var(--ac),#8b5cf6);animation:wzBar .7s cubic-bezier(.3,1.3,.4,1) both}
+.wz-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}.wz-c{margin:auto 0;padding:18px 2px}
+.wz-c>*{animation:wzIn .5s cubic-bezier(.2,.9,.3,1.15) both}.wz.rev .wz-c>*{animation-name:wzInRev}
+.wz-c>:nth-child(2){animation-delay:.07s}.wz-c>:nth-child(3){animation-delay:.14s}.wz-c>:nth-child(4){animation-delay:.2s}.wz-c>:nth-child(5){animation-delay:.25s}.wz-c>:nth-child(6){animation-delay:.3s}
+.wz h1{font-size:30px;line-height:1.15;margin:0 0 8px}.wz-p{color:var(--mut);margin:0 0 20px;font-size:16px}.wz-p b{color:var(--ink)}
+.wz-foot{flex:none;padding:8px 0 14px;text-align:center}.wz-foot .cta{margin:0}.wz-link{border:0;background:none;color:var(--mut);padding:10px;margin-top:4px}
+.wz-logo{font:800 56px 'Bricolage Grotesque',sans-serif;text-align:center;margin-bottom:26px}.wz-logo i{font-style:normal;color:var(--ac);display:inline-block;animation:wzBob 2.4s ease-in-out .6s infinite}
+.wz-tag{display:flex;align-items:center;gap:8px}.wz-tag>b{font-size:20px;color:var(--mut)}.wz-tag input{flex:1;min-width:0}
+.wz-list{display:flex;flex-direction:column;gap:10px}
+.wz-list>*{animation:wzIn .45s cubic-bezier(.2,.9,.3,1.2) both}.wz-list>:nth-child(1){animation-delay:.15s}.wz-list>:nth-child(2){animation-delay:.24s}.wz-list>:nth-child(3){animation-delay:.33s}.wz-list>:nth-child(4){animation-delay:.42s}
+.wz-pick,.wz-card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.wz-pick{justify-content:space-between;font-weight:700;font-size:17px}.wz-pick .ix{width:22px;height:22px;opacity:0;transform:scale(0);transition:.3s cubic-bezier(.3,1.8,.5,1);color:var(--ac)}.wz-pick.on .ix{opacity:1;transform:none}
+.wz-pick.on,button.wz-card.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}
+.wz-card>i{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--card))}.wz-card .ix{width:24px;height:24px}.wz-card small{display:block;color:var(--mut)}
+.wz-chips{display:flex;flex-wrap:wrap;gap:10px}.wz-chips .chip{font-size:17px;padding:12px 20px;animation:wzPop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*45ms + .15s)}.wz-chips .chip.on{animation:wzSel .35s cubic-bezier(.3,1.8,.5,1)}
+.wz-demo{margin-bottom:26px}
+.wz-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:12px;text-align:center}.wz-tabs b{position:relative;padding:7px}
+.wz-tabs u{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:color-mix(in srgb,var(--ac) 24%,transparent);animation:wzTab 4s cubic-bezier(.6,0,.3,1) infinite}
+.wz-post{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:8px;animation:wzUp .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*.16s + .2s)}
+.wz-post>i{width:38px;height:38px;border-radius:50%;flex:none;background:linear-gradient(140deg,hsl(calc(var(--i)*90 + 200) 75% 62%),hsl(calc(var(--i)*90 + 250) 65% 45%))}.wz-post span{flex:1}.wz-post em{display:block;height:8px;border-radius:9px;background:var(--line);margin:5px 0;width:90%}.wz-post em+em{width:55%}.wz-post s{text-decoration:none;color:#f5a524;font-size:13px}
+.wz-ok{position:relative;width:130px;height:130px;margin:0 auto 26px}.wz-ok svg{width:100%;height:100%;fill:none;stroke:var(--ac);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.wz-ok circle{stroke-dasharray:277;animation:wzDraw .7s ease-out both}.wz-ok path{stroke-dasharray:70;animation:wzDraw .4s ease-out .6s both}
+.wz-ok i{position:absolute;left:61px;top:61px;width:8px;height:12px;border-radius:2px;background:hsl(var(--h) 80% 58%);opacity:0;animation:wzBoom 1s cubic-bezier(.1,.7,.3,1) .85s both}
+.wz-ok~h1,.wz-ok~.wz-p{text-align:center}
+@keyframes wzBar{from{width:var(--from)}to{width:var(--to)}}
+@keyframes wzIn{from{opacity:0;transform:translateX(34px)}}@keyframes wzInRev{from{opacity:0;transform:translateX(-34px)}}
+@keyframes wzUp{from{opacity:0;transform:translateY(26px) scale(.96)}}
+@keyframes wzPop{from{opacity:0;transform:scale(.6)}}@keyframes wzSel{50%{transform:scale(1.14)}}
+@keyframes wzBob{50%{transform:translateY(-6px)}}
+@keyframes wzTab{0%,40%{transform:none}50%,90%{transform:translateX(100%)}}
+@keyframes wzDraw{from{stroke-dashoffset:277}}
+@keyframes wzBoom{0%{opacity:1;transform:rotate(var(--a)) translateY(-20px)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d) - 30px)) rotate(220deg)}}
+.wz-ok path{animation-name:wzDrawP}@keyframes wzDrawP{from{stroke-dashoffset:70}}
+html.noanim .wz *{animation:none!important;transition:none!important}html.noanim .wz-ok i{display:none}
+@media (prefers-reduced-motion:reduce){.wz *{animation:none!important;transition:none!important}.wz-ok i{display:none}}
+
+.px-st{position:absolute;right:12px;bottom:90px;z-index:20}.px-set .chip{margin:0 6px 6px 0}
+.p2{position:fixed;inset:0;z-index:60;overflow:auto;background:Canvas;color:CanvasText;padding:calc(env(safe-area-inset-top) + 12px) 16px 40px}.p2 .chip{margin:0 6px 6px 0}.toast{z-index:70}

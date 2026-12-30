@@ -138,6 +138,7 @@ function goBack(){if(HS.length)return history.back();if(S.sheet||PG.length||S.su
 // a teljes képernyős rétegeket (menü, sztori, szerkesztők) a telefon vissza gombja először ezeket zárja
 function closeOverlay(){const q=$('qm');if(q){q.remove();if(q.dataset.story!==undefined&&S.story)drawStory();return true}
   if($('crop')){$('crop').remove();return true}
+  const wb=document.querySelector('#app .wz [data-wz=back]');if(wb&&!$('sec')){wb.click();return true}
   if($('qrm')){$('qrm').remove();return true}
   if($('sec')){$('sec').remove();return true}
   const adj=document.querySelector('#adj [data-k=adjok]');if(adj){adj.click();return true}
@@ -286,37 +287,39 @@ const HONAP=['január','február','március','április','május','június','júl
 const SEXES=[['f','Nő'],['m','Férfi'],['x','Nem adom meg']];
 const demoNeed=()=>!!S.prof&&(!S.prof.bd||!S.prof.sex);
 const demoState=()=>{if(S.demo?.uid!==S.user.uid){const[y,m,d]=(S.prof.bd||'').split('-');S.demo={uid:S.user.uid,y:y||'',m:+m||'',d:+d||'',sex:S.prof.sex||''}}return S.demo};
-function demoFields(){const s=demoState(),Y=new Date().getFullYear(),
+function demoBirth(){const s=demoState(),Y=new Date().getFullYear(),
   sel=(k,h,list)=>`<select data-bd="${k}" aria-label="${h}"><option value="">${h}</option>${list.map(([v,t])=>`<option value="${v}" ${String(s[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
-  return `<label>Születési dátum</label><div class="bdrow">${sel('y','Év',Array.from({length:101},(_,i)=>[Y-i,Y-i]))}${sel('m','Hónap',HONAP.map((h,i)=>[i+1,h]))}${sel('d','Nap',Array.from({length:31},(_,i)=>[i+1,i+1]))}</div>
+  return `<div class="bdrow">${sel('y','Év',Array.from({length:101},(_,i)=>[Y-i,Y-i]))}${sel('m','Hónap',HONAP.map((h,i)=>[i+1,h]))}${sel('d','Nap',Array.from({length:31},(_,i)=>[i+1,i+1]))}</div>`}
+function demoFields(){const s=demoState();
+  return `<label>Születési dátum</label>${demoBirth()}
 <label>Nem</label><div class="seg">${SEXES.map(([v,t])=>`<button class="${s.sex===v?'on':''}" data-a="sex" data-v="${v}">${t}</button>`).join('')}</div><p class="meta">Más nem látja. A feed személyre szabásához használjuk.</p>`}
-/* ellenőrzés és beírás a profilba; hiba esetén false */
-function demoTake(){const s=demoState(),d=new Date(+s.y,s.m-1,+s.d);
+/* a dátum ellenőrzése; hibánál hamis */
+function demoDate(){const s=demoState(),d=new Date(+s.y,s.m-1,+s.d);
   if(!s.y||!s.m||!s.d)return say('Add meg a születési dátumod'),false;
   if(d.getMonth()!==s.m-1||d>new Date())return say('Ilyen dátum nincs, ellenőrizd a napot'),false;
+  return true}
+/* ellenőrzés és beírás a profilba; hiba esetén false */
+function demoTake(){const s=demoState();
+  if(!demoDate())return false;
+  if(S.wz?.mode==='new'&&new Date(s.y+16,s.m-1,s.d)>new Date())return say('A Watchezz 16 éves kortól használható'),false;
   if(!s.sex)return say('Válaszd ki a nemed (vagy a „Nem adom meg” lehetőséget)'),false;
   S.prof.bd=`${s.y}-${String(s.m).padStart(2,'0')}-${String(s.d).padStart(2,'0')}`;S.prof.sex=s.sex;return true}
 addEventListener('change',e=>{const k=e.target.dataset?.bd;if(k&&S.user)demoState()[k]=e.target.value});
 
 const V={
-demo:()=>`<div class="top"><h1>Még két adat</h1></div><p class="sub">Ezekből pontosabban tudjuk összeállítani a feededet. Egyszer kell megadni, a Beállításokban később módosíthatod.</p>${demoFields()}<button class="cta" data-a="demosave">Mentés</button><button class="ghost" style="margin-top:14px;width:100%" data-a="out">Kilépés</button>`,
 reel:()=>`<div id="reel">${feed().filter(r=>r.kind!=='post').map(r=>slide(nm(r))).join('')||'<section class="slide"><div class="empty">Még nincs kritika.</div></section>'}${S.more?'<button class="cta" data-a="more">Több betöltése</button>':''}</div>`,
 disc:()=>`<div class="sbar">${ico('search')}<input id="sq" type="search" placeholder="Film, sorozat vagy ember…" autocomplete="off" value="${E(S.sq||'')}"></div><div id="sres"></div><div id="dwrap" ${S.sq?'hidden':''}><div class="filt"><button class="chip ${S.typ?'on':''}" data-typ="1">${{movie:'Filmek',tv:'Sorozatok'}[S.typ]||'Film + sorozat'} ▾</button><button class="chip ${S.onlyMine?'on':''}" data-a="mine">Nálam elérhető</button>${Object.keys(MOOD).map(k=>`<button class="chip ${S.mood===k?'on':''}" data-a="mood" data-v="${k}">${k}</button>`).join('')}</div>${featBub()}<div id="disc"></div></div>`,
-list:()=>{const xb=`<div class="chips top2"><button class="chip" data-a="extra" data-v="pick">🎲 Mit nézzek ma?</button><button class="chip" data-both="1">🤝 Közös</button><details class="more"><summary class="chip" aria-label="További funkciók">⋯</summary><div><button class="chip" data-a="extra" data-v="quiz">🖼️ Napi kvíz</button><button class="chip" data-a="extra" data-v="week">📊 Heti összefoglaló</button><button class="chip" data-a="extra" data-v="imp">📥 Import</button><button class="chip" data-a="extra" data-v="night">🍿 Filmest</button><button class="chip" data-a="extra" data-v="rem">🔔 Premierek</button><button class="chip" data-a="extra" data-v="groups">👥 Csoportok</button><button class="chip" data-a="extra" data-v="rec">🎯 Ajánlom neki</button><button class="chip" data-a="extra" data-v="cine">🎟️ Mozipartner</button><button class="chip" data-sec="menu">🔐 Biztonság</button></div></details></div>`,all=Object.entries(S.prof.wl||{}),sec=st=>all.filter(([,w])=>w.st===st).sort((a,b)=>b[1].d-a[1].d);
+list:()=>{const xb=`<div class="chips top2"><button class="chip" data-a="extra" data-v="pick">🎲 Mit nézzek ma?</button><button class="chip" data-both="1">🤝 Közös</button><details class="more"><summary class="chip" aria-label="További funkciók">⋯</summary><div><button class="chip" data-a="extra" data-v="quiz">🖼️ Napi kvíz</button><button class="chip" data-a="extra" data-v="week">📊 Heti összefoglaló</button><button class="chip" data-a="extra" data-v="imp">📥 Import</button><button class="chip" data-a="extra" data-v="night">🍿 Filmest</button><button class="chip" data-a="extra" data-v="rem">🔔 Premierek</button><button class="chip" data-a="extra" data-v="groups">👥 Csoportok</button><button class="chip" data-a="extra" data-v="rec">🎯 Ajánlom neki</button><button class="chip" data-a="extra" data-v="cine">🎟️ Mozipartner</button>${S.cfg.mfa||S.admin||factors().length?'<button class="chip" data-sec="menu">🔐 Biztonság</button>':''}</div></details></div>`,all=Object.entries(S.prof.wl||{}),sec=st=>all.filter(([,w])=>w.st===st).sort((a,b)=>b[1].d-a[1].d);
   const row=([k,w])=>`<div class="res ${w.st==='seen'?'stub':''}">${poster(w)}<div style="flex:1" data-a="title" data-v="${k}"><b>${E(w.t)}</b><br><small class="soon" data-k="${k}"></small><br><small>${w.st==='seen'?'Megnézve '+new Date(w.d).toLocaleDateString('hu-HU'):E(w.y)}</small>${w.mt==='tv'&&w.st==='want'?`<div><button class="ghost" data-a="ep" data-v="${k}">${w.s||1}. évad ${w.ep||0}. rész +1</button> <button class="ghost" data-a="season" data-v="${k}">Új évad</button></div>`:''}</div><button class="del" data-a="wlx" data-v="${k}" aria-label="Törlés">✕</button></div>`;
   const want=sec('want'),seen=sec('seen');
   return `${xb}${want.length>1?'<button class="cta" data-a="spin">Mit nézzek ma este?</button>':''}<label>Megnézném (${want.length})</label>${want.map(row).join('')||'<div class="empty">Nyiss meg egy kritikát a feedben, és koppints a „Megnézném” gombra.</div>'}<label>Jegygyűjtemény (${seen.length})</label>${seen.map(row).join('')||'<div class="empty">A megnézett címekből itt lesznek mozijegyek.</div>'}`},
 load:()=>skel(),
 login:()=>`<div class="login"><h1>Watch<i>ezz</i></h1><p class="sub">Filmek és sorozatok, ahogy a haverod mesélné.</p>
 <button class="cta alt" data-a="google">Belépés Google-lel</button>
-${pkOk()?(pkPrepare(),'<button class="cta alt" data-sec="pk">🔑 Belépés jelkulccsal</button>'):''}
-<label>E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email">
-<label>Jelszó</label><input id="pw" type="password" autocomplete="${S.mode==='in'?'current-password':'new-password'}">
-<button class="cta" data-a="email">${S.mode==='in'?'Belépés':'Regisztráció'}</button><p class="meta">A használattal elfogadod a <a href="feltetelek.html">feltételeket</a> és az <a href="privacy.html">adatkezelést</a>.</p>
+<form class="lf"><label>E-mail</label><input id="em" name="username" type="email" autocomplete="username" inputmode="email">
+<label>Jelszó</label><input id="pw" name="password" type="password" autocomplete="${S.mode==='in'?'current-password':'new-password'}">
+<button class="cta" data-a="email">${S.mode==='in'?'Belépés':'Regisztráció'}</button></form><p class="meta">A használattal elfogadod a <a href="feltetelek.html">feltételeket</a> és az <a href="privacy.html">adatkezelést</a>.</p>
 ${accs().filter(x=>x.slot!==SLOT).map(x=>`<button class="cta alt" data-a="switch" data-u="${E(x.slot)}">Vissza: ${E(x.name)}</button>`).join('')}<button class="ghost" style="margin-top:14px;width:100%" data-a="mode">${S.mode==='in'?'Nincs fiókod? Regisztrálj':'Van fiókod? Lépj be'}</button><button class="del" data-a="reset">Elfelejtett jelszó</button> · <button class="del" data-keyin>Régi azonosító kulcs</button> · <a href="privacy.html">Adatvédelem</a></div>`,
-ob:()=>`<div class="top"><h1>Fiókod beállítása</h1></div><label>Név</label><input id="nm" maxlength="24" value="${E(S.prof.name)}"><label>Tag (egyedi)</label><input id="tagin" maxlength="20" placeholder="pl. filmes.zoli" autocapitalize="none" autocomplete="off" value="${E(S.tagDraft??S.prof.tag??'')}">${demoFields()}<label>Fiók típusa</label>${typeSeg()}<h3 style="margin-top:18px">Mit nézel szívesen?</h3><p class="sub">Ebből állítjuk össze a feedet. Néha becsempészünk valami mást is.</p>
-<div class="chips">${GEN.map(g=>`<button class="chip ${S.prof.genres.includes(g)?'on':''}" data-a="pg" data-v="${g}">${g}</button>`).join('')}</div>
-<button class="cta" data-a="obdone">${S.prof.genres.length?'Mehet a feed':'Kihagyom'}</button>`,
 dm:()=>`<div id="inbox">${inboxBody()}</div>`,
 banned:()=>gate('ban','A fiókodat felfüggesztettük',S.banned?.why||'Ha szerinted tévedés történt, írj az üzemeltetőnek.'),
 maint:()=>gate('set','Karbantartás','Hamarosan visszajövünk. Nézz vissza kicsit később!'),
@@ -351,6 +354,7 @@ ${[['mood','Állapot (pl. 🍿 maratonozom)',40],['link','Weboldal vagy közöss
 `},
 set:()=>{const p=S.prof;return `${S.admin?`<label>Személyre szabás</label><div class="chips">${swRow('ac','Kiemelőszín')}${swRow('pbg','Profil háttér')}<select data-ui="font"><option value="">Alap betű</option>${['serif','monospace','cursive'].map(f=>`<option ${ui().font===f?'selected':''}>${f}</option>`).join('')}</select><button class="chip" data-ui="reset">Alaphelyzet</button><button class="chip on" data-ui="save">Mentés</button></div>`:''}${ownRow()}${animRow()}
 <div class="box"><h3>Személyes adatok</h3>${demoFields()}<button class="cta alt" data-a="demoset">Adatok mentése</button></div>
+${pwBox()}
 <label>Téma</label><div class="seg">${[['auto','Auto'],['light','Világos'],['dark','Sötét']].map(([v,l])=>`<button class="${p.theme===v?'on':''}" data-a="th" data-v="${v}">${l}</button>`).join('')}</div>
 <button class="cta alt" data-a="closef">★ Közeli barátok (${(p.cf||[]).length})</button><label>Kedvelések száma a kritikáimnál</label><div class="seg">${[[0,'Látszik'],[1,'Rejtve']].map(([v,l])=>`<button class="${(p.nolc?1:0)===v?'on':''}" data-a="nolc" data-v="${v}">${l}</button>`).join('')}</div><label>Aktív állapot</label><div class="seg">${[[0,'Látszik'],[1,'Rejtve']].map(([v,l])=>`<button class="${(p.hideOn?1:0)===v?'on':''}" data-a="hideon" data-v="${v}">${l}</button>`).join('')}</div>${p.hid?.length?`<button class="cta alt" data-a="unhide">Elrejtett kritikák visszaállítása (${p.hid.length})</button>`:''}
 ${[['muted','Elnémítottak','mute'],['blocked','Letiltottak','block']].map(([k,l,a])=>p[k]?.length?`<label>${l}</label>${p[k].map(u=>`<div class="res"><span style="flex:1">${E(S.pf[u]?.name||'Felhasználó')}</span><button class="ghost" data-a="${a}" data-u="${E(u)}">Feloldás</button></div>`).join('')}`:'').join('')}<label>Előfizetéseim (forrás: JustWatch)</label><div class="chips" id="prov">Betöltés…</div><label>Fiók típusa</label>${typeSeg()}<label>Fiók</label><div class="meta">${E(S.user.email||'')}</div><button class="cta alt" data-a="accounts">Fiókváltás és új fiók</button><button class="cta alt" data-a="pwmail">Jelszó módosítása e-mailben</button>${S.admin?'<button class="cta alt" data-a="sub" data-v="adm">Admin</button>':''}<button class="cta alt" data-a="out">Kilépés ebből a fiókból</button><p class="meta">Felhasználói azonosító: <button class="del" data-a="copyuid">${E(S.user.uid)} ${ico('copy')}</button></p><p><a href="privacy.html">Adatvédelem</a> · <button class="del" data-a="wipe">Fiók törlése</button></p><div class="chips top2"><button class="chip" data-inv="1">💌 Barátok meghívása</button><details class="more"><summary class="chip" aria-label="További lehetőségek">⋯</summary><div><a class="chip" href="feltetelek.html">Feltételek</a><a class="chip" href="torles.html">Fióktörlés weben</a></div></details></div><p class="ver">Watchezz ${VER}</p>`},
@@ -363,14 +367,14 @@ function render(){[...(S.reviews||[]),...Object.values(S.extra||{})].forEach(nm)
   if(p){p.theme==='light'||p.theme==='dark'?r.setAttribute('data-theme',p.theme):r.removeAttribute('data-theme');applyUi()}
   r.classList.toggle('noanim',!S.anim);
   let v='load';
-  if(S.ready)v=!S.user?'login':S.banned&&!S.admin?'banned':S.cfg.maint&&!S.admin?'maint':(!p||!p.done||!p.tag)?'ob':demoNeed()?'demo':(S.tab==='me'&&S.sub?(S.sub==='adm'&&!S.admin?'me':S.sub):S.tab);
+  if(S.ready)v=!S.user?'login':S.banned&&!S.admin?'banned':S.cfg.maint&&!S.admin?'maint':(!p||!p.done||!p.tag)?'ob':demoNeed()||wzOpen()?'demo':(S.tab==='me'&&S.sub?(S.sub==='adm'&&!S.admin?'me':S.sub):S.tab);
   if(v==='banned'||v==='maint'){PG=[];S.sheet=null;S.story=null;$('pg').innerHTML='';$('sv').innerHTML='';document.body.classList.remove('chat')}
   a.className=p&&p.dense?'dense':'';
   const rs=$('reel')?.scrollTop||0;
   const sc=document.querySelector('#app .ovw')?.scrollTop||0,sid=a.dataset.sheet,prev=a.dataset.v,view=v+(v==='me'?S.ptab:'');if(prev)Y[prev]=scrollY;
   if(a.dataset.view!==view){a.dataset.view=view;a.classList.add('enter');clearTimeout(S.et);S.et=setTimeout(()=>a.classList.remove('enter'),900)}
   else a.classList.toggle('enter',false);
-  a.innerHTML=V[v]();a.dataset.v=v;if(v==='reel'){$('reel').scrollTop=rs||S.rs||0;backdrops()}if(v==='me'&&S.ptab==='list')setTimeout(soon);if(v==='disc'){setTimeout(disc);if(S.sq)setTimeout(search)}if(v==='up')setTimeout(loadTrend);if(v==='set')setTimeout(loadProv);if(v==='adm')setTimeout(drawAdm);if(v==='dm')ensurePf([S.user.uid,...S.following,...S.chats.map(peer)]).then(()=>{const el=$('inbox');if(el)el.innerHTML=inboxBody()});a.dataset.sheet=S.sheet||'';if(prev!==v)requestAnimationFrame(()=>scrollTo(0,Y[v]||0));
+  if(!wzKeep(v))a.innerHTML=V[v]();a.dataset.v=v;if(v==='reel'){$('reel').scrollTop=rs||S.rs||0;backdrops()}if(v==='me'&&S.ptab==='list')setTimeout(soon);if(v==='disc'){setTimeout(disc);if(S.sq)setTimeout(search)}if(v==='up')setTimeout(loadTrend);if(v==='set')setTimeout(loadProv);if(v==='adm')setTimeout(drawAdm);if(v==='dm')ensurePf([S.user.uid,...S.following,...S.chats.map(peer)]).then(()=>{const el=$('inbox');if(el)el.innerHTML=inboxBody()});a.dataset.sheet=S.sheet||'';if(prev!==v)requestAnimationFrame(()=>scrollTo(0,Y[v]||0));
   drawHead(v);drawNav(v);
   if(S.sheet&&S.user){const r=R(S.sheet);if(r){a.insertAdjacentHTML('beforeend',sheetHTML(r));if(sid===S.sheet){const o=a.querySelector('.ovw');o.style.animation='none';o.scrollTop=sc}info(r)}else S.sheet=null}
   document.body.style.overflow=S.sheet?'hidden':'';watchCm();
@@ -503,7 +507,7 @@ document.addEventListener('click',async e=>{
   if(a==='save'){const r=R(b.dataset.id),k=key(r),w=P.wl||(P.wl={});if(w[k]?.st==='seen')return say('Ezt már láttad');
     if(w[k])delete w[k];else w[k]={tid:r.tid,mt:r.mt||'movie',t:r.t,y:r.y||'',p:r.p||'',g:r.g,st:'want',d:Date.now()};
     document.querySelectorAll('.slide').forEach(x=>{const o=R(x.dataset.id);if(o&&key(o)===k&&x.querySelector('[data-a=save]'))x.querySelector('[data-a=save]').classList.toggle('on',!!w[k])});say(w[k]?'Elmentve későbbre':'Kivettük a listádból');return saveWl()}
-  if(a==='share'){const r=S.reviews.find(x=>x.id===b.dataset.id),url=location.origin+location.pathname+'#'+key(r);
+  if(a==='share'){const r=S.reviews.find(x=>x.id===b.dataset.id),url=window.WZ.SHARE&&r?window.WZ.SHARE+'?'+new URLSearchParams({h:key(r),t:r.t+' – '+r.a,d:r.spoil?'Spoileres kritika':(r.x||'').slice(0,150),p:r.p||''}):location.origin+location.pathname+'#'+key(r);
     try{if(navigator.share)await navigator.share({title:r.t,text:`${r.t} – ${r.a}: ${stars(r.s)}`,url});else{await navigator.clipboard.writeText(url);say('Link másolva')}}catch(x){if(x.name!=='AbortError')say('A megosztás nem sikerült')}return}
   if(a==='sheet'){if(S.sheet===b.dataset.id&&!PG.length)return;remember();closePages();S.sheet=b.dataset.id;ensurePf(S.reviews.filter(r=>r.id===S.sheet).map(r=>r.uid)).then(()=>S.sheet&&render());return render()}
   if(a==='sclose')return goBack();
@@ -517,7 +521,7 @@ document.addEventListener('click',async e=>{
   if(a==='google'){const gp=new GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});await mfaTry(()=>signInWithPopup(auth,gp));return}
   if(a==='mode'){S.mode=S.mode==='in'?'up':'in';return render()}
   if(a==='email'){const em=$('em').value.trim(),pw=$('pw').value;if(!em||!pw)return say('Add meg az e-mailt és a jelszót');
-    await mfaTry(()=>(S.mode==='in'?signInWithEmailAndPassword:createUserWithEmailAndPassword)(auth,em,pw));return}
+    await mfaTry(()=>(S.mode==='in'?signInWithEmailAndPassword:createUserWithEmailAndPassword)(auth,em,pw));pwStore(em,pw);return}
   if(a==='out'){HS=[];const rest=accs().filter(x=>x.slot!==SLOT);put('wzacc',rest);await signOut(auth);S.tab='feed';S.sub='';if(rest[0])switchTo(rest[0].slot);return}
   if(a==='accounts')return accSheet();
   if(a==='switch')return switchTo(b.dataset.u);
@@ -571,8 +575,6 @@ document.addEventListener('click',async e=>{
   if(a==='ftab'){if(S.ftab!==v){S.ftab=v;put('wz_ftab',v);render()}scrollTo(0,0);return}
   if(a==='sex'){demoState().sex=v;return render()}
   if(a==='demoset'){if(demoTake()){seed=seed0=Date.now();await saveProf();say('Mentve')}return}
-  if(a==='demosave'){if(!demoTake())return;seed=seed0=Date.now();await saveProf();render();const h=location.hash.match(/^#(movie|tv)(\d+)$/),w=location.hash.match(/^#u=([\w-]+)$/);if(h)openPg(titlePg(h[1],+h[2]));else if(w)openPg(userPg(w[1]));return}
-  if(a==='obdone'){if(!demoTake())return;if(!await claimTag(S.tagDraft??P.tag))return;P.done=true;seed=seed0=Date.now();saveProf();return render()}
   if(a==='th'){P.theme=v;saveProf();return render()}
   if(a==='ac'){P.ac=v;saveProf();return render()}
   if(a==='dn'){P.dense=v==='1';saveProf();return render()}

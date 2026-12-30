@@ -1,1 +1,30 @@
-{"name":"Watchezz","short_name":"Watchezz","start_url":"./","display":"standalone","background_color":"#15121b","theme_color":"#2f6bff","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{
+ "name": "Watchezz",
+ "short_name": "Watchezz",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#15121b",
+ "theme_color": "#2f6bff",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Új kritika",
+   "url": "./?new=1"
+  }
+ ],
+ "share_target": {
+  "action": "./",
+  "method": "GET",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url"
+  }
+ }
+}

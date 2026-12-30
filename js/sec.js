@@ -1,5 +1,4 @@
-/* Belépés és biztonság: jelkulcs (passkey) és kétlépcsős megerősítés (hitelesítő alkalmazás).
-   A jelkulcsot a telefon vagy a jelszókezelő őrzi, az app nem látja a titkos felét. */
+/* Belépés és biztonság: jelszó mentése és kétlépcsős megerősítés (hitelesítő alkalmazás). */
 const PKURL=()=>window.WZ?.PASSKEY||'';
 const pkOk=()=>!!(PKURL()&&window.PublicKeyCredential);
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -7,18 +6,23 @@ const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c
 async function pkCall(path,body={}){const r=await fetch(PKURL()+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   const o=await r.json().catch(()=>({}));if(!r.ok)throw Error(o.error||'A szolgáltatás nem elérhető');return o}
 const tok=()=>S.user.getIdToken();
-/* a belépőképernyőn előre lekérjük a kihívást, hogy a koppintásra azonnal nyíljon a jelszókezelő */
-let pkNext=null,pkAt=0;
-const pkPrepare=()=>{if(!pkOk()||Date.now()-pkAt<2e5)return pkNext;pkAt=Date.now();pkNext=pkCall('/login/options');pkNext.catch(()=>pkAt=0);return pkNext};
-async function pkLogin(){try{const o=await pkPrepare();pkAt=0;
-    const c=await navigator.credentials.get({publicKey:{challenge:unb64u(o.challenge),rpId:o.rpId,userVerification:'required'}}),r=c.response;
-    const{token}=await pkCall('/login/verify',{id:c.id,clientDataJSON:b64u(r.clientDataJSON),authData:b64u(r.authenticatorData),signature:b64u(r.signature)});
-    await signInWithCustomToken(auth,token)}catch(e){pkAt=0;if(e.name!=='NotAllowedError'){console.error(e);say(e.message||'Nem sikerült belépni')}}}
-async function pkAdd(){const o=await pkCall('/reg/options',{token:await tok()});
-  const c=await navigator.credentials.create({publicKey:{challenge:unb64u(o.challenge),rp:o.rp,user:{...o.user,id:unb64u(o.user.id)},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-    authenticatorSelection:{residentKey:'required',requireResidentKey:true,userVerification:'required'},excludeCredentials:o.exclude.map(id=>({type:'public-key',id:unb64u(id)}))}}),r=c.response;
-  const ua=navigator.userAgent,label=(/iPhone|iPad/.test(ua)?'iPhone/iPad':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'Eszköz')+' · '+new Date().toLocaleDateString('hu-HU');
-  await pkCall('/reg/verify',{token:await tok(),label,id:c.id,alg:r.getPublicKeyAlgorithm(),publicKey:b64u(r.getPublicKey()),authData:b64u(r.getAuthenticatorData()),clientDataJSON:b64u(r.clientDataJSON)})}
+/* jelszó mentése: a jelszót a telefon vagy a jelszókezelő őrzi, és egy koppintással kitölti */
+async function pwStore(id,password){try{if(window.PasswordCredential)await navigator.credentials.store(new PasswordCredential({id,password}))}catch(e){console.warn(e)}}
+const hasPw=()=>!!S.user?.providerData?.some(p=>p.providerId==='password');
+function pwBox(){const m=S.user?.email||'';if(!m||m.endsWith('@key.watchezz.app'))return'';const h=hasPw();
+  return `<form class="box pwf"><h3>Jelszó mentése</h3><p class="meta">${h?'Írd be a jelszavad, és mentsd a jelszókezelőbe.':'Adj meg egy jelszót: ezzel e-maillel is be tudsz lépni, a jelszókezelőd pedig kitölti helyetted.'}</p>
+<input name="username" type="email" autocomplete="username" value="${E(m)}" readonly aria-label="E-mail">
+<input name="password" type="password" minlength="6" autocomplete="${h?'current-password':'new-password'}" placeholder="${h?'Jelszavad':'Új jelszó (legalább 6 karakter)'}" style="margin-top:8px" aria-label="Jelszó">
+<button class="cta alt">Jelszó mentése</button></form>`}
+const PWERR={'auth/wrong-password':'Nem ez a jelszavad','auth/invalid-credential':'Nem ez a jelszavad','auth/weak-password':'Túl gyenge jelszó, legyen hosszabb','auth/requires-recent-login':'Ehhez előbb lépj ki, majd lépj be újra','auth/email-already-in-use':'Ehhez az e-mailhez már tartozik másik fiók','auth/too-many-requests':'Túl sok próbálkozás, várj egy kicsit'};
+document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.lf,.pwf'))return;e.preventDefault();if(!f.matches('.pwf'))return;
+  const id=f.username.value,pw=f.password.value,btn=f.querySelector('button');if(pw.length<6)return say('Legalább 6 karakter kell');btn.disabled=true;
+  try{const c=EmailAuthProvider.credential(id,pw);
+    if(hasPw())await reauthenticateWithCredential(auth.currentUser,c).catch(x=>{if(x.code!=='auth/multi-factor-auth-required')throw x});
+    else await linkWithCredential(auth.currentUser,c);
+    await pwStore(id,pw);say('Kész. Ha a telefon felajánlja, koppints a mentésre.');render()}
+  catch(x){console.error(x);say(PWERR[x.code]||'Nem sikerült menteni')}btn.disabled=false});
+
 const pkForget=async()=>{if(PKURL())try{await pkCall('/del',{token:await tok(),id:'*'})}catch(e){console.error(e)}};
 
 /* kis ablak a fentiekhez */
@@ -59,18 +63,16 @@ async function mfaSetup(){const u=auth.currentUser;await u.reload();
     await multiFactor(u).enroll(TotpMultiFactorGenerator.assertionForEnrollment(secret,code()),'Hitelesítő alkalmazás');$('sec').remove();say('A kétlépcsős belépés bekapcsolva')})}
 
 /* a beállításokból nyíló ablak */
-async function secMenu(){let keys=[],err='';if(PKURL())try{keys=(await pkCall('/list',{token:await tok()})).keys}catch(e){err=e.message}
+async function secMenu(){
   const f=factors(),two=S.cfg?.mfa,adm=S.admin&&PKURL();
-  secBox(`<h3>Belépés és biztonság</h3><label>Jelkulcs (egy érintéses belépés)</label>${pkOk()?`${keys.map(k=>`<div class="res"><div style="flex:1;text-align:left">🔑 ${E(k.label)}</div><button class="del" data-s="del:${E(k.id)}" aria-label="Törlés">✕</button></div>`).join('')}${err?`<p class="meta">${E(err)}</p>`:''}<button class="cta" data-s="add">Jelkulcs mentése</button><p class="meta">A telefonod vagy jelszókezelőd őrzi, neked semmit nem kell megjegyezni.</p>`:'<p class="meta">Itt még nem elérhető.</p>'}
+  secBox(`<h3>Belépés és biztonság</h3>
     ${f.length||two||adm?'<label>Kétlépcsős megerősítés</label>':''}${f.length?'<p class="meta">✓ Bekapcsolva</p><button class="cta alt" data-s="off">Kikapcsolás</button>':two?'<button class="cta alt" data-s="on">Bekapcsolás</button>':adm?'<p class="meta">Félretéve (lásd egyeb/KESOBB.txt).</p>':''}
     ${adm?`<button class="cta alt" data-s="adm">${two?'Admin: kétlépcsős követelmény leállítása':'Admin: kétlépcsős bevezetése mindenkinek'}</button>`:''}<button class="cta alt" data-s="x">Bezárás</button>`,async s=>{
     if(s==='x')return $('sec').remove();
-    if(s==='add'){await pkAdd();say('Jelkulcs elmentve');return secMenu()}
-    if(s.startsWith('del:')){if(!confirm('Törlöd ezt a jelkulcsot?'))return;await pkCall('/del',{token:await tok(),id:s.slice(4)});return secMenu()}
     if(s==='on')return mfaSetup();
     if(s==='off'){if(!confirm('Kikapcsolod a kétlépcsős belépést?'))return;await multiFactor(auth.currentUser).unenroll(factors()[0]);return secMenu()}
     if(s==='adm'){if(!two)await pkCall('/enable-totp',{token:await tok()});await setDoc(doc(db,'config','app'),{mfa:!two},{merge:true});S.cfg={...S.cfg,mfa:!two};say(two?'Leállítva':'Bevezetve');return secMenu()}})}
 /* admin: elveszett hitelesítő alkalmazás */
 async function mfaReset(uid){if(!confirm('Törlöd ennek a felhasználónak a kétlépcsős beállítását? Csak akkor tedd, ha biztosan ő kérte.'))return;
   try{await pkCall('/reset-mfa',{token:await tok(),uid});say('Törölve')}catch(e){say(e.message)}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;const a=b.dataset.sec;if(a==='menu')secMenu();else if(a==='pk')pkLogin();else if(a==='reset')mfaReset(b.dataset.u)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;const a=b.dataset.sec;if(a==='menu')secMenu();else if(a==='reset')mfaReset(b.dataset.u)});
