@@ -518,7 +518,7 @@ document.addEventListener('click',async e=>{
   if(a==='sn')return nextStory();
   if(a==='sp'){if(S.story&&S.story.i>0){S.story.i--;drawStory()}return}
   if(a==='sdel'){const r=S.story.list[S.story.i];if(!confirm('Törlöd a sztorit?'))return;clearTimeout(S.stm);await deleteDoc(doc(db,r.cf?'cstories':'stories',r.id));S.pubSt=S.pubSt.filter(x=>x.id!==r.id);S.stories=S.stories.filter(x=>x.id!==r.id);S.story.list=S.story.list.filter(x=>x.id!==r.id);if(!S.story.list.length)return closeStory();S.story.i=Math.min(S.story.i,S.story.list.length-1);return drawStory()}
-  if(a==='google'){const gp=new GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});await mfaTry(()=>signInWithPopup(auth,gp));return}
+  if(a==='google'){if(window.WZ.GCID&&(matchMedia('(pointer:coarse)').matches||navigator.standalone))return googleRedirect();const gp=new GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});await mfaTry(()=>signInWithPopup(auth,gp));return}
   if(a==='mode'){S.mode=S.mode==='in'?'up':'in';return render()}
   if(a==='email'){const em=$('em').value.trim(),pw=$('pw').value;if(!em||!pw)return say('Add meg az e-mailt és a jelszót');
     await mfaTry(()=>(S.mode==='in'?signInWithEmailAndPassword:createUserWithEmailAndPassword)(auth,em,pw));pwStore(em,pw);return}

@@ -73,3 +73,9 @@ const t=setInterval(()=>{if(!uid()||!S.ready)return;clearInterval(t);const day=n
 }
 addEventListener('click',async e=>{const b=e.target.closest('[data-a="modx"]');if(!b||!S.admin||!confirm('Törlöd a tartalmat?'))return;const x=S.reports.find(r=>r.id===b.dataset.id);
   await deleteDoc(doc(db,x.type==='comment'?'comments':'stories',x.tid));await deleteDoc(doc(db,'reports',x.id));S.reports=S.reports.filter(r=>r!==x);b.closest('.urow').remove()});
+
+/* Google-belépés felugró ablak nélkül (teljes oldalas átirányítás) */
+function googleRedirect(){const r=()=>crypto.randomUUID(),st=r(),nonce=r();sessionStorage.setItem('wz_g',st+'|'+nonce);
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:window.WZ.GCID,redirect_uri:location.origin+location.pathname,response_type:'id_token',scope:'openid email profile',state:st,nonce,prompt:'select_account'}))}
+window.googleRedirect=googleRedirect;
+if(window.wzToken){const t=window.wzToken;delete window.wzToken;mfaTry(()=>signInWithCredential(auth,GoogleAuthProvider.credential(t))).catch(e=>{console.error(e);say('A Google-belépés nem sikerült')})}
