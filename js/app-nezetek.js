@@ -325,7 +325,7 @@ banned:()=>gate('ban','A fiókodat felfüggesztettük',S.banned?.why||'Ha szerin
 maint:()=>gate('set','Karbantartás','Hamarosan visszajövünk. Nézz vissza kicsit később!'),
 feed:()=>{const inv=ls('wz_noinv',0)?'':'<div class="invc"><button class="chip" data-inv="1">💌 Hívd meg a barátaidat</button><button class="chip" data-invx="1" aria-label="Bezárás">✕</button></div>';if(!S.folReady)return skel();
 const tabs=`<div class="seg ftabs" role="tablist">${[['all','Neked'],['fol','Követett']].map(([k,l])=>`<button role="tab" aria-selected="${S.ftab===k}" class="${S.ftab===k?'on':''}" data-a="ftab" data-v="${k}">${l}</button>`).join('')}</div>`;
-const all=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.kind!=='reel'),head=`${inv}${tabs}${storyRow()}${feedTop()}`;
+const all=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.kind!=='reel'),head=`${tabs}${storyRow()}${feedTop()}`;
 if(S.ftab==='fol'){const f=all.filter(isNear).sort((a,b)=>feedTime(b)-feedTime(a));
   return head+(f.length?f.map(r=>post(r)).join(''):!S.following.size?`<h3>Ismerősök ajánlása</h3><p class="sub">Kövess valakit, és itt az ő kritikáit látod.</p>${people(S.sugg)}`:'<div class="empty">Akiket követsz, még nem írtak kritikát.</div>')}
 const list=forYou(all).map(r=>post(r,r.bot&&!isNear(r)));

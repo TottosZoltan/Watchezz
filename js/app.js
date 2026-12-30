@@ -8,4 +8,4 @@ if(window.WZ?.APPCHECK){const {initializeAppCheck,ReCaptchaV3Provider}=await imp
   const t=p.get('id_token');if(t&&st&&p.get('state')===st&&JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).nonce===nonce)window.wzToken=t}}
 /* a belépés figyelése csak akkor fut le, ha már minden fájl betöltődött (különben a belépőoldal elmaradhat) */
 let loaded;const allLoaded=new Promise(r=>loaded=r);window.onAuthStateChanged=(a,f)=>onAuthStateChanged(a,u=>allLoaded.then(()=>f(u)));
-for(const f of ['sort', 'app-alap', 'app-nezetek', 'wizard', 'app-muveletek', 'lists', 'pub', 'sec', 'app-indulas', 'plus', 'plus2']){const s=document.createElement('script');s.src=`js/${f}.js`;s.async=false;if(f==='plus2')s.onload=loaded;document.head.append(s)}
+for(const f of ['sort', 'app-alap', 'app-nezetek', 'wizard', 'app-muveletek', 'lists', 'pub', 'sec', 'app-indulas', 'plus', 'plus2', 'plus3']){const s=document.createElement('script');s.src=`js/${f}.js`;s.async=false;if(f==='plus3')s.onload=loaded;document.head.append(s)}
