@@ -149,7 +149,7 @@ function closeOverlay(){const q=$('qm');if(q){q.remove();if(q.dataset.story!==un
   if(S.story){closeStory();return true}
   return false}
 addEventListener('click',e=>{if(e.isTrusted&&history.state?.wz==null)history.pushState({wz:0},'')},true);
-const openPg=f=>{remember();PG.push(f);drawPg()};
+const openPg=f=>{if(!inApp())return;remember();PG.push(f);drawPg()};
 async function drawPg(y0){const el=$('pg'),f=PG.at(-1);if(!f){el.innerHTML='';el.dataset.f=0;document.body.classList.remove('chat');return}
   const wrap=h=>`<div class="ovw" style="z-index:25"><div class="in">${ohd('back')}<div class="fill">${h}</div></div></div>`;document.body.classList.toggle('chat',!!f.chat);
   const y=y0??(el.dataset.f==PG.length?pgScroller()?.scrollTop:0);el.dataset.f=PG.length;
@@ -249,7 +249,7 @@ function fling(el,axis,sign,act,back){
   out.onfinish=()=>{clear();act();
     if(back)return setTimeout(()=>out.cancel(),250);
     out.cancel();$('app').classList.remove('enter');stage().animate([{transform:`translateX(${-sign*28}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:EASE})}}
-addEventListener('touchstart',e=>{clearTimeout(lp);if(e.touches.length>1||!S.user||e.target.closest('[data-si],[data-nid],#cmp,#annl,#sted,#qm,#crop,#prev,#nav,#hd,.ohd,.cast,.atabs')){G=null;return}
+addEventListener('touchstart',e=>{clearTimeout(lp);if(!inApp()){G=null;return}if(e.touches.length>1||!S.user||e.target.closest('[data-si],[data-nid],#cmp,#annl,#sted,#qm,#crop,#prev,#nav,#hd,.ohd,.cast,.atabs')){G=null;return}
   const t=e.touches[0],el=e.target,ov=el.closest('.ovw');
   G={x:t.clientX,y:t.clientY,px:t.clientX,py:t.clientY,pt:e.timeStamp,vx:0,vy:0,top:scrollY<=0,hs:!!el.closest('.stories,.strip,.carou,input,textarea')||(!!el.closest('#reel,.rlist')&&t.clientY<innerHeight*.75),ov,ot:(ov?.querySelector('.rlist')||ov)?.scrollTop||0,sv:el.closest('.sv')};
   const c=el.closest('.tile[data-rid],.slide,.pimg');
@@ -301,7 +301,7 @@ function demoDate(){const s=demoState(),d=new Date(+s.y,s.m-1,+s.d);
 /* ellenőrzés és beírás a profilba; hiba esetén false */
 function demoTake(){const s=demoState();
   if(!demoDate())return false;
-  if(S.wz?.mode==='new'&&new Date(s.y+16,s.m-1,s.d)>new Date())return say('A Watchezz 16 éves kortól használható'),false;
+  if(S.wz?.mode==='new'&&new Date(+s.y+16,s.m-1,+s.d)>new Date())return say('A Watchezz 16 éves kortól használható'),false;
   if(!s.sex)return say('Válaszd ki a nemed (vagy a „Nem adom meg” lehetőséget)'),false;
   S.prof.bd=`${s.y}-${String(s.m).padStart(2,'0')}-${String(s.d).padStart(2,'0')}`;S.prof.sex=s.sex;return true}
 addEventListener('change',e=>{const k=e.target.dataset?.bd;if(k&&S.user)demoState()[k]=e.target.value});

@@ -67,7 +67,7 @@ addEventListener('unhandledrejection',e=>e.reason?.message!=='limit'&&err(e.reas
 
 /* indulás belépés után: látogatás, ikon-parancs, más appból megosztás */
 const q=new URLSearchParams(location.search);
-const t=setInterval(()=>{if(!uid()||!S.ready)return;clearInterval(t);const day=new Date().toISOString().slice(0,10);
+const t=setInterval(()=>{if(!inApp())return;clearInterval(t);const day=new Date().toISOString().slice(0,10);
   setDoc(ref('visits',day+'_'+uid()),{day,uid:uid()}).catch(()=>{});
   if(q.has('new')||q.has('text')){S.tab='up';const x=[q.get('text'),q.get('url')].filter(Boolean).join(' ');if(x)S.draft.x=x;history.replaceState(history.state,'',location.pathname);render()}},700);
 }

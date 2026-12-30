@@ -6,4 +6,6 @@ Object.assign(window,{signInWithCredential,initializeApp,getAuth,onAuthStateChan
 if(window.WZ?.APPCHECK){const {initializeAppCheck,ReCaptchaV3Provider}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js');window.initializeApp=(...x)=>{const a=initializeApp(...x);initializeAppCheck(a,{provider:new ReCaptchaV3Provider(window.WZ.APPCHECK),isTokenAutoRefreshEnabled:true});return a}}
 {const p=new URLSearchParams(location.hash.slice(1));if(p.has('id_token')||p.has('error')){const [st,nonce]=(sessionStorage.getItem('wz_g')||'|').split('|');sessionStorage.removeItem('wz_g');history.replaceState(null,'',location.pathname+location.search);
   const t=p.get('id_token');if(t&&st&&p.get('state')===st&&JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).nonce===nonce)window.wzToken=t}}
-for(const f of ['sort', 'app-alap', 'app-nezetek', 'wizard', 'app-muveletek', 'lists', 'pub', 'sec', 'app-indulas', 'plus', 'plus2']){const s=document.createElement('script');s.src=`js/${f}.js`;s.async=false;document.head.append(s)}
+/* a belépés figyelése csak akkor fut le, ha már minden fájl betöltődött (különben a belépőoldal elmaradhat) */
+let loaded;const allLoaded=new Promise(r=>loaded=r);window.onAuthStateChanged=(a,f)=>onAuthStateChanged(a,u=>allLoaded.then(()=>f(u)));
+for(const f of ['sort', 'app-alap', 'app-nezetek', 'wizard', 'app-muveletek', 'lists', 'pub', 'sec', 'app-indulas', 'plus', 'plus2']){const s=document.createElement('script');s.src=`js/${f}.js`;s.async=false;if(f==='plus2')s.onload=loaded;document.head.append(s)}

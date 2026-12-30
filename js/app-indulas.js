@@ -29,6 +29,8 @@ const photos=r=>{const own=galOf(r);if(own.length)return carousel(own.map((u,i)=
   return r.img&&isImg(r.img)?`<div class="carou">${a}${[r.img,...(r.more||[])].filter(isImg).map(u=>`<div class="pimg${fit?' wide':''}" style="${fit?'--u':'background-image'}:url(${E(u)})" role="img" aria-label="Saját fotó"></div>`).join('')}</div><div class="meta" style="text-align:center;margin:2px 0 0">${2+(r.more?.length||0)} kép, lapozz a fotóért</div>`:a};
 
 /* ═══════════ fejléc és alsó sáv ═══════════ */
+/* a funkciók csak befejezett regisztráció után, tiltás és karbantartás nélkül érhetők el */
+const inApp=()=>!!(S.user&&S.ready&&S.prof&&S.prof.done&&S.prof.tag&&!demoNeed()&&!wzOpen()&&(S.admin||(!S.banned&&!S.cfg.maint)));
 const canPost=()=>!!S.prof&&S.prof.type!=='viewer'&&(S.admin||!S.cfg.noPost);
 const hb=(a,ic,tip,ex='',badge='')=>`<button class="hb" data-a="${a}" data-tip="${tip}" aria-label="${tip}" ${ex}>${ico(ic)}${badge}</button>`;
 const plus=()=>canPost()?hb('create','add','Új bejegyzés'):'';

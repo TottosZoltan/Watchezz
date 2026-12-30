@@ -75,7 +75,7 @@ addEventListener('click',e=>{const t=e.target.closest('[data-p]');if(!t)return;e
   if(t.dataset.p==='rcard'){const r=R(t.dataset.v);return r&&safe(card)(r.t,['★'.repeat(Math.round(r.s||0)),r.spoil?'':(r.x||'').slice(0,120),'— '+r.a],r.p)}
   safe(act[t.dataset.p])(t.dataset.v)},true);
 
-let done;new MutationObserver(()=>{if(!S.user)return;
+let done;new MutationObserver(()=>{if(!inApp())return;
   const top=document.querySelector('#app .chips.top2');if(top&&!top.querySelector('[data-p]'))top.insertAdjacentHTML('afterbegin',b('hub','👥 Közösség'));
   for(const s of document.querySelectorAll('[data-a="share"][data-id]:not([data-pc])')){s.dataset.pc=1;s.insertAdjacentHTML('afterend',`<button class="ghost" data-p="rcard" data-v="${E(s.dataset.id)}" aria-label="Értékeléskártya">🖼️</button>`)}
   if(!done&&S.ready&&S.prof.wl){done=1;premieres().then(l=>{const soon=l.filter(x=>Date.parse(x[0])-Date.now()<2*864e5&&Date.parse(x[0])>Date.now()-864e5);if(soon.length)say('🎬 Most jön: '+soon.map(x=>x[1]).join(', '))}).catch(console.error)}
