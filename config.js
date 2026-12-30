@@ -1,6 +1,6 @@
 // Nyilvános beállítások (ide titkos kulcs NEM kerülhet)
 window.WZ={
-  APPCHECK:'', // reCAPTCHA v3 site key
+  APPCHECK:'6LfnDVQuAAAAABF__VxSYmYEPN51J1UKcXdp8j0B',
   SHARE:'watchezz-passkey.tottoszoltan01.workers.dev',
   PUSH:'https://watchezz-push.tottoszoltan01.workers.dev',
   PASSKEY:'https://watchezz-passkey.tottoszoltan01.workers.dev',
