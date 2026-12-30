@@ -42,6 +42,18 @@ function mix(L){
   const bk=[A,B,C],out=[];
   while(A.length+B.length+C.length){let i=rng()<.7?0:rng()<.67?1:2;if(!bk[i].length)i=bk.findIndex(q=>q.length);out.push({...bk[i].shift(),k:i})}
   seed=s0;return pin.concat(out)}
+/* két feed: a „Követett” csak a követetteké és a közeli barátoké (időrendben); a „Neked” mindenkié,
+   súlyozott sorsolással, ahol ők FRIEND-szeres eséllyel jönnek */
+const FRIEND=150;
+S.ftab=ls('wz_ftab','all');
+const isNear=r=>S.following.has(r.uid)||S.following.has(r.co)||(S.prof.cf||[]).includes(r.uid)||rpTime(r.id)>0||!!(S.prof.ownFeed&&isMine(r));
+/* bejegyzésenként állandó „véletlenszám” a maghoz: új vagy kedvelt elemtől a többi sorrendje nem ugrál */
+const luck=id=>{let h=2166136261^(seed|0);for(let i=0;i<id.length;i++)h=Math.imul(h^id.charCodeAt(0+i),16777619);h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return((h>>>0)+1)/4294967297};
+function forYou(L){const t=taste(),now=Date.now();
+  const key=r=>{const own=isMine(r)&&!S.prof.ownFeed,days=Math.max(0,Math.floor((now-Math.max(mil(r.ts),rpTime(r.id)*1e3))/864e5));
+    const w=(isNear(r)?FRIEND:1)*(1+(t[r.g]||0))/(1+days/7);return own?null:Math.log(luck(r.id))/w};
+  const pin=L.filter(r=>r.pin),rest=L.filter(r=>!r.pin).map(r=>[key(r),r]).filter(x=>x[0]!==null).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  return pin.concat(rest)}
 const fmt=ts=>{try{const d=ts.toDate(),n=new Date(),day=x=>x.toLocaleDateString('hu-HU',{month:'short',day:'numeric',...(x.getFullYear()!==n.getFullYear()&&{year:'numeric'})});
   if(n-d>=6048e5)return day(d);const hm=d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}),s=d.toDateString();
   return (s===n.toDateString()?'ma':s===new Date(n-864e5).toDateString()?'tegnap':day(d))+' '+hm}catch(e){return 'most'}};
@@ -308,12 +320,13 @@ ob:()=>`<div class="top"><h1>Fiókod beállítása</h1></div><label>Név</label>
 dm:()=>`<div id="inbox">${inboxBody()}</div>`,
 banned:()=>gate('ban','A fiókodat felfüggesztettük',S.banned?.why||'Ha szerinted tévedés történt, írj az üzemeltetőnek.'),
 maint:()=>gate('set','Karbantartás','Hamarosan visszajövünk. Nézz vissza kicsit később!'),
-feed:()=>{const inv=ls('wz_noinv',0)?'':'<div class="invc"><button class="chip" data-inv="1">💌 Hívd meg a barátaidat</button><button class="chip" data-invx="1" aria-label="Bezárás">✕</button></div>';if(!S.folReady)return skel();const all=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.kind!=='reel'),f=all.filter(r=>S.following.has(r.uid)||S.following.has(r.co)||rpTime(r.id)||(S.prof.ownFeed&&isMine(r))).sort((a,b)=>feedTime(b)-feedTime(a));
-const tm2=taste(),rank=r=>mil(r.ts)+(tm2[r.g]||0)*1728e5,rec=all.filter(r=>r.bot&&!f.includes(r)).sort((a,b)=>rank(b)-rank(a)),list=[];
-// három ismerős bejegyzés után egy ajánlott; ami megmarad, a végére kerül
-for(let i=0,k=0;i<f.length||k<rec.length;){if(i<f.length){list.push(post(f[i++]));if(i%3&&i<f.length)continue}if(k<rec.length)list.push(post(rec[k++],true))}
-const posts=list.map((h,i)=>h+(i===Math.min(2,list.length-1)?sugBox():'')).join('');
-return `${inv}${storyRow()}${feedTop()}${!S.following.size?`<h3>Ismerősök ajánlása</h3><p class="sub">Kövess valakit, és itt az ő kritikáit látod.</p>${people(S.sugg)}${list.join('')}`:posts||'<div class="empty">Akiket követsz, még nem írtak kritikát.</div>'}`},
+feed:()=>{const inv=ls('wz_noinv',0)?'':'<div class="invc"><button class="chip" data-inv="1">💌 Hívd meg a barátaidat</button><button class="chip" data-invx="1" aria-label="Bezárás">✕</button></div>';if(!S.folReady)return skel();
+const tabs=`<div class="seg ftabs" role="tablist">${[['all','Neked'],['fol','Követett']].map(([k,l])=>`<button role="tab" aria-selected="${S.ftab===k}" class="${S.ftab===k?'on':''}" data-a="ftab" data-v="${k}">${l}</button>`).join('')}</div>`;
+const all=S.reviews.filter(r=>!hidden(r.uid)&&!notInt(r.id)&&r.kind!=='reel'),head=`${inv}${tabs}${storyRow()}${feedTop()}`;
+if(S.ftab==='fol'){const f=all.filter(isNear).sort((a,b)=>feedTime(b)-feedTime(a));
+  return head+(f.length?f.map(r=>post(r)).join(''):!S.following.size?`<h3>Ismerősök ajánlása</h3><p class="sub">Kövess valakit, és itt az ő kritikáit látod.</p>${people(S.sugg)}`:'<div class="empty">Akiket követsz, még nem írtak kritikát.</div>')}
+const list=forYou(all).map(r=>post(r,r.bot&&!isNear(r)));
+return head+(list.map((h,i)=>h+(i===Math.min(2,list.length-1)?sugBox():'')).join('')||`<div class="empty">Még nincs kritika.</div>${people(S.sugg)}`)+(S.more?'<button class="cta alt" data-a="more">Több betöltése</button>':'')},
 up:()=>{if(S.cfg.noPost&&!S.admin)return gate('lock','A posztolás szünetel','Az admin átmenetileg leállította az új bejegyzéseket.');if(S.prof.type==='viewer')return `<p class="sub">Kritikát és sztorit kritikus fiókkal tehetsz közzé.</p><label>Fiók típusa</label>${typeSeg()}`;const d=S.draft,st=d.mode==='sto';return `
 ${d.sel?'':`<label>Most felkapott filmek</label><div id="sug">${sugHTML()}</div>`}
 ${st?storyTop():''}<label>Melyik filmről van szó?${st?' (nem kötelező)':''}</label><input id="q" value="${E(d.q)}" placeholder="Keress címre…" autocomplete="off">
@@ -555,6 +568,7 @@ document.addEventListener('click',async e=>{
   if(a==='unsel'){keep();S.draft.sel=null;S.draft.q='';return render()}
   if(a==='trend'){keep();const m=S.trend[+v];S.draft.sel=m;S.draft.g=m.g;S.draft.q=m.t;S.draft.res=[];return render()}
   if(a==='pg'){const i=P.genres.indexOf(v);i<0?P.genres.push(v):P.genres.splice(i,1);saveProf();return render()}
+  if(a==='ftab'){if(S.ftab!==v){S.ftab=v;put('wz_ftab',v);render()}scrollTo(0,0);return}
   if(a==='sex'){demoState().sex=v;return render()}
   if(a==='demoset'){if(demoTake()){seed=seed0=Date.now();await saveProf();say('Mentve')}return}
   if(a==='demosave'){if(!demoTake())return;seed=seed0=Date.now();await saveProf();render();const h=location.hash.match(/^#(movie|tv)(\d+)$/),w=location.hash.match(/^#u=([\w-]+)$/);if(h)openPg(titlePg(h[1],+h[2]));else if(w)openPg(userPg(w[1]));return}

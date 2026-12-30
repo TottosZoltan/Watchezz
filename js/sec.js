@@ -62,7 +62,7 @@ async function mfaSetup(){const u=auth.currentUser;await u.reload();
 async function secMenu(){let keys=[],err='';if(PKURL())try{keys=(await pkCall('/list',{token:await tok()})).keys}catch(e){err=e.message}
   const f=factors(),two=S.cfg?.mfa,adm=S.admin&&PKURL();
   secBox(`<h3>Belépés és biztonság</h3><label>Jelkulcs (egy érintéses belépés)</label>${pkOk()?`${keys.map(k=>`<div class="res"><div style="flex:1;text-align:left">🔑 ${E(k.label)}</div><button class="del" data-s="del:${E(k.id)}" aria-label="Törlés">✕</button></div>`).join('')}${err?`<p class="meta">${E(err)}</p>`:''}<button class="cta" data-s="add">Jelkulcs mentése</button><p class="meta">A telefonod vagy jelszókezelőd őrzi, neked semmit nem kell megjegyezni.</p>`:'<p class="meta">Itt még nem elérhető.</p>'}
-    <label>Kétlépcsős megerősítés</label>${f.length?'<p class="meta">✓ Bekapcsolva</p><button class="cta alt" data-s="off">Kikapcsolás</button>':two?'<button class="cta alt" data-s="on">Bekapcsolás</button>':'<p class="meta">Még nem elérhető.</p>'}
+    ${f.length||two||adm?'<label>Kétlépcsős megerősítés</label>':''}${f.length?'<p class="meta">✓ Bekapcsolva</p><button class="cta alt" data-s="off">Kikapcsolás</button>':two?'<button class="cta alt" data-s="on">Bekapcsolás</button>':adm?'<p class="meta">Félretéve (lásd egyeb/KESOBB.txt).</p>':''}
     ${adm?`<button class="cta alt" data-s="adm">${two?'Admin: kétlépcsős követelmény leállítása':'Admin: kétlépcsős bevezetése mindenkinek'}</button>`:''}<button class="cta alt" data-s="x">Bezárás</button>`,async s=>{
     if(s==='x')return $('sec').remove();
     if(s==='add'){await pkAdd();say('Jelkulcs elmentve');return secMenu()}

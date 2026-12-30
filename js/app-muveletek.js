@@ -285,7 +285,7 @@ const online=u=>{const p=S.pf[u]||{};return !S.prof.hideOn&&!p.hideOn&&p.on&&Dat
 const activity=u=>{const p=S.pf[u]||{};if(S.prof.hideOn||p.hideOn||!p.on)return '';const m=Math.round((Date.now()-p.on)/6e4);return m<5?'Most aktív':m<60?m+' perce aktív':m<1440?Math.floor(m/60)+' órája aktív':''};
 const noteOf=u=>{const n=S.pf[u]?.note;return n&&Date.now()-n.at<864e5?n.x:''};
 /* verzió és frissítés. Új kiadásnál: VER itt, v a version.json-ban, C az sw.js-ben */
-const VER='1.18';let NEWV=null;
+const VER='1.19';let NEWV=null;
 const newer=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})>0;
 function updRow(){return NEWV?`<button class="res unr" data-up="1"><span class="updi">↻</span><div style="flex:1;min-width:0"><b>Új verzió érhető el: ${E(NEWV)}</b><br><small>Koppints ide a frissítéshez</small></div><i class="dot"></i></button>`:''}
 async function checkVer(){try{const{v}=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(!newer(v,VER)||v===NEWV)return;NEWV=v;$('nav').classList.add('upd');const el=$('inbox');if(el)el.innerHTML=inboxBody();say('Új verzió érkezett, nézd meg az Üzeneteket')}catch(e){}}

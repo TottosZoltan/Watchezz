@@ -489,3 +489,4 @@ body.ed{overflow:hidden}body.ed>.toast{z-index:1000}body:has(>#sted){background:
 .rphs{display:flex;flex-wrap:wrap;gap:8px}.rphs figure{margin:0}.rphs .rph{width:88px;height:88px;object-fit:cover;border-radius:12px;display:block}
 
 .bdrow{display:flex;gap:8px}.bdrow select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 8px}.bdrow select:nth-child(2){flex:1.5}
+.ftabs{margin:0 0 12px}.ftabs button{font-weight:700}
