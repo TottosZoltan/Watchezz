@@ -38,7 +38,7 @@ ${trk(r)}<div class="acts">${act('rlike',r.id,'heart','Tetszik',S.likes[r.id])}$
 <div class="pb"><b class="lnk2" data-a="likers" data-id="${id}"><span data-lc="${id}">${lcs(r.id)}</span> kedvelés</b><div class="ttl"><div><h3 ${r.tid?`data-a="title" data-v="${E(key(r))}"`:''}>${E(r.t)}</h3><div class="st">${stars(r.s)}</div></div>${pvSlot(r)}</div>${r.spoil?'<div class="spl">⚠️ Spoileres'+(hide?' · koppints a megjelenítéshez':'')+'</div>':''}<div class="txt ${hide?'spoil':''}" data-a="reveal">${rich(r.x,saw(r))}</div>${moreBtn}</div></article>`}
 function profHead(uid,n,own){const p=S.pf[uid]||{},tint=/^#[0-9a-f]{6}$/i.test(p.ui?.pbg)?`<div class="ptint" style="background:linear-gradient(${p.ui.pbg},${p.ui.pbg}66 55%,transparent)"></div>`:'',cv=cur(p,'cover'),link=/^https?:\/\//i.test(p.link||'')?p.link:p.link?'https://'+p.link:'';
   const num=(v,l,a,k)=>`<button ${a}><b ${own?`data-stat="${k}"`:''}>${v}</b>${l}</button>`;
-  return `${tint}<div class="cover" ${cv?`style="background-image:url(${E(cv)});${own?'':'margin:10px 0 0'}"`:''}>${own?`<label class="cv" for="cv">Fejléc cseréje</label><input id="cv" class="fileh" type="file" accept="image/*">`:''}</div>
+  return `${tint}<div class="cover" ${cv?`style="background-image:url(${E(cssu(cv))});${own?'':'margin:10px 0 0'}"`:''}>${own?`<label class="cv" for="cv">Fejléc cseréje</label><input id="cv" class="fileh" type="file" accept="image/*">`:''}</div>
 <div class="head">${own?`<label class="av-l" for="pf">${AV(uid,86)}<small>+</small></label><input id="pf" class="fileh" type="file" accept="image/*">`:`<span class="av-l">${AV(uid,86)}</span>`}<div class="nums">${num(n.got,'kapott like','','got')}${num(n.fr,'követő',`data-a="plist" data-v="to" data-u="${E(uid)}"`,'fr')}${num(n.fg,'követett',`data-a="plist" data-v="from" data-u="${E(uid)}"`,'fg')}${num(n.seen,'megnézett',own?'data-a="ptab" data-v="list"':'','seen')}</div></div>
 <div class="phead"><div style="flex:1;min-width:0"><h2 style="font-size:22px">${E(p.name||'')}${vb(uid)}</h2><div class="meta">${p.tag?'@'+E(p.tag):''}${p.type==='viewer'?' · 🔒 Néző':' · Kritikus'}</div></div><div class="bar">${own?ibtn('arch','archive','Sztori archívum')+ibtn('newlist','list','Új lista'):''}${ibtn('plink','share','Profil megosztása QR-kóddal',`data-u="${E(uid)}"`)}</div></div>${p.mood?`<div class="meta">${E(p.mood)}</div>`:''}<div style="white-space:pre-wrap">${E(p.bio||'')}</div>
 ${!own&&S.admin?admUserBar(uid):''}<div class="meta">${link?`<a href="${E(link)}" target="_blank" rel="noopener nofollow">${E(p.link)}</a>`:''}${p.quote?`<br><i>„${E(p.quote)}”</i>`:''}${(p.showG??1)&&p.genres?.length?`<br>${p.genres.map(E).join(', ')}`:''}</div>
@@ -91,7 +91,7 @@ function paint(){if(!S.user||!S.prof)return;const q=s=>document.querySelectorAll
   q('[data-like]').forEach(x=>x.classList.toggle('on',!!S.likes[x.dataset.like]));
   q('[data-fw]').forEach(x=>x.textContent=fwText(x.dataset.fw));
   q('[data-av]').forEach(x=>{const h=AV(x.dataset.av,+x.dataset.n),t=document.createElement('template');t.innerHTML=h;const n=t.content.firstChild;if(n.getAttribute('src')!==x.getAttribute('src')||n.textContent!==x.textContent)x.replaceWith(n)});
-  const c=document.querySelector('#app>.cover'),cv=cur(S.pf[S.user.uid],'cover');if(c)c.style.backgroundImage=cv?`url(${cv})`:'';
+  const c=document.querySelector('#app>.cover'),cv=cur(S.pf[S.user.uid],'cover');if(c)c.style.backgroundImage=cv?`url(${cssu(cv)})`:'';
   const n={got:S.got,fr:S.followers.size,fg:S.following.size,seen:seenN()};q('[data-rc]').forEach(x=>x.textContent=S.rp[x.dataset.rc]?.size||'');q('[data-rp]').forEach(x=>x.classList.toggle('on',!!S.rp[x.dataset.rp]?.has(S.user.uid)));q('[data-nc]').forEach(x=>x.textContent=unread()||'');q('[data-stat]').forEach(x=>x.textContent=n[x.dataset.stat])}
 setInterval(paint,3e4);
 /* skeletons */
@@ -137,7 +137,7 @@ async function openCrop(k,src){const im=await load(src),round=k==='photo',[W,H]=
 /* story editor */
 const BG={lila:'linear-gradient(160deg,#7c5cff,#1d1038)',naplemente:'linear-gradient(160deg,#2f6bff,#e64980,#2b1d4a)',tenger:'linear-gradient(160deg,#12b886,#228be6,#10213f)',ejjel:'linear-gradient(160deg,#2b2540,#000)'};
 const look=d=>({img:d.img||'',fit:d.fit||'cover',bgc:d.bgc||'',col:d.col||'#ffffff',size:d.size||8,ty:d.ty??45,em:d.em||''});
-const sbg=r=>r.img?`background:#000 url(${E(r.img)}) center/${r.fit==='contain'?'contain':'cover'} no-repeat`:BG[r.bgc]?`background:${BG[r.bgc]}`:r.p||r.t?bg(r,true)+';background-size:cover':`background:${BG.lila}`;
+const sbg=r=>r.img?`background:#000 url(${E(cssu(r.img))}) center/${r.fit==='contain'?'contain':'cover'} no-repeat`:BG[r.bgc]?`background:${BG[r.bgc]}`:r.p||r.t?bg(r,true)+';background-size:cover':`background:${BG.lila}`;
 const ovt=r=>r.ty!=null&&(r.x||r.em)?`<div class="ovt" style="top:${Math.max(12,Math.min(80,+r.ty||45))}%;color:${/^#[0-9a-f]{6}$/i.test(r.col)?r.col:'#fff'};font-size:min(${+r.size||8}cqw,${(+r.size||8)*5}px)">${r.em?`<div style="font-size:2em">${E(r.em)}</div>`:''}${E(r.x)}</div>`:'';
 const pv=()=>{const d=S.draft,m=d.sel||{t:'',p:''};return {...m,g:d.g,x:d.x,...look(d)}};
 const pvIn=r=>`${inkSvg(S.draft)}${ovt(r)}<div class="pf">${E(r.t)} ${S.draft.s?stars(S.draft.s):''}</div>`;
@@ -285,7 +285,7 @@ const online=u=>{const p=S.pf[u]||{};return !S.prof.hideOn&&!p.hideOn&&p.on&&Dat
 const activity=u=>{const p=S.pf[u]||{};if(S.prof.hideOn||p.hideOn||!p.on)return '';const m=Math.round((Date.now()-p.on)/6e4);return m<5?'Most aktív':m<60?m+' perce aktív':m<1440?Math.floor(m/60)+' órája aktív':''};
 const noteOf=u=>{const n=S.pf[u]?.note;return n&&Date.now()-n.at<864e5?n.x:''};
 /* verzió és frissítés. Új kiadásnál: VER itt, v a version.json-ban, C az sw.js-ben */
-const VER='1.27';let NEWV=null;
+const VER='1.35';let NEWV=null;
 const newer=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})>0;
 function updRow(){return NEWV?`<button class="res unr" data-up="1"><span class="updi">↻</span><div style="flex:1;min-width:0"><b>Új verzió érhető el: ${E(NEWV)}</b><br><small>Koppints ide a frissítéshez</small></div><i class="dot"></i></button>`:''}
 async function checkVer(){try{const{v}=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(!newer(v,VER)||v===NEWV)return;NEWV=v;$('nav').classList.add('upd');const el=$('inbox');if(el)el.innerHTML=inboxBody();say('Új verzió érkezett, nézd meg az Üzeneteket')}catch(e){}}

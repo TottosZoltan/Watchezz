@@ -540,3 +540,19 @@ html.noanim .wz *{animation:none!important;transition:none!important}html.noanim
 .st-cv{aspect-ratio:12/5;border-radius:16px;background:var(--line) center/cover;margin-bottom:8px}
 #app.rise>*{animation:rise .5s both}#app.rise>:nth-child(3){animation-delay:.08s}#app.rise>:nth-child(4){animation-delay:.16s}#app.rise>:nth-child(n+5){animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+/* Extrák */
+.x4big{font:800 40px/1.1 'Bricolage Grotesque',sans-serif;margin:12px 0 0}
+.x4bar{display:grid;grid-template-columns:40% 1fr auto;gap:8px;align-items:center;font-size:13px;margin:4px 0}.x4bar i{display:block;height:8px;border-radius:9px;background:var(--ac)}
+.x4cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;margin:10px 0}.x4cal span{min-height:40px;border:1px solid var(--line);border-radius:8px}.x4cal .on{background:var(--ac);color:#fff}
+.x4bingo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.x4bingo button{aspect-ratio:1;font-size:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);overflow-wrap:anywhere;padding:4px}.x4bingo .on{background:var(--ac);color:#fff}
+.x4duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.x4duel button{background:none;border:0;padding:0}.x4duel .poster{width:100%}
+.p2 progress{width:100%}#x4t textarea{width:100%;min-height:64px;margin:8px 0}
+:root[data-big] main,:root[data-big] #pg,:root[data-big] .p2{zoom:1.15}
+:root[data-black][data-theme="dark"]{--bg:#000;--card:#0d0c11}
+@media (prefers-color-scheme:dark){:root[data-black]:not([data-theme="light"]){--bg:#000;--card:#0d0c11}}
+.p2{background:var(--bg);color:var(--ink)}
+.x5parts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.x5parts label{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:0}.x5parts select{width:auto}
+#x5f{width:100%}.x5d{display:block;width:100%;text-align:left}
+[data-a="title"]{-webkit-touch-callout:none;user-select:none}
+.x6c{display:block;margin:6px 0}#x6u,#x6x,#x6q,#x6m,#x6i,#x6a{width:100%;margin:6px 0}
+#x4t audio,.p2 audio,#app audio{width:100%;height:40px;margin:6px 0}

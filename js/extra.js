@@ -52,7 +52,7 @@ if(kind==='rem'){
 
 if(kind==='key'){
   show('<h3>Azonosító kulcs</h3><p>A kulccsal jelszó és Google nélkül is be tudsz lépni erre a fiókra. Aki ismeri, az is, ezért őrizd meg titokban. Csak egyszer látod.</p><button id="xk">Kulcs létrehozása</button>');
-  on('xk',async b=>{b.disabled=true;try{const k=await A.makeKey();put(`<h3>A kulcsod</h3><input readonly value="${k}" onfocus="this.select()" style="width:100%">`)}
+  on('xk',async b=>{b.disabled=true;try{const k=await A.makeKey();put(`<h3>A kulcsod</h3><input readonly value="${k}" style="width:100%">`)}
     catch(x){console.error(x);put(`<p>${x.code==='auth/provider-already-linked'?'Ehhez a fiókhoz már tartozik jelszó vagy kulcs.':x.code==='auth/operation-not-allowed'?'Az Email/Password belépés nincs bekapcsolva a Firebase-ben.':'Nem sikerült. Lépj ki, lépj be újra, és próbáld meg még egyszer.'}</p>`)}})}
 
 if(kind==='groups'){

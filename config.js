@@ -2,7 +2,7 @@
 window.WZ={
   GCID:'204132807015-cukcf6ai1h22t11mcchuoheltla4r4r1.apps.googleusercontent.com',
   APPCHECK:'6LfnDVQuAAAAABF__VxSYmYEPN51J1UKcXdp8j0B',
-  SHARE:'watchezz-passkey.tottoszoltan01.workers.dev',
+  SHARE:'https://watchezz-share.tottoszoltan01.workers.dev',
   PUSH:'https://watchezz-push.tottoszoltan01.workers.dev',
   PASSKEY:'https://watchezz-passkey.tottoszoltan01.workers.dev',
   VAPID:'BDx6phjoUCgT704W0XxNnCzKMopNU96WU5_I1fbc9lY6DD1iZS-gZv8XLhKfM3pA8jhrEEV_Mg49aX1kGQnFHwo',

@@ -12,7 +12,7 @@ WZ_NEW.splice(WZ_NEW.indexOf('people'),0,'studio');
 const go0=wzGo;wzGo=d=>{go0(d);if(S.wz.list[S.wz.i]==='studio'&&S.prof.type==='viewer')go0(d)};
 const picks=()=>(S.prof.top4||[]).map(f=>`<button class="chip on" data-st="del" data-v="${E(key(f))}">${E(f.t)} ✕</button>`).join('');
 WZ_STEP.studio=()=>{const cv=S.pf[S.user.uid]?.cover;return{body:`${wzH('Rendezd be a profilod','Bármikor átállíthatod.')}
-<div id="st-cv" class="st-cv" ${cv?`style="background-image:url(${E(cv)})"`:''}></div>
+<div id="st-cv" class="st-cv" ${cv?`style="background-image:url(${E(cssu(cv))})"`:''}></div>
 <div>${Object.keys(THEMES).map(n=>`<button class="chip" data-st="theme" data-v="${n}">${n}</button>`).join('')}<label class="chip">Saját borító<input type="file" id="st-file" accept="image/*" hidden></label></div>
 <label>A 4 kedvenc filmed</label><div id="st-top">${picks()}</div><input id="st-q" placeholder="Film keresése…" autocomplete="off"><div id="st-res"></div>`,next:'Tovább'}};
 const setCover=async url=>{await putPf({cover:url});const el=$('st-cv');if(el)el.style.backgroundImage=`url(${url})`};

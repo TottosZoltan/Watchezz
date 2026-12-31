@@ -2,6 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NiimlDOtJ7i0IJknStipOnDUixD5jrRp6KHCriTZAH4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com https://image.tmdb.org https://res.cloudinary.com https://*.googleusercontent.com https://*.klipy.com https://*.klipy.co https://*.jamendo.com; media-src 'self' data: blob: https://res.cloudinary.com https://*.jamendo.com; connect-src 'self' data: blob: https://firestore.googleapis.com; frame-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Profil – Watchezz</title>
@@ -37,6 +38,7 @@ button.hid{border:0;background:none;color:inherit;font:inherit;text-align:left}
 </head>
 <body>
 <main id="m"><p class="empty">Betöltés…</p></main>
+<script src="js/lang.js"></script>
 <script>
 (async()=>{
 const KEY='AIzaSyD4b4HJFdjABaJCAd2NGHdCRtQN64aKZqY',PROJECT='watchezz-app';
